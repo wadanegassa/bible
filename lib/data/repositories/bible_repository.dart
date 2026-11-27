@@ -15,13 +15,24 @@ class BibleRepository {
     return _catalog!;
   }
 
-  Future<BibleCatalog> ensureReady({String? preferredId}) async {
+  Future<({BibleCatalog catalog, List<String> remainingDefaultIds})> ensureReady({
+    String? preferredId,
+  }) async {
     final catalog = await loadCatalog(forceReload: true);
-    await _packService.ensurePreferredInstalled(
+    final remaining = await _packService.ensurePrimaryInstalled(
       catalog,
       preferredId: preferredId,
     );
     _catalog = await loadCatalog(forceReload: true);
+    return (catalog: _catalog!, remainingDefaultIds: remaining);
+  }
+
+  Future<BibleCatalog> ensureRemainingDefaults(List<String> ids) async {
+    if (ids.isNotEmpty) {
+      final catalog = await loadCatalog();
+      await _packService.ensureDefaultsInstalled(catalog, ids);
+      _catalog = await loadCatalog(forceReload: true);
+    }
     return _catalog!;
   }
 
@@ -137,6 +148,41 @@ class BibleRepository {
     String? query,
   }) {
     return _dbHelper.getNotes(translation: translation, query: query);
+  }
+
+  Future<List<Verse>> getVersesRange({
+    required String translation,
+    required String bookId,
+    required int startChapter,
+    required int startVerse,
+    required int endChapter,
+    required int endVerse,
+  }) async {
+    final rows = await _dbHelper.getVersesRange(
+      translation: translation,
+      bookId: bookId,
+      startChapter: startChapter,
+      startVerse: startVerse,
+      endChapter: endChapter,
+      endVerse: endVerse,
+    );
+    return rows.map(Verse.fromMap).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> getStudyNotes({String? query}) {
+    return _dbHelper.getStudyNotes(query: query);
+  }
+
+  Future<int> upsertStudyNote({
+    int? id,
+    required String title,
+    required String body,
+  }) {
+    return _dbHelper.upsertStudyNote(id: id, title: title, body: body);
+  }
+
+  Future<void> deleteStudyNote(int id) {
+    return _dbHelper.deleteStudyNote(id);
   }
 
   Future<void> addHistory({
