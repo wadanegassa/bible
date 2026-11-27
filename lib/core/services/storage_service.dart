@@ -15,7 +15,12 @@ class StorageService {
   static const String _keyReminderEnabled = 'reminder_enabled';
   static const String _keyReminderHour = 'reminder_hour';
   static const String _keyReminderMinute = 'reminder_minute';
+  static const String _keyReminderMessage = 'reminder_message';
   static const String _keyCompareIds = 'compare_translation_ids';
+  static const String _keyParallelTranslation = 'parallel_translation_id';
+  static const String _keyParallelRatio = 'parallel_split_ratio';
+  static const String _keyParallelSideBySide = 'parallel_side_by_side';
+  static const String _keyParallelSwapped = 'parallel_swapped';
 
   Future<void> saveSession(String translation, String bookId, int chapter) async {
     final prefs = await SharedPreferences.getInstance();
@@ -104,12 +109,14 @@ class StorageService {
     await prefs.setBool(_keyFamilyMode, enabled);
   }
 
-  Future<({bool enabled, int hour, int minute})> loadReminder() async {
+  Future<({bool enabled, int hour, int minute, String message})> loadReminder() async {
     final prefs = await SharedPreferences.getInstance();
     return (
       enabled: prefs.getBool(_keyReminderEnabled) ?? false,
       hour: prefs.getInt(_keyReminderHour) ?? 20,
       minute: prefs.getInt(_keyReminderMinute) ?? 0,
+      message: prefs.getString(_keyReminderMessage) ??
+          'Take a quiet moment with Scripture today.',
     );
   }
 
@@ -117,11 +124,47 @@ class StorageService {
     required bool enabled,
     required int hour,
     required int minute,
+    String? message,
   }) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyReminderEnabled, enabled);
     await prefs.setInt(_keyReminderHour, hour);
     await prefs.setInt(_keyReminderMinute, minute);
+    if (message != null) {
+      await prefs.setString(_keyReminderMessage, message);
+    }
+  }
+
+  Future<({String? translation, double ratio, bool sideBySide, bool swapped})>
+      loadParallelPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    return (
+      translation: prefs.getString(_keyParallelTranslation),
+      ratio: prefs.getDouble(_keyParallelRatio) ?? 0.5,
+      sideBySide: prefs.getBool(_keyParallelSideBySide) ?? true,
+      swapped: prefs.getBool(_keyParallelSwapped) ?? false,
+    );
+  }
+
+  Future<void> saveParallelPrefs({
+    String? translation,
+    double? ratio,
+    bool? sideBySide,
+    bool? swapped,
+  }) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (translation != null) {
+      await prefs.setString(_keyParallelTranslation, translation);
+    }
+    if (ratio != null) {
+      await prefs.setDouble(_keyParallelRatio, ratio);
+    }
+    if (sideBySide != null) {
+      await prefs.setBool(_keyParallelSideBySide, sideBySide);
+    }
+    if (swapped != null) {
+      await prefs.setBool(_keyParallelSwapped, swapped);
+    }
   }
 
   Future<List<String>> loadCompareIds() async {
