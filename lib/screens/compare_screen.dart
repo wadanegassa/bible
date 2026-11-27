@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/verse_text.dart';
 import '../data/models/bible_models.dart';
 import '../providers/bible_provider.dart';
+import '../providers/theme_provider.dart';
 import '../widgets/app_surface.dart';
 
 class CompareScreen extends StatefulWidget {
@@ -49,11 +52,13 @@ class _CompareScreenState extends State<CompareScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final s = AppStrings.of(context);
     final bible = context.watch<BibleProvider>();
+    final baseFont = context.watch<ThemeProvider>().fontSize;
     final others = bible.downloadedVersions
         .where((v) => v.id != bible.currentTranslation)
         .toList();
-    final textSize = bible.familyMode ? 21.0 : 18.0;
+    final textSize = baseFont + (bible.familyMode ? 2.0 : 0.0);
 
     return AppPage(
       title: widget.verse.reference,
@@ -72,7 +77,7 @@ class _CompareScreenState extends State<CompareScreen> {
               for (final v in others)
                 AppPill(
                   label: v.shortName,
-                  icon: bible.compareIds.contains(v.id) ? Icons.check_rounded : null,
+                  icon: bible.compareIds.contains(v.id) ? LucideIcons.check : null,
                   selected: bible.compareIds.contains(v.id),
                   onTap: () async {
                     HapticFeedback.selectionClick();
@@ -108,25 +113,25 @@ class _CompareScreenState extends State<CompareScreen> {
                         ),
                         if (entry.value != null) ...[
                           IconButton(
-                            tooltip: 'Copy',
+                            tooltip: s.copy,
                             visualDensity: VisualDensity.compact,
                             color: scheme.onSurfaceVariant,
-                            icon: const Icon(Icons.content_copy_rounded, size: 17),
+                            icon: const Icon(LucideIcons.copy, size: 16),
                             onPressed: () async {
                               await Clipboard.setData(ClipboardData(
                                 text: bible.formatVerseCopy(entry.value!, translationId: entry.key),
                               ));
                               if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Verse copied')),
+                                SnackBar(content: Text(s.verseCopied)),
                               );
                             },
                           ),
                           IconButton(
-                            tooltip: 'Share',
+                            tooltip: s.share,
                             visualDensity: VisualDensity.compact,
                             color: scheme.onSurfaceVariant,
-                            icon: const Icon(Icons.ios_share_rounded, size: 17),
+                            icon: const Icon(LucideIcons.share2, size: 16),
                             onPressed: () => SharePlus.instance.share(ShareParams(
                               text: bible.formatVerseCopy(entry.value!, translationId: entry.key),
                             )),
