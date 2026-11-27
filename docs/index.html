@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>Privacy Policy — Holy Bible by LIQ</title>
+  <meta name="description" content="Privacy Policy for Holy Bible (liq.holybible.app) by LIQ — an offline multilingual Ethiopian & global Bible study app.">
+  <link rel="icon" type="image/png" href="emblem.png">
+  <style>
+    :root {
+      --bg-light: #faf7f2;
+      --surface-light: #ffffff;
+      --surface-low-light: #f1ece4;
+      --ink-light: #1e1c19;
+      --muted-light: #6f685f;
+      --primary-light: #2d5877;
+      --on-primary-light: #ffffff;
+      --primary-soft-light: #e4ecf2;
+      --line-light: #e6dfd4;
+
+      --bg-dark: #060818;
+      --surface-dark: #0e122b;
+      --surface-low-dark: #151a38;
+      --ink-dark: #f3ecdc;
+      --muted-dark: #a5aac4;
+      --primary-dark: #e4c476;
+      --on-primary-dark: #060818;
+      --primary-soft-dark: #28263c;
+      --line-dark: #232948;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-low: var(--surface-low-light);
+      --ink: var(--ink-light);
+      --muted: var(--muted-light);
+      --primary: var(--primary-light);
+      --on-primary: var(--on-primary-light);
+      --primary-soft: var(--primary-soft-light);
+      --line: var(--line-light);
+
+      --scrollbar-track: #efe9de;
+      --scrollbar-thumb: #9b9286;
+
+      color-scheme: light dark;
+      accent-color: var(--primary);
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-low: var(--surface-low-dark);
+        --ink: var(--ink-dark);
+        --muted: var(--muted-dark);
+        --primary: var(--primary-dark);
+        --on-primary: var(--on-primary-dark);
+        --primary-soft: var(--primary-soft-dark);
+        --line: var(--line-dark);
+        --scrollbar-track: #0e122b;
+        --scrollbar-thumb: #464e78;
+      }
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-low: var(--surface-low-dark);
+      --ink: var(--ink-dark);
+      --muted: var(--muted-dark);
+      --primary: var(--primary-dark);
+      --on-primary: var(--on-primary-dark);
+      --primary-soft: var(--primary-soft-dark);
+      --line: var(--line-dark);
+      --scrollbar-track: #0e122b;
+      --scrollbar-thumb: #464e78;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-low: var(--surface-low-light);
+      --ink: var(--ink-light);
+      --muted: var(--muted-light);
+      --primary: var(--primary-light);
+      --on-primary: var(--on-primary-light);
+      --primary-soft: var(--primary-soft-light);
+      --line: var(--line-light);
+      --scrollbar-track: #efe9de;
+      --scrollbar-thumb: #9b9286;
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-low: light-dark(var(--surface-low-light), var(--surface-low-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --primary: light-dark(var(--primary-light), var(--primary-dark));
+        --on-primary: light-dark(var(--on-primary-light), var(--on-primary-dark));
+        --primary-soft: light-dark(var(--primary-soft-light), var(--primary-soft-dark));
+        --line: light-dark(var(--line-light), var(--line-dark));
+        --scrollbar-track: light-dark(#efe9de, #0e122b);
+        --scrollbar-thumb: light-dark(#9b9286, #464e78);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif {
+      font-family: Literata, Georgia, "Noto Serif Ethiopic", "Times New Roman", serif;
+    }
+
+    .shell {
+      max-width: 820px;
+      margin-inline: auto;
+      padding: 20px 18px 64px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      background: #010212;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-by {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .theme-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Theme toggle label visibility driven by CSS without requiring JS classes */
+    .theme-btn .label-dark { display: inline; }
+    .theme-btn .label-light { display: none; }
+
+    @media (prefers-color-scheme: dark) {
+      .theme-btn .label-dark { display: none; }
+      .theme-btn .label-light { display: inline; }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .label-dark { display: none; }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .label-light { display: inline; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-btn .label-dark { display: inline; }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-btn .label-light { display: none; }
+
+    /* Hero Card */
+    .hero {
+      margin-top: 28px;
+      padding: 28px 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(1.7rem, 4vw, 2.25rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 64ch;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .meta-strip strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Key Promise Highlights */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .pillar {
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .pillar-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .pillar p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    .card {
+      margin-top: 20px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.22rem;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h2 .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    p {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-low);
+      border: 1px solid var(--line);
+    }
+
+    /* Responsive Data Safety Table */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      container-type: inline-size;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.9rem;
+    }
+
+    caption {
+      text-align: left;
+      padding: 12px 14px 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      text-align: left;
+      padding: 11px 14px;
+      background: var(--surface-low);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--line);
+    }
+
+    tbody th,
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    tbody tr:last-child th,
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody th {
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--surface);
+    }
+
+    @container (width < 560px) {
+      .table-wrapper {
+        border: 0;
+        overflow: visible;
+      }
+
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        margin-block-end: 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+
+      tr:last-child {
+        margin-block-end: 0;
+      }
+
+      tbody th {
+        background: var(--surface-low);
+        border-bottom: 1px solid var(--line);
+      }
+
+      tbody td {
+        border-bottom: 1px solid var(--line);
+      }
+
+      tbody td:last-child {
+        border-bottom: 0;
+      }
+
+      table {
+        --label-2: "Collected / Shared";
+        --label-3: "Purpose & Storage";
+      }
+
+      td:nth-child(2)::before {
+        content: var(--label-2) ": ";
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      td:nth-child(3)::before {
+        content: var(--label-3) ": ";
+        font-weight: 700;
+        color: var(--muted);
+      }
+    }
+
+    .contact-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: var(--surface-low);
+      border: 1px solid var(--line);
+    }
+
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: var(--on-primary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .contact-link:hover {
+      opacity: 0.92;
+    }
+
+    footer {
+      margin-top: 36px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="emblem.png" alt="Holy Bible Ethiopian Cross Emblem" class="brand-emblem">
+        <div>
+          <div class="brand-name serif">Holy Bible</div>
+          <div class="brand-by">by LIQ</div>
+        </div>
+      </div>
+      <button type="button" id="themeToggle" class="theme-btn" aria-label="Toggle color theme">
+        <span class="label-dark">Abyssal Dark</span>
+        <span class="label-light">Warm Parchment</span>
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <span class="badge">Privacy-First · 100% Offline</span>
+        <h1 class="serif">Privacy Policy</h1>
+        <p class="lead">
+          Holy Bible (<strong>Holy Bible (Ethiopia)</strong>) by <strong>LIQ</strong> is built so you can read, study, and reflect on Scripture privately. We do not collect, track, sell, or upload your personal data.
+        </p>
+        <div class="meta-strip">
+          <span><strong>Package ID:</strong> <code>liq.holybible.app</code></span>
+          <span><strong>Developer:</strong> LIQ</span>
+          <span><strong>Effective Date:</strong> November 27, 2026</span>
+        </div>
+      </section>
+
+      <section class="pillars" aria-label="Key privacy commitments">
+        <div class="pillar">
+          <div class="pillar-title">No Account Required</div>
+          <p>Open and read all bundled and offline Bible translations with zero sign-up or login.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-title">No Ads or Trackers</div>
+          <p>Zero advertising networks, zero behavioral profiling, and zero third-party analytics SDKs.</p>
+        </div>
+        <div class="pillar">
+          <div class="pillar-title">Stored Only on Your Device</div>
+          <p>Your notes, highlights, bookmarks, and reading plans never leave your phone.</p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">1</span> Information We Collect</h2>
+        <p>
+          <strong>We do not collect any personal information.</strong> Holy Bible operates completely offline and does not require or collect your name, email address, phone number, location, contacts, device identifiers, or usage analytics.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span> Data Stored Locally on Your Device</h2>
+        <p>
+          All reading and study features store data strictly in private local storage (SQLite database and app preferences) on your own device:
+        </p>
+        <ul>
+          <li><strong>Scripture Study Data:</strong> Verse bookmarks, text highlights, verse notes, and personal study notes.</li>
+          <li><strong>Reading Progress:</strong> Current book &amp; chapter, reading history, reading streaks, and active reading plan progress.</li>
+          <li><strong>App Preferences:</strong> Selected Bible translations, parallel reading layout, theme preset, text size, family mode, app language, and daily reminder schedule.</li>
+          <li><strong>Offline Bible &amp; Study Packs:</strong> Installed Bible translations, cross-references, and Strong's Hebrew &amp; Greek dictionary entries are stored inside the app's private directory for offline access.</li>
+        </ul>
+        <p style="margin-top: 12px;">
+          You have full control over this local data at all times: you can edit or delete notes, highlights, and bookmarks inside the app, or remove all local data permanently by clearing app storage or uninstalling the app.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">3</span> Google Play Data Safety Summary</h2>
+        <p>
+          The table below reflects the exact behavior of release builds for <code>liq.holybible.app</code>:
+        </p>
+        <div tabindex="0" role="region" aria-labelledby="data-safety-caption" class="table-wrapper">
+          <table>
+            <caption id="data-safety-caption">Data handling &amp; permissions overview</caption>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Collected / Shared</th>
+                <th>Purpose &amp; Storage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Personal Info &amp; Account Data</th>
+                <td>No (0% collected)</td>
+                <td>No registration, login, or user accounts exist.</td>
+              </tr>
+              <tr>
+                <th>Notes, Highlights &amp; Bookmarks</th>
+                <td>Stored locally only</td>
+                <td>Saved in private on-device SQLite storage; never transmitted.</td>
+              </tr>
+              <tr>
+                <th>Analytics, Ads &amp; Device IDs</th>
+                <td>No (0% collected)</td>
+                <td>No ad SDKs, crash telemetry, or tracking identifiers are included.</td>
+              </tr>
+              <tr>
+                <th>Internet Permission</th>
+                <td>Not used in release</td>
+                <td>Release Android builds work 100% offline without network access.</td>
+              </tr>
+              <tr>
+                <th>Notifications Permission</th>
+                <td>Optional, local only</td>
+                <td>Used only if you enable Daily Reading Reminders on your device.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">4</span> App Permissions Explained</h2>
+        <p>Holy Bible requests only the minimal permissions needed for optional local reminders:</p>
+        <ul>
+          <li><code>POST_NOTIFICATIONS</code> <em>(Android 13+)</em> — Requested only when you turn on Daily Reading Reminders or send a test reminder.</li>
+          <li><code>RECEIVE_BOOT_COMPLETED</code> &amp; <code>VIBRATE</code> — Used strictly by your device's notification manager to restore your scheduled local daily reading reminder after a device reboot.</li>
+        </ul>
+        <p style="margin-top: 12px;">
+          The app does <strong>not</strong> access your camera, microphone, location, contacts, phone calls, SMS, or external files.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">5</span> Sharing &amp; Third-Party Services</h2>
+        <p>
+          When you tap <strong>Share</strong> on a verse or <strong>Share App</strong>, Holy Bible hands the selected text to your operating system's native share sheet. Nothing is shared until you choose an app and confirm sending. We do not integrate third-party advertising networks or tracking services.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">6</span> Children's Privacy</h2>
+        <p>
+          Holy Bible is suitable for readers of all ages. Because we collect no personal data from any user, we do not knowingly or unknowingly collect personal information from children under 13 (or the applicable age in your region).
+        </p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">7</span> Bible Texts &amp; Study Attributions</h2>
+        <p>
+          Every Bible translation included or installable in the Library remains the intellectual property of its respective publisher or public-domain source, with full license and attribution notices viewable inside the app's <strong>Bible Library</strong> and <strong>Settings → About</strong>. Cross-references incorporate public-domain <em>Treasury of Scripture Knowledge</em> / OpenBible.info data, and Strong's Concordance data originates from OpenScriptures.
+        </p>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">8</span> Changes &amp; Contact</h2>
+        <p>
+          If we ever update this Privacy Policy, the revised version and updated Effective Date will be published on this page. If you have any questions about privacy or your local data, reach out anytime:
+        </p>
+        <div class="contact-box">
+          <div>
+            <strong>LIQ — Holy Bible Support</strong><br>
+            <span style="color: var(--muted); font-size: 0.9rem;">promisehispeace@gmail.com</span>
+          </div>
+          <a class="contact-link" href="mailto:promisehispeace@gmail.com">Email Developer</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Holy Bible · by LIQ (<code>liq.holybible.app</code>)</span>
+      <span>Last updated: November 27, 2026</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      var btn = document.getElementById("themeToggle");
+      var mql = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function currentRenderedTheme() {
+        if (meta.content === "dark" || meta.content === "light") {
+          return meta.content;
+        }
+        return mql.matches ? "dark" : "light";
+      }
+
+      btn.addEventListener("click", function () {
+        var target = currentRenderedTheme() === "dark" ? "light" : "dark";
+        var system = mql.matches ? "dark" : "light";
+        if (target === system) {
+          try { localStorage.removeItem("color-scheme"); } catch (_) {}
+          meta.content = "light dark";
+        } else {
+          try { localStorage.setItem("color-scheme", target); } catch (_) {}
+          meta.content = target;
+        }
+      });
+
+      window.addEventListener("storage", function (e) {
+        if (e.key === "color-scheme") {
+          meta.content = e.newValue === "light" || e.newValue === "dark"
+            ? e.newValue
+            : "light dark";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
