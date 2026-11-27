@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import '../core/l10n/app_strings.dart';
 import '../providers/bible_provider.dart';
 import '../widgets/app_surface.dart';
 import '../widgets/verse_action_toolbar.dart';
@@ -45,6 +47,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final s = AppStrings.of(context);
     final bible = context.watch<BibleProvider>();
     final results = _submitted.isEmpty ? const [] : bible.searchResults;
 
@@ -55,7 +58,7 @@ class _SearchScreenState extends State<SearchScreen> {
       body = _Hints(onPick: _search);
     } else if (results.isEmpty) {
       body = AppEmptyState(
-        icon: Icons.search_off_rounded,
+        icon: LucideIcons.searchX,
         title: 'No verses found',
         subtitle: 'Nothing in ${bible.currentVersion?.shortName ?? 'this Bible'} '
             'matches “$_submitted”. Try a shorter word.',
@@ -98,13 +101,13 @@ class _SearchScreenState extends State<SearchScreen> {
             onChanged: (_) => setState(() {}),
             onSubmitted: _search,
             decoration: InputDecoration(
-              hintText: 'Search the Bible',
-              prefixIcon: const Icon(Icons.search_rounded, size: 20),
+              hintText: s.searchBibleHint,
+              prefixIcon: const Icon(LucideIcons.search, size: 18),
               suffixIcon: _controller.text.isEmpty
                   ? null
                   : IconButton(
                       tooltip: 'Clear',
-                      icon: const Icon(Icons.close_rounded, size: 18),
+                      icon: const Icon(LucideIcons.x, size: 16),
                       onPressed: _clear,
                     ),
             ),
