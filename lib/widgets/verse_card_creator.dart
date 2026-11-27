@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:share_plus/share_plus.dart';
+import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/verse_text.dart';
 import '../data/models/bible_models.dart';
@@ -31,6 +33,7 @@ class VerseCardCreator extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final s = AppStrings.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final versionLine = shareText.contains(' · ')
         ? shareText.substring(shareText.lastIndexOf(' · ') + 3)
@@ -103,21 +106,21 @@ class VerseCardCreator extends StatelessWidget {
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    icon: const Icon(Icons.content_copy_rounded, size: 18),
-                    label: const Text('Copy'),
+                    icon: const Icon(LucideIcons.copy, size: 16),
+                    label: Text(s.copy),
                     onPressed: () async {
                       await Clipboard.setData(ClipboardData(text: shareText));
                       if (!context.mounted) return;
                       Navigator.pop(context);
-                      messenger.showSnackBar(const SnackBar(content: Text('Verse copied')));
+                      messenger.showSnackBar(SnackBar(content: Text(s.verseCopied)));
                     },
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: FilledButton.icon(
-                    icon: const Icon(Icons.ios_share_rounded, size: 18),
-                    label: const Text('Share'),
+                    icon: const Icon(LucideIcons.share2, size: 16),
+                    label: Text(s.share),
                     onPressed: () {
                       Navigator.pop(context);
                       SharePlus.instance.share(ShareParams(text: shareText));
