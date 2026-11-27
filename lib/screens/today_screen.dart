@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import '../core/l10n/app_strings.dart';
 import '../core/utils/verse_text.dart';
 import '../providers/bible_provider.dart';
 import '../widgets/app_surface.dart';
 import '../widgets/verse_card_creator.dart';
+import 'reminders_screen.dart';
 
 class TodayScreen extends StatelessWidget {
   final VoidCallback onOpenReader;
@@ -19,18 +22,13 @@ class TodayScreen extends StatelessWidget {
     'August', 'September', 'October', 'November', 'December',
   ];
 
-  String _greeting(DateTime now) {
-    if (now.hour < 12) return 'Good morning';
-    if (now.hour < 17) return 'Good afternoon';
-    return 'Good evening';
-  }
-
   String _date(DateTime now) =>
       '${_weekdays[now.weekday - 1]}, ${now.day} ${_months[now.month - 1]}';
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final s = AppStrings.of(context);
     final now = DateTime.now();
 
     return Consumer<BibleProvider>(
@@ -46,7 +44,7 @@ class TodayScreen extends StatelessWidget {
                 : null;
 
         return AppPage(
-          title: _greeting(now),
+          title: s.greeting(now),
           subtitle: [_date(now), ?streakNote].join('  ·  '),
           children: [
             AppSurface(
@@ -54,7 +52,7 @@ class TodayScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Verse of the day', style: theme.textTheme.labelMedium),
+                  Text(s.verseOfTheDay, style: theme.textTheme.labelMedium),
                   const SizedBox(height: 14),
                   if (daily == null)
                     Padding(
@@ -81,7 +79,7 @@ class TodayScreen extends StatelessWidget {
                       children: [
                         IconButton(
                           tooltip: 'Copy',
-                          icon: const Icon(Icons.content_copy_rounded, size: 19),
+                          icon: const Icon(LucideIcons.copy, size: 18),
                           color: theme.colorScheme.onSurfaceVariant,
                           onPressed: () async {
                             HapticFeedback.selectionClick();
@@ -96,7 +94,7 @@ class TodayScreen extends StatelessWidget {
                         ),
                         IconButton(
                           tooltip: 'Share',
-                          icon: const Icon(Icons.ios_share_rounded, size: 19),
+                          icon: const Icon(LucideIcons.share2, size: 18),
                           color: theme.colorScheme.onSurfaceVariant,
                           onPressed: () => VerseCardCreator.show(
                             context,
@@ -110,7 +108,7 @@ class TodayScreen extends StatelessWidget {
                             await bible.openDailyVerse();
                             onOpenReader();
                           },
-                          child: const Text('Read chapter'),
+                          child: Text(s.readChapter),
                         ),
                       ],
                     ),
@@ -119,11 +117,11 @@ class TodayScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 28),
-            const AppSectionLabel('Pick up where you left off'),
+            AppSectionLabel(s.pickUpWhereLeft),
             AppGroup(
               children: [
                 AppRow(
-                  icon: Icons.menu_book_outlined,
+                  icon: LucideIcons.bookOpen,
                   title: bible.continueLabel ?? 'Start reading',
                   subtitle: bible.currentVersion?.fullname,
                   showChevron: true,
@@ -134,7 +132,7 @@ class TodayScreen extends StatelessWidget {
                 ),
                 if (plan != null)
                   AppRow(
-                    icon: Icons.event_note_outlined,
+                    icon: LucideIcons.calendarCheck,
                     title: plan.title,
                     subtitle: 'Day ${bible.activePlanDay} of ${plan.length}',
                     trailing: Text(
@@ -155,14 +153,19 @@ class TodayScreen extends StatelessWidget {
                   ),
                 if (bible.reminderEnabled && !bible.readToday)
                   AppRow(
-                    icon: Icons.notifications_none_rounded,
+                    icon: LucideIcons.bellRing,
                     title: 'Reminder set for ${_time(bible.reminderHour, bible.reminderMinute)}',
+                    showChevron: true,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const RemindersScreen()),
+                    ),
                   ),
               ],
             ),
             if (bible.history.isNotEmpty) ...[
               const SizedBox(height: 28),
-              const AppSectionLabel('Recently read'),
+              AppSectionLabel(s.recentlyRead),
               AppGroup(
                 children: [
                   for (final row in bible.history.take(5))
@@ -173,7 +176,9 @@ class TodayScreen extends StatelessWidget {
                       onTap: () async {
                         final translation = row['translation'] as String? ?? '';
                         if (translation.isNotEmpty &&
-                            translation != bible.currentTranslation) {
+                            translation != bible.currentTranslation &&
+                            bible.downloadedVersions
+                                .any((v) => v.id == translation)) {
                           await bible.setTranslation(translation);
                         }
                         await bible.loadChapter(
