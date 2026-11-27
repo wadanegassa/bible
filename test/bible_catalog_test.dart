@@ -10,7 +10,7 @@ void main() {
 
     final catalog = jsonDecode(catalogFile.readAsStringSync()) as Map<String, dynamic>;
     final defaults = (catalog['defaultTranslationIds'] as List).cast<String>();
-    expect(defaults, ['macqul', 'nasv', 'engkjv']);
+    expect(defaults, ['nasv', 'engkjv', 'macqul']);
 
     final translations = (catalog['translations'] as List).cast<Map<String, dynamic>>();
     expect(translations.length, greaterThanOrEqualTo(30));
