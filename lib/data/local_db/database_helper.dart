@@ -19,9 +19,24 @@ class DatabaseHelper {
     final path = join(await getDatabasesPath(), 'bible_v6.db');
     return openDatabase(
       path,
-      version: 7,
+      version: 9,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
+      onOpen: (db) async {
+        try {
+          await db.rawQuery('PRAGMA journal_mode = WAL');
+          await db.rawQuery('PRAGMA synchronous = NORMAL');
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_verses_ref ON verses (translation, book_id, chapter, verse)',
+          );
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_verses_bookmarks ON verses (translation, is_bookmarked)',
+          );
+          await db.execute(
+            'CREATE INDEX IF NOT EXISTS idx_verses_highlights ON verses (translation, highlight_color)',
+          );
+        } catch (_) {}
+      },
     );
   }
 
@@ -111,11 +126,23 @@ class DatabaseHelper {
       )
     ''');
 
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS study_notes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_notes_lookup ON notes (translation, updated_at DESC)',
     );
     await db.execute(
       'CREATE INDEX IF NOT EXISTS idx_history_lookup ON reading_history (read_at DESC)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_study_notes_lookup ON study_notes (updated_at DESC)',
     );
   }
 
@@ -127,8 +154,22 @@ class DatabaseHelper {
       await _onCreate(db, newVersion);
       return;
     }
-    if (oldVersion < 7) {
+    if (oldVersion < 8) {
       await _createEngagementTables(db);
+    }
+    if (oldVersion < 9) {
+      // Remove legacy auto-bundled defaults from prior dev builds so the
+      // default trio (NASV, KJV, MacQul) appears cleanly unless user downloads more.
+      for (final legacyId in ['gaz', 'engwebp', 'am']) {
+        await db.delete('verses', where: 'translation = ?', whereArgs: [legacyId]);
+        await db.delete('books', where: 'translation = ?', whereArgs: [legacyId]);
+        await db.update(
+          'translations',
+          {'installed': 0},
+          where: 'id = ?',
+          whereArgs: [legacyId],
+        );
+      }
     }
   }
 
@@ -155,8 +196,23 @@ class DatabaseHelper {
   }
 
   Future<bool> hasTranslationContent(String translationId) async {
-    final counts = await translationContentCounts(translationId);
-    return counts.books > 0 && counts.verses > 0;
+    final db = await database;
+    final b = await db.query(
+      'books',
+      columns: ['book_id'],
+      where: 'translation = ?',
+      whereArgs: [translationId],
+      limit: 1,
+    );
+    if (b.isEmpty) return false;
+    final v = await db.query(
+      'verses',
+      columns: ['db_id'],
+      where: 'translation = ?',
+      whereArgs: [translationId],
+      limit: 1,
+    );
+    return v.isNotEmpty;
   }
 
   Future<({int books, int verses})> translationContentCounts(
@@ -217,6 +273,22 @@ class DatabaseHelper {
     final books = (pack['books'] as List).cast<Map<String, dynamic>>();
 
     await db.transaction((txn) async {
+      // Preserve existing bookmarks and highlights before replacing verses.
+      final existingMarks = await txn.query(
+        'verses',
+        columns: ['book_id', 'chapter', 'verse', 'is_bookmarked', 'highlight_color'],
+        where: 'translation = ? AND (is_bookmarked = 1 OR highlight_color IS NOT NULL)',
+        whereArgs: [translationId],
+      );
+      final savedMarks = <String, ({bool bookmarked, String? color})>{};
+      for (final row in existingMarks) {
+        final key = '${row['book_id']}.${row['chapter']}.${row['verse']}';
+        savedMarks[key] = (
+          bookmarked: row['is_bookmarked'] == 1,
+          color: row['highlight_color'] as String?,
+        );
+      }
+
       await txn.delete('verses', where: 'translation = ?', whereArgs: [translationId]);
       await txn.delete('books', where: 'translation = ?', whereArgs: [translationId]);
       await txn.delete('translations', where: 'id = ?', whereArgs: [translationId]);
@@ -262,15 +334,17 @@ class DatabaseHelper {
           final chapterNum = chapter['number'] as int;
           final verses = (chapter['verses'] as List).cast<Map<String, dynamic>>();
           for (final verse in verses) {
+            final vNum = verse['number'] as int;
+            final mark = savedMarks['$bookId.$chapterNum.$vNum'];
             verseBatch.insert('verses', {
               'book_id': bookId,
               'book_name': bookName,
               'chapter': chapterNum,
-              'verse': verse['number'],
+              'verse': vNum,
               'text': verse['text'] ?? '',
-              'is_bookmarked': 0,
+              'is_bookmarked': (mark?.bookmarked ?? false) ? 1 : 0,
               'translation': translationId,
-              'highlight_color': null,
+              'highlight_color': mark?.color,
             });
           }
         }
@@ -345,7 +419,87 @@ class DatabaseHelper {
       'verses',
       where: 'is_bookmarked = 1 AND translation = ?',
       whereArgs: [translation],
+      orderBy: 'db_id DESC',
     );
+  }
+
+  Future<List<Map<String, dynamic>>> getVersesRange({
+    required String translation,
+    required String bookId,
+    required int startChapter,
+    required int startVerse,
+    required int endChapter,
+    required int endVerse,
+  }) async {
+    final db = await database;
+    if (startChapter == endChapter) {
+      return db.query(
+        'verses',
+        where: 'translation = ? AND book_id = ? AND chapter = ? AND verse >= ? AND verse <= ?',
+        whereArgs: [translation, bookId, startChapter, startVerse, endVerse],
+        orderBy: 'verse ASC',
+      );
+    }
+    return db.query(
+      'verses',
+      where:
+          'translation = ? AND book_id = ? AND ((chapter = ? AND verse >= ?) OR (chapter > ? AND chapter < ?) OR (chapter = ? AND verse <= ?))',
+      whereArgs: [
+        translation,
+        bookId,
+        startChapter,
+        startVerse,
+        startChapter,
+        endChapter,
+        endChapter,
+        endVerse,
+      ],
+      orderBy: 'chapter ASC, verse ASC',
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> getStudyNotes({String? query}) async {
+    final db = await database;
+    if (query != null && query.trim().isNotEmpty) {
+      final q = '%${query.trim()}%';
+      return db.query(
+        'study_notes',
+        where: 'title LIKE ? OR body LIKE ?',
+        whereArgs: [q, q],
+        orderBy: 'updated_at DESC',
+      );
+    }
+    return db.query('study_notes', orderBy: 'updated_at DESC');
+  }
+
+  Future<int> upsertStudyNote({
+    int? id,
+    required String title,
+    required String body,
+  }) async {
+    final db = await database;
+    final cleanTitle = title.trim().isEmpty ? 'Untitled Note' : title.trim();
+    final cleanBody = body.trim();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    if (id != null) {
+      await db.update(
+        'study_notes',
+        {'title': cleanTitle, 'body': cleanBody, 'updated_at': now},
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      return id;
+    }
+    return db.insert('study_notes', {
+      'title': cleanTitle,
+      'body': cleanBody,
+      'updated_at': now,
+    });
+  }
+
+  Future<void> deleteStudyNote(int id) async {
+    final db = await database;
+    await db.delete('study_notes', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<List<Map<String, dynamic>>> searchVerses(
