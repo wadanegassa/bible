@@ -1,17 +1,28 @@
+final _brRegex = RegExp(r'<br\s*/?>', caseSensitive: false);
+final _trailingRefRegex = RegExp(r'#\d[\w.:;\-,\s]*$');
+final _inlineRefRegex = RegExp(r'#\d+:\d+\s*');
+final _multiSpaceRegex = RegExp(r'\s+');
+final _spaceBeforePunctRegex = RegExp(r'\s+([,.;:!?])');
+final Map<String, String> _cleanCache = <String, String>{};
+
 /// Cleans packed Bible text for calm on-screen reading across all versions.
 String cleanVerseText(String raw) {
+  final cached = _cleanCache[raw];
+  if (cached != null) return cached;
+
   var text = raw.trim();
-  if (text.isEmpty) return text;
+  if (text.isNotEmpty) {
+    text = text.replaceAll(_brRegex, ' ');
+    text = text.replaceAll(_trailingRefRegex, '');
+    text = text.replaceAll(_inlineRefRegex, '');
+    text = text.replaceAll('<<', '“').replaceAll('>>', '”');
+    text = text.replaceAll(_multiSpaceRegex, ' ');
+    text = text.replaceAll(_spaceBeforePunctRegex, r'$1').trim();
+  }
 
-  // Cross-reference / footnote dumps (common in MacQul HTML scrape): "#1 Iyo 38:4; …"
-  text = text.replaceAll(RegExp(r'#\d[\w.:;\-,\s]*$'), '');
-  text = text.replaceAll(RegExp(r'#\d+:\d+\s*'), '');
-
-  // Dialogue markers from the source: <<…>> → “…”
-  text = text.replaceAll('<<', '“').replaceAll('>>', '”');
-
-  // Collapse leftover spaces and punctuation spacing.
-  text = text.replaceAll(RegExp(r'\s+'), ' ');
-  text = text.replaceAll(RegExp(r'\s+([,.;:!?])'), r'$1');
-  return text.trim();
+  if (_cleanCache.length > 1500) {
+    _cleanCache.clear();
+  }
+  _cleanCache[raw] = text;
+  return text;
 }
