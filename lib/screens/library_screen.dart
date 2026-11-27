@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import '../core/l10n/app_strings.dart';
 import '../data/models/bible_version_models.dart';
 import '../providers/bible_provider.dart';
 import '../widgets/app_surface.dart';
@@ -26,6 +28,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final s = AppStrings.of(context);
     final bible = context.watch<BibleProvider>();
 
     final defaults = bible.defaultVersions;
@@ -38,14 +41,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final shownDefaults = defaults.where(_matches).toList();
 
     return AppPage(
-      title: 'Bible library',
-      subtitle: 'Three Bibles are built in. Add more for offline reading.',
+      title: s.menuLibrary,
+      subtitle: s.librarySubtitle,
       children: [
         TextField(
           onChanged: (v) => setState(() => _query = v.trim()),
           decoration: const InputDecoration(
             hintText: 'Filter by name or language',
-            prefixIcon: Icon(Icons.search_rounded, size: 20),
+            prefixIcon: Icon(LucideIcons.search, size: 18),
           ),
         ),
         const SizedBox(height: 28),
@@ -69,7 +72,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         ],
         if (shownDefaults.isEmpty && byLanguage.isEmpty)
           const AppEmptyState(
-            icon: Icons.search_off_rounded,
+            icon: LucideIcons.searchX,
             title: 'Nothing found',
             subtitle: 'Try a language like “Amharic” or “Oromo”.',
           ),
@@ -136,7 +139,7 @@ class _VersionRow extends StatelessWidget {
     } else {
       trailing = PopupMenuButton<String>(
         tooltip: 'Options',
-        icon: Icon(Icons.more_horiz_rounded, color: scheme.onSurfaceVariant),
+        icon: Icon(LucideIcons.moreHorizontal, color: scheme.onSurfaceVariant),
         onSelected: (action) async {
           if (action == 'open') {
             await bible.setTranslation(version.id);
