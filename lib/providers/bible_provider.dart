@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import '../core/services/cross_reference_service.dart';
 import '../core/services/daily_verse_service.dart';
+import '../core/services/reminder_service.dart';
 import '../core/services/storage_service.dart';
 import '../core/utils/verse_text.dart';
 import '../data/models/bible_models.dart';
@@ -18,8 +22,10 @@ class BibleProvider with ChangeNotifier {
   List<Verse> _highlights = [];
   List<Verse> _searchResults = [];
   List<BibleVersion> _availableVersions = [];
-  List<String> _defaultIds = const ['gaz', 'am', 'engwebp'];
+  List<String> _defaultIds = const ['nasv', 'engkjv', 'macqul'];
   List<Map<String, dynamic>> _notes = [];
+  List<Map<String, dynamic>> _allNotes = [];
+  List<Map<String, dynamic>> _studyNotes = [];
   List<Map<String, dynamic>> _history = [];
   List<String> _compareIds = [];
 
@@ -27,7 +33,7 @@ class BibleProvider with ChangeNotifier {
   bool _isInitializing = false;
   String? _loadingMessage;
   String? _errorMessage;
-  String _currentTranslation = 'gaz';
+  String _currentTranslation = 'nasv';
   String? _installingId;
 
   final Set<String> _readChapters = {};
@@ -41,15 +47,33 @@ class BibleProvider with ChangeNotifier {
   bool _reminderEnabled = false;
   int _reminderHour = 20;
   int _reminderMinute = 0;
+  String _reminderMessage = 'Take a quiet moment with Scripture today.';
 
   String? _activePlanId;
   int _activePlanDay = 1;
   List<int> _planCompletedDays = [];
 
+  // Parallel reader state (left & right by default)
+  bool _parallelEnabled = false;
+  String _parallelTranslation = 'engkjv';
+  List<Book> _parallelBooks = [];
+  Book? _parallelBook;
+  int _parallelChapter = 1;
+  List<Verse> _parallelVerses = [];
+  bool _parallelSynced = true;
+  double _parallelRatio = 0.5;
+  bool _parallelSideBySide = true;
+  bool _parallelSwapped = false;
+  bool _parallelLoading = false;
+  String? _parallelError;
+
+  // Inline cross-references expanded per verse key ("BOOK.CH.V")
+  final Set<String> _expandedCrossRefs = {};
+
   Map<String, dynamic> get readingStats => {
         'totalBookmarks': _bookmarks.length,
         'totalHighlights': _highlights.length,
-        'totalNotes': _notes.length,
+        'totalNotes': _notes.length + _studyNotes.length,
         'chaptersRead': _readChapters.length,
         'currentBookProgress': bookProgress,
         'streak': _streak,
@@ -77,16 +101,33 @@ class BibleProvider with ChangeNotifier {
     return _availableVersions.where((v) => v.bundled).toList();
   }
 
-  /// Version picker: defaults first, then any extra installed packs.
+  List<BibleVersion> get extraDownloadedVersions =>
+      downloadedVersions.where((v) => !v.bundled).toList();
+
+  /// Version picker: shows defaults ONLY if user hasn't downloaded any extra versions.
   List<BibleVersion> get versionCardVersions {
-    final defaults = defaultVersions;
-    final defaultIds = defaults.map((v) => v.id).toSet();
-    final extras = downloadedVersions
-        .where((v) => !defaultIds.contains(v.id) && !v.bundled)
-        .toList();
-    return [...defaults, ...extras];
+    final extras = extraDownloadedVersions;
+    if (extras.isNotEmpty) {
+      return extras;
+    }
+    return defaultVersions;
   }
+
+  /// Versions shown when picking a parallel version (downloaded versions only).
+  List<BibleVersion> get parallelPickerVersions {
+    final extras = extraDownloadedVersions;
+    if (extras.length >= 2) {
+      return extras;
+    }
+    if (extras.length == 1) {
+      return downloadedVersions;
+    }
+    return defaultVersions;
+  }
+
   List<Map<String, dynamic>> get notes => _notes;
+  List<Map<String, dynamic>> get allNotes => _allNotes;
+  List<Map<String, dynamic>> get studyNotes => _studyNotes;
   List<Map<String, dynamic>> get history => _history;
   List<String> get compareIds => List.unmodifiable(_compareIds);
 
@@ -106,12 +147,53 @@ class BibleProvider with ChangeNotifier {
   bool get reminderEnabled => _reminderEnabled;
   int get reminderHour => _reminderHour;
   int get reminderMinute => _reminderMinute;
+  String get reminderMessage => _reminderMessage;
 
   String? get activePlanId => _activePlanId;
   int get activePlanDay => _activePlanDay;
   List<int> get planCompletedDays => List.unmodifiable(_planCompletedDays);
-
   ReadingPlan? get activePlan => ReadingPlans.byId(_activePlanId);
+
+  // Parallel reader getters
+  bool get parallelEnabled => _parallelEnabled;
+  String get parallelTranslation => _parallelTranslation;
+  List<Book> get parallelBooks => _parallelBooks;
+  Book? get parallelBook => _parallelBook;
+  int get parallelChapter => _parallelChapter;
+  List<Verse> get parallelVerses => _parallelVerses;
+  bool get parallelSynced => _parallelSynced;
+  double get parallelRatio => _parallelRatio;
+  bool get parallelSideBySide => _parallelSideBySide;
+  bool get parallelSwapped => _parallelSwapped;
+  bool get parallelLoading => _parallelLoading;
+  String? get parallelError => _parallelError;
+
+  bool isCrossRefExpanded(Verse verse) =>
+      _expandedCrossRefs.contains(verse.id);
+
+  void toggleCrossRef(Verse verse) {
+    if (_expandedCrossRefs.contains(verse.id)) {
+      _expandedCrossRefs.remove(verse.id);
+    } else {
+      _expandedCrossRefs.add(verse.id);
+    }
+    notifyListeners();
+  }
+
+  void closeCrossRef(Verse verse) {
+    if (_expandedCrossRefs.remove(verse.id)) {
+      notifyListeners();
+    }
+  }
+
+  BibleVersion? get parallelVersion {
+    for (final v in _availableVersions) {
+      if (v.id == _parallelTranslation) return v;
+    }
+    return null;
+  }
+
+  bool get isParallelRtl => parallelVersion?.textDirection == 'rtl';
 
   bool get readToday {
     final today = _dayKey(DateTime.now());
@@ -169,8 +251,9 @@ class BibleProvider with ChangeNotifier {
         savedChapter = session['chapter'] as int?;
       }
 
-      // Auto-install only the 3 bundled defaults (MacQul, አመት, KJV).
-      final catalog = await _repository.ensureReady(preferredId: preferredId);
+      // Auto-install active default first for instant startup, then remaining defaults in background.
+      final readyResult = await _repository.ensureReady(preferredId: preferredId);
+      final catalog = readyResult.catalog;
       _defaultIds = catalog.defaultTranslationIds;
       _availableVersions = List<BibleVersion>.from(catalog.translations);
 
@@ -185,31 +268,83 @@ class BibleProvider with ChangeNotifier {
         _currentTranslation = downloadedVersions.first.id;
       }
 
+      _ensureValidParallelTranslation();
+
       _books = await _repository.getBooks(_currentTranslation);
       await Future.wait([
-        loadBookmarks(),
-        loadHighlights(),
-        loadNotes(),
-        loadHistory(),
-        refreshDailyVerse(),
+        loadBookmarks(notify: false),
+        loadHighlights(notify: false),
+        loadNotes(notify: false),
+        loadAllNotes(notify: false),
+        loadStudyNotes(notify: false),
+        loadHistory(notify: false),
+        refreshDailyVerse(notify: false),
       ]);
 
       if (savedBookId != null &&
           savedChapter != null &&
           _books.any((b) => b.id == savedBookId)) {
-        await loadChapter(savedBookId, savedChapter, save: false);
+        await loadChapter(savedBookId, savedChapter, save: false, notify: false);
       } else if (_books.isNotEmpty) {
-        await loadChapter(_books.first.id, 1, save: !isStartup);
+        await loadChapter(_books.first.id, 1, save: !isStartup, notify: false);
       }
 
       _isInitializing = false;
       _loadingMessage = null;
+
+      // Defer secondary tasks so startup transitions animate with zero dropped frames.
+      unawaited(
+        _runDeferredStartupWork(
+          remainingDefaultIds: readyResult.remainingDefaultIds,
+          scheduleReminder: isStartup && _reminderEnabled,
+        ),
+      );
     } catch (e) {
       _isInitializing = false;
       _loadingMessage = null;
       _errorMessage = 'Failed to load Bible: $e';
     }
     notifyListeners();
+  }
+
+  Future<void> _runDeferredStartupWork({
+    required List<String> remainingDefaultIds,
+    required bool scheduleReminder,
+  }) async {
+    await Future<void>.delayed(const Duration(milliseconds: 650));
+    try {
+      if (remainingDefaultIds.isNotEmpty) {
+        final updatedCatalog =
+            await _repository.ensureRemainingDefaults(remainingDefaultIds);
+        _availableVersions =
+            List<BibleVersion>.from(updatedCatalog.translations);
+        _ensureValidParallelTranslation();
+        notifyListeners();
+      }
+      await CrossReferenceService.instance.ensureLoaded();
+      if (scheduleReminder) {
+        await ReminderService.instance.scheduleDaily(
+          hour: _reminderHour,
+          minute: _reminderMinute,
+          body: _reminderMessage,
+        );
+      }
+    } catch (e) {
+      debugPrint('Deferred startup task skipped: $e');
+    }
+  }
+
+  void _ensureValidParallelTranslation() {
+    final pool = parallelPickerVersions;
+    if (pool.isEmpty) return;
+    final valid = pool.any((v) => v.id == _parallelTranslation);
+    if (!valid || _parallelTranslation == _currentTranslation) {
+      final alt = pool.firstWhere(
+        (v) => v.id != _currentTranslation,
+        orElse: () => pool.first,
+      );
+      _parallelTranslation = alt.id;
+    }
   }
 
   Future<void> _loadEngagementPrefs() async {
@@ -227,7 +362,16 @@ class BibleProvider with ChangeNotifier {
     _reminderEnabled = reminder.enabled;
     _reminderHour = reminder.hour;
     _reminderMinute = reminder.minute;
+    _reminderMessage = reminder.message;
     _compareIds = await _storageService.loadCompareIds();
+
+    final parallel = await _storageService.loadParallelPrefs();
+    if (parallel.translation != null) {
+      _parallelTranslation = parallel.translation!;
+    }
+    _parallelRatio = parallel.ratio.clamp(0.25, 0.75);
+    _parallelSideBySide = parallel.sideBySide;
+    _parallelSwapped = parallel.swapped;
   }
 
   String getVersionName(String id) {
@@ -237,6 +381,13 @@ class BibleProvider with ChangeNotifier {
     return id.toUpperCase();
   }
 
+  String getBookName(String bookId) {
+    for (final b in _books) {
+      if (b.id == bookId) return b.name;
+    }
+    return _canonicalBookNames[bookId] ?? bookId;
+  }
+
   Future<void> setTranslation(String translation) async {
     if (_currentTranslation == translation) return;
     final version = _availableVersions.firstWhere((v) => v.id == translation);
@@ -244,16 +395,56 @@ class BibleProvider with ChangeNotifier {
       await installVersion(version);
       return;
     }
-    _currentTranslation = translation;
-    _currentBook = null;
-    _currentChapter = null;
-    await init();
-  }
 
-  Future<void> loadChapter(String bookId, int chapter, {bool save = true}) async {
+    final prevBookId = _currentBook?.id;
+    final prevChapter = _currentChapter;
+
     _isLoading = true;
+    _loadingMessage = 'Switching to ${version.shortName}…';
     _errorMessage = null;
     notifyListeners();
+
+    try {
+      _currentTranslation = translation;
+      _books = await _repository.getBooks(_currentTranslation);
+      await Future.wait([
+        loadBookmarks(notify: false),
+        loadHighlights(notify: false),
+        loadNotes(notify: false),
+        refreshDailyVerse(notify: false),
+      ]);
+
+      Book? targetBook;
+      if (prevBookId != null) {
+        for (final b in _books) {
+          if (b.id == prevBookId) {
+            targetBook = b;
+            break;
+          }
+        }
+      }
+      if (targetBook != null && prevChapter != null) {
+        final clampedChapter = prevChapter.clamp(1, targetBook.chapterCount);
+        await loadChapter(targetBook.id, clampedChapter, notify: false);
+      } else if (_books.isNotEmpty) {
+        await loadChapter(_books.first.id, 1, notify: false);
+      }
+    } catch (e) {
+      _errorMessage = 'Failed to switch translation: $e';
+    } finally {
+      _isLoading = false;
+      _loadingMessage = null;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadChapter(
+    String bookId,
+    int chapter, {
+    bool save = true,
+    bool notify = true,
+  }) async {
+    _errorMessage = null;
 
     try {
       _verses = await _repository.getVerses(
@@ -272,27 +463,268 @@ class BibleProvider with ChangeNotifier {
       );
       _currentChapter = chapter;
       _readChapters.add('$bookId.$chapter');
+      _expandedCrossRefs.clear();
+      _isLoading = false;
 
-      if (save) {
-        await _storageService.saveSession(_currentTranslation, bookId, chapter);
-        await _repository.addHistory(
-          translation: _currentTranslation,
-          bookId: bookId,
-          bookName: _currentBook?.name ?? bookId,
-          chapter: chapter,
-        );
-        _streak = await _storageService.recordReadingDay();
-        final streakData = await _storageService.loadStreak();
-        _lastReadDay = streakData.lastReadDay;
-        await loadHistory();
+      if (notify) notifyListeners();
+
+      if (_parallelEnabled && _parallelSynced) {
+        unawaited(_syncParallelWithPrimary());
       }
 
-      _isLoading = false;
+      if (save) {
+        unawaited(
+          _persistChapterVisit(
+            translation: _currentTranslation,
+            bookId: bookId,
+            bookName: _currentBook?.name ?? bookId,
+            chapter: chapter,
+          ),
+        );
+      }
     } catch (e) {
       _isLoading = false;
       _errorMessage = 'Failed to load chapter: $e';
+      if (notify) notifyListeners();
+    }
+  }
+
+  Future<void> _persistChapterVisit({
+    required String translation,
+    required String bookId,
+    required String bookName,
+    required int chapter,
+  }) async {
+    try {
+      await _storageService.saveSession(translation, bookId, chapter);
+      await _repository.addHistory(
+        translation: translation,
+        bookId: bookId,
+        bookName: bookName,
+        chapter: chapter,
+      );
+      _streak = await _storageService.recordReadingDay();
+      final streakData = await _storageService.loadStreak();
+      _lastReadDay = streakData.lastReadDay;
+      await loadHistory(notify: false);
+    } catch (e) {
+      debugPrint('Error persisting chapter visit: $e');
+    }
+  }
+
+  // --- Parallel Reader Methods ---
+
+  Future<void> openParallelWithVersion(String translationId) async {
+    _parallelEnabled = true;
+    _parallelSideBySide = true;
+    _parallelSynced = true;
+    await setParallelTranslation(translationId);
+    await _storageService.saveParallelPrefs(sideBySide: true);
+    notifyListeners();
+  }
+
+  Future<void> toggleParallel() async {
+    _parallelEnabled = !_parallelEnabled;
+    if (_parallelEnabled) {
+      _parallelSideBySide = true;
+      _ensureValidParallelTranslation();
+      if (_parallelBooks.isEmpty) {
+        _parallelBooks = await _repository.getBooks(_parallelTranslation);
+      }
+      if (_parallelSynced) {
+        await _syncParallelWithPrimary();
+      } else if (_parallelBook == null && _parallelBooks.isNotEmpty) {
+        await loadParallelChapter(_parallelBooks.first.id, 1);
+      }
     }
     notifyListeners();
+  }
+
+  Future<void> _syncParallelWithPrimary() async {
+    if (_currentBook == null || _currentChapter == null) return;
+    if (_parallelBooks.isEmpty) {
+      _parallelBooks = await _repository.getBooks(_parallelTranslation);
+    }
+    final matchingBook = _parallelBooks.where((b) => b.id == _currentBook!.id);
+    if (matchingBook.isNotEmpty) {
+      final b = matchingBook.first;
+      final ch = _currentChapter!.clamp(1, b.chapterCount);
+      await loadParallelChapter(b.id, ch);
+    } else if (_parallelBooks.isNotEmpty) {
+      _parallelError =
+          '${_currentBook!.name} is not in ${getVersionName(_parallelTranslation)}.';
+      _parallelVerses = [];
+      notifyListeners();
+    }
+  }
+
+  Future<void> setParallelTranslation(String translation) async {
+    final version = _availableVersions.firstWhere((v) => v.id == translation);
+    if (!version.isDownloaded) {
+      await _installForParallel(version);
+    }
+    _parallelTranslation = translation;
+    await _storageService.saveParallelPrefs(translation: translation);
+    _parallelLoading = true;
+    _parallelError = null;
+    notifyListeners();
+
+    try {
+      _parallelBooks = await _repository.getBooks(_parallelTranslation);
+      final targetBookId = _parallelSynced
+          ? _currentBook?.id
+          : (_parallelBook?.id ?? _currentBook?.id);
+      final targetChapter =
+          _parallelSynced ? (_currentChapter ?? 1) : _parallelChapter;
+
+      Book? found;
+      if (targetBookId != null) {
+        for (final b in _parallelBooks) {
+          if (b.id == targetBookId) {
+            found = b;
+            break;
+          }
+        }
+      }
+      if (found != null) {
+        await loadParallelChapter(
+          found.id,
+          targetChapter.clamp(1, found.chapterCount),
+        );
+      } else if (_parallelBooks.isNotEmpty) {
+        await loadParallelChapter(_parallelBooks.first.id, 1);
+      }
+    } catch (e) {
+      _parallelError = 'Failed to load parallel version: $e';
+    } finally {
+      _parallelLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _installForParallel(BibleVersion version) async {
+    if (_installingId != null) return;
+    _installingId = version.id;
+    _parallelLoading = true;
+    notifyListeners();
+    try {
+      await _repository.installVersion(version);
+      final catalog = await _repository.loadCatalog(forceReload: true);
+      _availableVersions = List<BibleVersion>.from(catalog.translations);
+    } finally {
+      _installingId = null;
+      _parallelLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadParallelChapter(String bookId, int chapter) async {
+    _parallelLoading = true;
+    _parallelError = null;
+    notifyListeners();
+
+    try {
+      if (_parallelBooks.isEmpty) {
+        _parallelBooks = await _repository.getBooks(_parallelTranslation);
+      }
+      _parallelVerses = await _repository.getVerses(
+        bookId,
+        chapter,
+        translation: _parallelTranslation,
+      );
+      _parallelBook = _parallelBooks.firstWhere(
+        (b) => b.id == bookId,
+        orElse: () => Book(
+          id: bookId,
+          name: getBookName(bookId),
+          chapterCount: chapter,
+          testament: Testament.oldTestament,
+        ),
+      );
+      _parallelChapter = chapter;
+    } catch (e) {
+      _parallelError = 'Could not open chapter: $e';
+    } finally {
+      _parallelLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> setParallelSynced(bool synced) async {
+    _parallelSynced = synced;
+    if (synced && _parallelEnabled) {
+      await _syncParallelWithPrimary();
+    }
+    notifyListeners();
+  }
+
+  void setParallelRatio(double ratio) {
+    _parallelRatio = ratio.clamp(0.25, 0.75);
+    notifyListeners();
+  }
+
+  Future<void> commitParallelRatio() async {
+    await _storageService.saveParallelPrefs(ratio: _parallelRatio);
+  }
+
+  Future<void> toggleParallelOrientation() async {
+    _parallelSideBySide = !_parallelSideBySide;
+    await _storageService.saveParallelPrefs(sideBySide: _parallelSideBySide);
+    notifyListeners();
+  }
+
+  Future<void> swapParallelPanes() async {
+    _parallelSwapped = !_parallelSwapped;
+    await _storageService.saveParallelPrefs(swapped: _parallelSwapped);
+    notifyListeners();
+  }
+
+  void nextParallelChapter() {
+    if (_parallelBook == null) return;
+    if (_parallelChapter < _parallelBook!.chapterCount) {
+      loadParallelChapter(_parallelBook!.id, _parallelChapter + 1);
+    } else {
+      final idx = _parallelBooks.indexWhere((b) => b.id == _parallelBook!.id);
+      if (idx != -1 && idx < _parallelBooks.length - 1) {
+        loadParallelChapter(_parallelBooks[idx + 1].id, 1);
+      }
+    }
+  }
+
+  void prevParallelChapter() {
+    if (_parallelBook == null) return;
+    if (_parallelChapter > 1) {
+      loadParallelChapter(_parallelBook!.id, _parallelChapter - 1);
+    } else {
+      final idx = _parallelBooks.indexWhere((b) => b.id == _parallelBook!.id);
+      if (idx > 0) {
+        final prev = _parallelBooks[idx - 1];
+        loadParallelChapter(prev.id, prev.chapterCount);
+      }
+    }
+  }
+
+  Future<void> openReferenceInParallel(String bookId, int chapter) async {
+    _parallelEnabled = true;
+    _parallelSynced = false;
+    _ensureValidParallelTranslation();
+    if (_parallelBooks.isEmpty) {
+      _parallelBooks = await _repository.getBooks(_parallelTranslation);
+    }
+    await loadParallelChapter(bookId, chapter);
+  }
+
+  // --- Cross References ---
+
+  Future<List<Verse>> getVersesForCrossRef(CrossRefTarget target) async {
+    return _repository.getVersesRange(
+      translation: _currentTranslation,
+      bookId: target.bookId,
+      startChapter: target.startChapter,
+      startVerse: target.startVerse,
+      endChapter: target.endChapter,
+      endVerse: target.endVerse,
+    );
   }
 
   Future<void> continueReading() async {
@@ -318,8 +750,10 @@ class BibleProvider with ChangeNotifier {
 
   Future<void> installVersion(BibleVersion version) async {
     if (_installingId != null) return;
-    // Bundled packs are marked downloaded in the UI but may still need a first SQLite install.
     if (version.isDownloaded && !version.bundled) return;
+
+    final prevBookId = _currentBook?.id;
+    final prevChapter = _currentChapter;
 
     _installingId = version.id;
     _isLoading = true;
@@ -332,17 +766,31 @@ class BibleProvider with ChangeNotifier {
       final catalog = await _repository.loadCatalog(forceReload: true);
       _availableVersions = List<BibleVersion>.from(catalog.translations);
       _currentTranslation = version.id;
-      _currentBook = null;
-      _currentChapter = null;
       _books = await _repository.getBooks(_currentTranslation);
       await Future.wait([
-        loadBookmarks(),
-        loadHighlights(),
-        loadNotes(),
-        refreshDailyVerse(),
+        loadBookmarks(notify: false),
+        loadHighlights(notify: false),
+        loadNotes(notify: false),
+        refreshDailyVerse(notify: false),
       ]);
-      if (_books.isNotEmpty) {
-        await loadChapter(_books.first.id, 1);
+
+      Book? targetBook;
+      if (prevBookId != null) {
+        for (final b in _books) {
+          if (b.id == prevBookId) {
+            targetBook = b;
+            break;
+          }
+        }
+      }
+      if (targetBook != null && prevChapter != null) {
+        await loadChapter(
+          targetBook.id,
+          prevChapter.clamp(1, targetBook.chapterCount),
+          notify: false,
+        );
+      } else if (_books.isNotEmpty) {
+        await loadChapter(_books.first.id, 1, notify: false);
       }
     } catch (e) {
       _errorMessage = 'Install failed: $e';
@@ -368,6 +816,7 @@ class BibleProvider with ChangeNotifier {
 
     try {
       final wasCurrent = _currentTranslation == version.id;
+      final wasParallel = _parallelTranslation == version.id;
       await _repository.uninstallVersion(version);
       final catalog = await _repository.loadCatalog(forceReload: true);
       _availableVersions = List<BibleVersion>.from(catalog.translations);
@@ -381,13 +830,20 @@ class BibleProvider with ChangeNotifier {
         _currentChapter = null;
         _books = await _repository.getBooks(_currentTranslation);
         await Future.wait([
-          loadBookmarks(),
-          loadHighlights(),
-          loadNotes(),
-          refreshDailyVerse(),
+          loadBookmarks(notify: false),
+          loadHighlights(notify: false),
+          loadNotes(notify: false),
+          refreshDailyVerse(notify: false),
         ]);
         if (_books.isNotEmpty) {
-          await loadChapter(_books.first.id, 1);
+          await loadChapter(_books.first.id, 1, notify: false);
+        }
+      }
+
+      if (wasParallel) {
+        _ensureValidParallelTranslation();
+        if (_parallelEnabled) {
+          await setParallelTranslation(_parallelTranslation);
         }
       }
     } catch (e) {
@@ -453,11 +909,15 @@ class BibleProvider with ChangeNotifier {
   Future<void> toggleBookmark(Verse verse) async {
     try {
       await _repository.toggleBookmark(verse);
-      await loadBookmarks();
+      await loadBookmarks(notify: false);
 
       final index = _verses.indexWhere((v) => v.dbId == verse.dbId);
       if (index != -1) {
         _verses[index] = verse.copyWith(isBookmarked: !verse.isBookmarked);
+      }
+      final pIdx = _parallelVerses.indexWhere((v) => v.dbId == verse.dbId);
+      if (pIdx != -1) {
+        _parallelVerses[pIdx] = verse.copyWith(isBookmarked: !verse.isBookmarked);
       }
       notifyListeners();
     } catch (e) {
@@ -477,7 +937,14 @@ class BibleProvider with ChangeNotifier {
           clearHighlight: color == null,
         );
       }
-      await loadHighlights();
+      final pIdx = _parallelVerses.indexWhere((v) => v.dbId == verse.dbId);
+      if (pIdx != -1) {
+        _parallelVerses[pIdx] = verse.copyWith(
+          highlightColor: color,
+          clearHighlight: color == null,
+        );
+      }
+      await loadHighlights(notify: false);
       notifyListeners();
     } catch (e) {
       _errorMessage = 'Failed to update highlight: $e';
@@ -485,53 +952,88 @@ class BibleProvider with ChangeNotifier {
     }
   }
 
-  Future<void> loadBookmarks() async {
+  Future<void> loadBookmarks({bool notify = true}) async {
     try {
       _bookmarks = await _repository.getBookmarks(
         translation: _currentTranslation,
       );
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('Error loading bookmarks: $e');
     }
   }
 
-  Future<void> loadHighlights() async {
+  Future<void> loadHighlights({bool notify = true}) async {
     try {
       _highlights = await _repository.getHighlights(
         translation: _currentTranslation,
       );
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('Error loading highlights: $e');
     }
   }
 
-  Future<void> loadNotes({String? query}) async {
+  Future<void> loadNotes({String? query, bool notify = true}) async {
     try {
       _notes = await _repository.getNotes(
         translation: _currentTranslation,
         query: query,
       );
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('Error loading notes: $e');
     }
   }
 
-  Future<void> loadHistory() async {
+  Future<void> loadAllNotes({String? query, bool notify = true}) async {
+    try {
+      _allNotes = await _repository.getNotes(
+        translation: null,
+        query: query,
+      );
+      if (notify) notifyListeners();
+    } catch (e) {
+      debugPrint('Error loading all notes: $e');
+    }
+  }
+
+  Future<void> loadStudyNotes({String? query, bool notify = true}) async {
+    try {
+      _studyNotes = await _repository.getStudyNotes(query: query);
+      if (notify) notifyListeners();
+    } catch (e) {
+      debugPrint('Error loading study notes: $e');
+    }
+  }
+
+  Future<void> saveStudyNote({
+    int? id,
+    required String title,
+    required String body,
+  }) async {
+    await _repository.upsertStudyNote(id: id, title: title, body: body);
+    await loadStudyNotes();
+  }
+
+  Future<void> deleteStudyNote(int id) async {
+    await _repository.deleteStudyNote(id);
+    await loadStudyNotes();
+  }
+
+  Future<void> loadHistory({bool notify = true}) async {
     try {
       _history = await _repository.getHistory();
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('Error loading history: $e');
     }
   }
 
-  Future<void> refreshDailyVerse() async {
+  Future<void> refreshDailyVerse({bool notify = true}) async {
     try {
       _dailyVerse = await _dailyVerseService.loadForTranslation(_currentTranslation);
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('Error loading daily verse: $e');
     }
@@ -555,7 +1057,28 @@ class BibleProvider with ChangeNotifier {
       verse: verse.verse,
       note: note,
     );
-    await loadNotes();
+    await Future.wait([loadNotes(notify: false), loadAllNotes(notify: false)]);
+    notifyListeners();
+  }
+
+  Future<void> saveNoteRaw({
+    required String translation,
+    required String bookId,
+    required String bookName,
+    required int chapter,
+    required int verse,
+    required String note,
+  }) async {
+    await _repository.upsertNote(
+      translation: translation,
+      bookId: bookId,
+      bookName: bookName,
+      chapter: chapter,
+      verse: verse,
+      note: note,
+    );
+    await Future.wait([loadNotes(notify: false), loadAllNotes(notify: false)]);
+    notifyListeners();
   }
 
   Future<void> setFamilyMode(bool enabled) async {
@@ -564,20 +1087,57 @@ class BibleProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> setReminder({
+  Future<bool> setReminder({
     required bool enabled,
     int? hour,
     int? minute,
+    String? message,
   }) async {
-    _reminderEnabled = enabled;
     if (hour != null) _reminderHour = hour;
     if (minute != null) _reminderMinute = minute;
+    if (message != null && message.trim().isNotEmpty) {
+      _reminderMessage = message.trim();
+    }
+
+    if (enabled) {
+      final granted = await ReminderService.instance.requestPermissions();
+      if (!granted) {
+        _reminderEnabled = false;
+        await _storageService.saveReminder(
+          enabled: false,
+          hour: _reminderHour,
+          minute: _reminderMinute,
+          message: _reminderMessage,
+        );
+        notifyListeners();
+        return false;
+      }
+      _reminderEnabled = true;
+      await _storageService.saveReminder(
+        enabled: true,
+        hour: _reminderHour,
+        minute: _reminderMinute,
+        message: _reminderMessage,
+      );
+      await ReminderService.instance.scheduleDaily(
+        hour: _reminderHour,
+        minute: _reminderMinute,
+        body: _reminderMessage,
+      );
+      notifyListeners();
+      return true;
+    }
+
+    _reminderEnabled = false;
     await _storageService.saveReminder(
-      enabled: _reminderEnabled,
+      enabled: false,
       hour: _reminderHour,
       minute: _reminderMinute,
+      message: _reminderMessage,
     );
+    await ReminderService.instance.cancelDaily();
     notifyListeners();
+    return true;
   }
 
   Future<void> setCompareIds(List<String> ids) async {
@@ -669,4 +1229,24 @@ class BibleProvider with ChangeNotifier {
 
   String _dayKey(DateTime date) =>
       '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+  static const Map<String, String> _canonicalBookNames = {
+    'GEN': 'Genesis', 'EXO': 'Exodus', 'LEV': 'Leviticus', 'NUM': 'Numbers',
+    'DEU': 'Deuteronomy', 'JOS': 'Joshua', 'JDG': 'Judges', 'RUT': 'Ruth',
+    '1SA': '1 Samuel', '2SA': '2 Samuel', '1KI': '1 Kings', '2KI': '2 Kings',
+    '1CH': '1 Chronicles', '2CH': '2 Chronicles', 'EZR': 'Ezra', 'NEH': 'Nehemiah',
+    'EST': 'Esther', 'JOB': 'Job', 'PSA': 'Psalms', 'PRO': 'Proverbs',
+    'ECC': 'Ecclesiastes', 'SNG': 'Song of Solomon', 'ISA': 'Isaiah', 'JER': 'Jeremiah',
+    'LAM': 'Lamentations', 'EZK': 'Ezekiel', 'DAN': 'Daniel', 'HOS': 'Hosea',
+    'JOL': 'Joel', 'AMO': 'Amos', 'OBA': 'Obadiah', 'JON': 'Jonah',
+    'MIC': 'Micah', 'NAM': 'Nahum', 'HAB': 'Habakkuk', 'ZEP': 'Zephaniah',
+    'HAG': 'Haggai', 'ZEC': 'Zechariah', 'MAL': 'Malachi',
+    'MAT': 'Matthew', 'MRK': 'Mark', 'LUK': 'Luke', 'JHN': 'John',
+    'ACT': 'Acts', 'ROM': 'Romans', '1CO': '1 Corinthians', '2CO': '2 Corinthians',
+    'GAL': 'Galatians', 'EPH': 'Ephesians', 'PHP': 'Philippians', 'COL': 'Colossians',
+    '1TH': '1 Thessalonians', '2TH': '2 Thessalonians', '1TI': '1 Timothy',
+    '2TI': '2 Timothy', 'TIT': 'Titus', 'PHM': 'Philemon', 'HEB': 'Hebrews',
+    'JAS': 'James', '1PE': '1 Peter', '2PE': '2 Peter', '1JN': '1 John',
+    '2JN': '2 John', '3JN': '3 John', 'JUD': 'Jude', 'REV': 'Revelation',
+  };
 }
