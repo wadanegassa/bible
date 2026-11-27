@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../data/plans/reading_plans.dart';
 import '../providers/bible_provider.dart';
@@ -13,6 +15,7 @@ class PlansScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final s = AppStrings.of(context);
     return Consumer<BibleProvider>(
       builder: (context, bible, _) {
         final active = bible.activePlan;
@@ -20,8 +23,8 @@ class PlansScreen extends StatelessWidget {
             ReadingPlans.all.where((p) => p.id != bible.activePlanId).toList();
 
         return AppPage(
-          title: 'Reading plans',
-          subtitle: 'One chapter a day, at your own pace.',
+          title: s.menuPlans,
+          subtitle: s.readingPlansSubtitle,
           children: [
             if (active != null) ...[
               _ActivePlan(
@@ -166,7 +169,7 @@ class _ActivePlan extends StatelessWidget {
                 ),
                 PopupMenuButton<String>(
                   tooltip: 'Plan options',
-                  icon: Icon(Icons.more_horiz_rounded, color: scheme.onSurfaceVariant),
+                  icon: Icon(LucideIcons.moreHorizontal, color: scheme.onSurfaceVariant),
                   onSelected: (_) => onStop(),
                   itemBuilder: (_) => const [
                     PopupMenuItem(value: 'stop', child: Text('Stop plan')),
@@ -214,7 +217,7 @@ class _ActivePlan extends StatelessWidget {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: doneToday ? null : () => onComplete(current.day),
-                        icon: Icon(doneToday ? Icons.check_rounded : Icons.done_rounded, size: 18),
+                        icon: Icon(doneToday ? LucideIcons.check : LucideIcons.checkCircle2, size: 16),
                         label: Text(doneToday ? 'Done' : 'Mark done'),
                       ),
                     ),
@@ -237,9 +240,9 @@ class _ActivePlan extends StatelessWidget {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 20),
                     leading: Icon(
                       completed.contains(d.day)
-                          ? Icons.check_circle_rounded
-                          : Icons.circle_outlined,
-                      size: 20,
+                          ? LucideIcons.checkCircle2
+                          : LucideIcons.circle,
+                      size: 18,
                       color: completed.contains(d.day)
                           ? scheme.primary
                           : scheme.outlineVariant,
