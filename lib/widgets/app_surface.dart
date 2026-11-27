@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 
 import '../core/theme/app_theme.dart';
 
@@ -250,7 +251,7 @@ class AppRow extends StatelessWidget {
               if (trailing != null) ...[const SizedBox(width: 12), trailing!],
               if (showChevron) ...[
                 const SizedBox(width: 6),
-                Icon(Icons.chevron_right_rounded, size: 20, color: scheme.outline),
+                Icon(LucideIcons.chevronRight, size: 18, color: scheme.outline),
               ],
             ],
           ),
@@ -285,12 +286,20 @@ class AppPill extends StatelessWidget {
 
     return Material(
       color: selected ? scheme.primaryContainer : scheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(999),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(999),
+        side: BorderSide(
+          color: selected
+              ? scheme.primary.withValues(alpha: 0.35)
+              : scheme.outlineVariant,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         borderRadius: BorderRadius.circular(999),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6.5),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
