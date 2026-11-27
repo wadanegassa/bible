@@ -5,12 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../local_db/database_helper.dart';
 import '../models/bible_version_models.dart';
 
 class BiblePackService {
   final DatabaseHelper _db = DatabaseHelper();
+  static const String _verifiedPrefix = 'pack_verified_v9_';
 
   Future<BibleCatalog> loadCatalog() async {
     final installed = await _db.getInstalledTranslationIds();
@@ -19,20 +21,28 @@ class BiblePackService {
     return BibleCatalog.fromJson(json, installedIds: installed);
   }
 
-  /// Auto-install the bundled defaults (MacQul, አመት, KJV) only — not every pack.
-  Future<void> ensurePreferredInstalled(
+  /// Ensures the active startup default pack is ready immediately, returning
+  /// remaining default IDs so they can be verified after the first frame.
+  Future<List<String>> ensurePrimaryInstalled(
     BibleCatalog catalog, {
     String? preferredId,
   }) async {
     final ids = List<String>.from(catalog.defaultTranslationIds);
-    if (ids.isEmpty) return;
+    if (ids.isEmpty) return const [];
 
-    // Prefer installing the restored session translation first when it is a default.
     if (preferredId != null && ids.contains(preferredId)) {
       ids.remove(preferredId);
       ids.insert(0, preferredId);
     }
 
+    await _ensureInstalled(catalog, ids.first);
+    return ids.skip(1).toList(growable: false);
+  }
+
+  Future<void> ensureDefaultsInstalled(
+    BibleCatalog catalog,
+    List<String> ids,
+  ) async {
     for (final id in ids) {
       await _ensureInstalled(catalog, id);
     }
@@ -51,8 +61,12 @@ class BiblePackService {
     await installVersion(version);
   }
 
-  /// Detect stale / wrong-language installs (e.g. old Amharic data under macqul).
+  /// Detect stale / wrong-language installs once, caching verification per DB version.
   Future<bool> _needsRepair(BibleVersion version) async {
+    final prefs = await SharedPreferences.getInstance();
+    final key = '$_verifiedPrefix${version.id}_${version.verseCount}';
+    if (prefs.getBool(key) == true) return false;
+
     final counts = await _db.translationContentCounts(version.id);
     if (version.bookCount > 0 && counts.books != version.bookCount) {
       return true;
@@ -64,19 +78,23 @@ class BiblePackService {
     final isOromo = version.id == 'macqul' ||
         version.languageCode == 'om' ||
         version.language.toLowerCase().contains('orom');
-    if (!isOromo) return false;
+    if (isOromo) {
+      final sample = await _db.getSampleVerse(version.id);
+      final haystack = '${sample.bookName ?? ''} ${sample.text ?? ''}';
+      if (haystack.trim().isEmpty) return true;
+      // Ethiopic script means Amharic (or Ge'ez) was installed under an Oromo id.
+      if (RegExp(r'[\u1200-\u137F]').hasMatch(haystack)) return true;
+    }
 
-    final sample = await _db.getSampleVerse(version.id);
-    final haystack = '${sample.bookName ?? ''} ${sample.text ?? ''}';
-    if (haystack.trim().isEmpty) return true;
-    // Ethiopic script means Amharic (or Ge'ez) was installed under an Oromo id.
-    return RegExp(r'[\u1200-\u137F]').hasMatch(haystack);
+    await prefs.setBool(key, true);
+    return false;
   }
 
   Future<void> installVersion(BibleVersion version) async {
     final pack = await _loadPackFromAsset(version.asset);
     await _db.installTranslationPack(pack);
-    await _mirrorPackToDocuments(version.id, pack);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('$_verifiedPrefix${version.id}_${version.verseCount}', true);
   }
 
   Future<void> uninstallVersion(BibleVersion version) async {
@@ -84,6 +102,8 @@ class BiblePackService {
       throw StateError('Bundled default translations cannot be removed');
     }
     await _db.uninstallTranslation(version.id);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('$_verifiedPrefix${version.id}_${version.verseCount}');
     final dir = await _packsDirectory();
     final file = File(p.join(dir.path, '${version.id}.json'));
     if (await file.exists()) await file.delete();
@@ -113,15 +133,6 @@ class BiblePackService {
     final dir = Directory(p.join(docs.path, 'bible_packs'));
     if (!await dir.exists()) await dir.create(recursive: true);
     return dir;
-  }
-
-  Future<void> _mirrorPackToDocuments(
-    String translationId,
-    Map<String, dynamic> pack,
-  ) async {
-    final dir = await _packsDirectory();
-    final file = File(p.join(dir.path, '$translationId.json'));
-    await file.writeAsString(jsonEncode(pack), flush: true);
   }
 }
 
