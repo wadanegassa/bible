@@ -1,47 +1,415 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Paper-and-ink palette with a single ink-blue accent.
-///
-/// Semantic roles map onto Material 3 colour slots so every widget can read
-/// them from [ColorScheme]:
-/// - `surface`                 → cards and sheets
-/// - `surfaceContainerLow`     → quiet fills (inputs, segmented controls)
-/// - `onSurfaceVariant`        → secondary text
-/// - `outlineVariant`          → hairlines and dividers
-/// - `primaryContainer`        → soft accent fill (selected rows, chips)
+class AppThemePreset {
+  final String id;
+  final String name;
+  final String subtitle;
+  final Brightness brightness;
+  final Color background;
+  final Color surface;
+  final Color surfaceContainerLow;
+  final Color surfaceContainerHigh;
+  final Color onSurface;
+  final Color onSurfaceVariant;
+  final Color primary;
+  final Color onPrimary;
+  final Color primaryContainer;
+  final Color outline;
+  final Color outlineVariant;
+  final Color error;
+
+  const AppThemePreset({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.brightness,
+    required this.background,
+    required this.surface,
+    required this.surfaceContainerLow,
+    required this.surfaceContainerHigh,
+    required this.onSurface,
+    required this.onSurfaceVariant,
+    required this.primary,
+    required this.onPrimary,
+    required this.primaryContainer,
+    required this.outline,
+    required this.outlineVariant,
+    required this.error,
+  });
+
+  bool get isDark => brightness == Brightness.dark;
+}
+
+class AppFontOption {
+  final String id;
+  final String name;
+  final String subtitle;
+  final String category;
+  final String? fontFamily;
+  final FontWeight weightOffset;
+  final double letterSpacing;
+  final double lineHeight;
+  final bool preferEthiopicSerif;
+
+  const AppFontOption({
+    required this.id,
+    required this.name,
+    required this.subtitle,
+    required this.category,
+    required this.fontFamily,
+    this.weightOffset = FontWeight.w400,
+    this.letterSpacing = 0.0,
+    this.lineHeight = 1.44,
+    this.preferEthiopicSerif = true,
+  });
+}
+
 class AppTheme {
   AppTheme._();
 
-  // Light
-  static const Color paper = Color(0xFFFAF7F2);
-  static const Color card = Color(0xFFFFFFFF);
-  static const Color paperDeep = Color(0xFFF1ECE4);
-  static const Color ink = Color(0xFF1E1C19);
-  static const Color inkMuted = Color(0xFF6F685F);
-  static const Color hairline = Color(0xFFE6DFD4);
-  static const Color accent = Color(0xFF2D5877);
-  static const Color accentSoft = Color(0xFFE4ECF2);
-
-  // Dark
-  static const Color night = Color(0xFF121110);
-  static const Color nightCard = Color(0xFF1B1A18);
-  static const Color nightDeep = Color(0xFF242220);
-  static const Color moon = Color(0xFFECE7DF);
-  static const Color moonMuted = Color(0xFF9D968C);
-  static const Color nightLine = Color(0xFF2F2C28);
-  static const Color accentNight = Color(0xFF93B6D2);
-  static const Color accentNightSoft = Color(0xFF1F2B35);
-
   static const double radius = 14;
 
-  static List<String> get _serifFallback => [
+  static const List<AppThemePreset> presets = [
+    AppThemePreset(
+      id: 'paper',
+      name: 'Warm Parchment',
+      subtitle: 'Soft paper & ink blue',
+      brightness: Brightness.light,
+      background: Color(0xFFFAF7F2),
+      surface: Color(0xFFFFFFFF),
+      surfaceContainerLow: Color(0xFFF1ECE4),
+      surfaceContainerHigh: Color(0xFFEAE4DA),
+      onSurface: Color(0xFF1E1C19),
+      onSurfaceVariant: Color(0xFF6F685F),
+      primary: Color(0xFF2D5877),
+      onPrimary: Colors.white,
+      primaryContainer: Color(0xFFE4ECF2),
+      outline: Color(0xFFCFC6B8),
+      outlineVariant: Color(0xFFE6DFD4),
+      error: Color(0xFFA23B2A),
+    ),
+    AppThemePreset(
+      id: 'sepia',
+      name: 'Classic Scroll',
+      subtitle: 'Aged parchment & bronze',
+      brightness: Brightness.light,
+      background: Color(0xFFF4EAD5),
+      surface: Color(0xFFFBF4E6),
+      surfaceContainerLow: Color(0xFFEBDEC3),
+      surfaceContainerHigh: Color(0xFFE2D2B2),
+      onSurface: Color(0xFF2C2118),
+      onSurfaceVariant: Color(0xFF705D4B),
+      primary: Color(0xFF8B5628),
+      onPrimary: Colors.white,
+      primaryContainer: Color(0xFFEDD9C0),
+      outline: Color(0xFFC9B698),
+      outlineVariant: Color(0xFFE1D2B7),
+      error: Color(0xFFA23B2A),
+    ),
+    AppThemePreset(
+      id: 'sage',
+      name: 'Olive Sanctuary',
+      subtitle: 'Calm sage & forest ink',
+      brightness: Brightness.light,
+      background: Color(0xFFF3F6F1),
+      surface: Color(0xFFFCFDFB),
+      surfaceContainerLow: Color(0xFFE7EDE4),
+      surfaceContainerHigh: Color(0xFFDCE5D8),
+      onSurface: Color(0xFF1A251D),
+      onSurfaceVariant: Color(0xFF5D6C61),
+      primary: Color(0xFF2E6648),
+      onPrimary: Colors.white,
+      primaryContainer: Color(0xFFDCECE2),
+      outline: Color(0xFFB8C7BC),
+      outlineVariant: Color(0xFFD8E1DA),
+      error: Color(0xFFA23B2A),
+    ),
+    AppThemePreset(
+      id: 'aksum',
+      name: 'Royal Aksum',
+      subtitle: 'Ivory & Ethiopian crimson',
+      brightness: Brightness.light,
+      background: Color(0xFFFBF6F1),
+      surface: Color(0xFFFFFFFF),
+      surfaceContainerLow: Color(0xFFF2E9E1),
+      surfaceContainerHigh: Color(0xFFE9DDD3),
+      onSurface: Color(0xFF22191C),
+      onSurfaceVariant: Color(0xFF6E5C61),
+      primary: Color(0xFF8C2D38),
+      onPrimary: Colors.white,
+      primaryContainer: Color(0xFFF4DFE2),
+      outline: Color(0xFFD1BFC3),
+      outlineVariant: Color(0xFFE8DCE0),
+      error: Color(0xFFB3261E),
+    ),
+    AppThemePreset(
+      id: 'abyssal',
+      name: 'Abyssal Gold',
+      subtitle: 'Deep navy & warm gold',
+      brightness: Brightness.dark,
+      background: Color(0xFF060818),
+      surface: Color(0xFF0E122B),
+      surfaceContainerLow: Color(0xFF151A38),
+      surfaceContainerHigh: Color(0xFF1E2448),
+      onSurface: Color(0xFFF3ECDC),
+      onSurfaceVariant: Color(0xFFA5AAC4),
+      primary: Color(0xFFE4C476),
+      onPrimary: Color(0xFF060818),
+      primaryContainer: Color(0xFF28263C),
+      outline: Color(0xFF363D63),
+      outlineVariant: Color(0xFF232948),
+      error: Color(0xFFE58D82),
+    ),
+    AppThemePreset(
+      id: 'midnight',
+      name: 'Midnight Ink',
+      subtitle: 'Warm charcoal & sky blue',
+      brightness: Brightness.dark,
+      background: Color(0xFF121110),
+      surface: Color(0xFF1B1A18),
+      surfaceContainerLow: Color(0xFF242220),
+      surfaceContainerHigh: Color(0xFF2C2A27),
+      onSurface: Color(0xFFECE7DF),
+      onSurfaceVariant: Color(0xFF9D968C),
+      primary: Color(0xFF93B6D2),
+      onPrimary: Color(0xFF121110),
+      primaryContainer: Color(0xFF1F2B35),
+      outline: Color(0xFF4A4640),
+      outlineVariant: Color(0xFF2F2C28),
+      error: Color(0xFFE08A7A),
+    ),
+    AppThemePreset(
+      id: 'amoled',
+      name: 'AMOLED Obsidian',
+      subtitle: 'Pure black for OLED',
+      brightness: Brightness.dark,
+      background: Color(0xFF000000),
+      surface: Color(0xFF101114),
+      surfaceContainerLow: Color(0xFF181A1F),
+      surfaceContainerHigh: Color(0xFF22252C),
+      onSurface: Color(0xFFF2EFE9),
+      onSurfaceVariant: Color(0xFF9CA1AE),
+      primary: Color(0xFF83B8E0),
+      onPrimary: Color(0xFF000000),
+      primaryContainer: Color(0xFF192634),
+      outline: Color(0xFF393D47),
+      outlineVariant: Color(0xFF24272F),
+      error: Color(0xFFE08A7A),
+    ),
+    AppThemePreset(
+      id: 'cedar',
+      name: 'Evening Cedar',
+      subtitle: 'Deep pine & emerald',
+      brightness: Brightness.dark,
+      background: Color(0xFF0D1511),
+      surface: Color(0xFF14201A),
+      surfaceContainerLow: Color(0xFF1B2B23),
+      surfaceContainerHigh: Color(0xFF23362C),
+      onSurface: Color(0xFFE5EDE7),
+      onSurfaceVariant: Color(0xFF93A89B),
+      primary: Color(0xFF7BC49B),
+      onPrimary: Color(0xFF0D1511),
+      primaryContainer: Color(0xFF1C3527),
+      outline: Color(0xFF374E41),
+      outlineVariant: Color(0xFF25372D),
+      error: Color(0xFFE58D82),
+    ),
+  ];
+
+  static AppThemePreset presetById(String? id) {
+    for (final p in presets) {
+      if (p.id == id) return p;
+    }
+    return presets.first;
+  }
+
+  static const List<AppFontOption> fonts = [
+    AppFontOption(
+      id: 'classic',
+      name: 'Classic Book',
+      subtitle: 'Traditional Bible serif',
+      category: 'Serif',
+      fontFamily: 'serif',
+      letterSpacing: 0.05,
+      lineHeight: 1.44,
+    ),
+    AppFontOption(
+      id: 'literata',
+      name: 'Literary Serif',
+      subtitle: 'Soft literary cadence',
+      category: 'Serif',
+      fontFamily: null,
+      letterSpacing: 0.1,
+      lineHeight: 1.45,
+    ),
+    AppFontOption(
+      id: 'cathedral',
+      name: 'Cathedral Print',
+      subtitle: 'Solemn weighty parchment type',
+      category: 'Serif',
+      fontFamily: 'serif',
+      weightOffset: FontWeight.w500,
+      letterSpacing: -0.1,
+      lineHeight: 1.42,
+    ),
+    AppFontOption(
+      id: 'ethiopic_heritage',
+      name: 'Ethiopic Heritage',
+      subtitle: 'Tuned for Ge’ez & Amharic print',
+      category: 'Serif',
+      fontFamily: null,
+      letterSpacing: 0.2,
+      lineHeight: 1.48,
+    ),
+    AppFontOption(
+      id: 'modern',
+      name: 'Modern Clean',
+      subtitle: 'Crisp everyday clarity',
+      category: 'Sans',
+      fontFamily: 'sans-serif',
+      lineHeight: 1.42,
+      preferEthiopicSerif: false,
+    ),
+    AppFontOption(
+      id: 'light',
+      name: 'Gentle Paper',
+      subtitle: 'Airy slim strokes',
+      category: 'Sans',
+      fontFamily: 'sans-serif-light',
+      weightOffset: FontWeight.w300,
+      letterSpacing: 0.15,
+      lineHeight: 1.44,
+      preferEthiopicSerif: false,
+    ),
+    AppFontOption(
+      id: 'silk',
+      name: 'Silk Whisper',
+      subtitle: 'Ultra-clean minimal hairline',
+      category: 'Sans',
+      fontFamily: 'sans-serif-thin',
+      weightOffset: FontWeight.w300,
+      letterSpacing: 0.25,
+      lineHeight: 1.46,
+      preferEthiopicSerif: false,
+    ),
+    AppFontOption(
+      id: 'editorial',
+      name: 'Strong Print',
+      subtitle: 'Bold high-contrast ink',
+      category: 'Sans',
+      fontFamily: 'sans-serif-medium',
+      weightOffset: FontWeight.w500,
+      lineHeight: 1.42,
+      preferEthiopicSerif: false,
+    ),
+    AppFontOption(
+      id: 'condensed',
+      name: 'Compact Study',
+      subtitle: 'Fits more words per line',
+      category: 'Study',
+      fontFamily: 'sans-serif-condensed',
+      letterSpacing: -0.1,
+      lineHeight: 1.38,
+      preferEthiopicSerif: false,
+    ),
+    AppFontOption(
+      id: 'condensed_light',
+      name: 'Scholar Slim',
+      subtitle: 'Narrow airy columns',
+      category: 'Study',
+      fontFamily: 'sans-serif-condensed-light',
+      weightOffset: FontWeight.w300,
+      letterSpacing: 0.05,
+      lineHeight: 1.40,
+      preferEthiopicSerif: false,
+    ),
+    AppFontOption(
+      id: 'condensed_bold',
+      name: 'Pulpit Sharp',
+      subtitle: 'Crisp parallel-pane focus',
+      category: 'Study',
+      fontFamily: 'sans-serif-condensed-medium',
+      weightOffset: FontWeight.w500,
+      lineHeight: 1.38,
+      preferEthiopicSerif: false,
+    ),
+    AppFontOption(
+      id: 'mono',
+      name: 'Verse Concordance',
+      subtitle: 'Aligned manuscript grid',
+      category: 'Study',
+      fontFamily: 'monospace',
+      letterSpacing: -0.25,
+      lineHeight: 1.42,
+    ),
+    AppFontOption(
+      id: 'casual',
+      name: 'Warm Journal',
+      subtitle: 'Friendly handwritten warmth',
+      category: 'Expressive',
+      fontFamily: 'casual',
+      lineHeight: 1.45,
+    ),
+    AppFontOption(
+      id: 'cursive',
+      name: 'Devotional Script',
+      subtitle: 'Flowing poetic calligraphy',
+      category: 'Expressive',
+      fontFamily: 'cursive',
+      letterSpacing: 0.2,
+      lineHeight: 1.48,
+    ),
+  ];
+
+  static AppFontOption fontById(String? id) {
+    for (final f in fonts) {
+      if (f.id == id) return f;
+    }
+    return fonts.first;
+  }
+
+  static final List<String> _serifFallback = [
         GoogleFonts.notoSerifEthiopic().fontFamily!,
+        'serif',
       ];
 
-  static List<String> get _sansFallback => [
+  static final List<String> _sansFallback = [
         GoogleFonts.notoSansEthiopic().fontFamily!,
+        'sans-serif',
       ];
+
+  static final String? _literataFamily = GoogleFonts.literata().fontFamily;
+  static final String? _ethiopicSerifFamily =
+      GoogleFonts.notoSerifEthiopic().fontFamily;
+  static final String? _interFamily = GoogleFonts.inter().fontFamily;
+
+  /// User-selectable Scripture reading typography with Ethiopic script fallback.
+  static TextStyle reading(
+    String fontId, {
+    double? fontSize,
+    Color? color,
+    double? height,
+    FontWeight? fontWeight,
+  }) {
+    final opt = fontById(fontId);
+    final family = switch (opt.id) {
+      'literata' => _literataFamily,
+      'ethiopic_heritage' => _ethiopicSerifFamily,
+      _ => opt.fontFamily,
+    };
+    final fallback = opt.preferEthiopicSerif ? _serifFallback : _sansFallback;
+    return TextStyle(
+      fontFamily: family,
+      fontFamilyFallback: fallback,
+      fontSize: fontSize,
+      fontWeight: fontWeight ?? opt.weightOffset,
+      height: height ?? opt.lineHeight,
+      letterSpacing: opt.letterSpacing,
+      color: color,
+    );
+  }
 
   /// Reading serif used for Scripture, chapter headings and page titles.
   static TextStyle serif({
@@ -52,14 +420,16 @@ class AppTheme {
     FontStyle? fontStyle,
     double? letterSpacing,
   }) {
-    return GoogleFonts.literata(
+    return TextStyle(
+      fontFamily: _literataFamily,
+      fontFamilyFallback: _serifFallback,
       fontSize: fontSize,
       fontWeight: fontWeight,
       height: height,
       color: color,
       fontStyle: fontStyle,
       letterSpacing: letterSpacing,
-    ).copyWith(fontFamilyFallback: _serifFallback);
+    );
   }
 
   static TextStyle sans({
@@ -69,66 +439,52 @@ class AppTheme {
     Color? color,
     double? letterSpacing,
   }) {
-    return GoogleFonts.inter(
+    return TextStyle(
+      fontFamily: _interFamily,
+      fontFamilyFallback: _sansFallback,
       fontSize: fontSize,
       fontWeight: fontWeight,
       height: height,
       color: color,
       letterSpacing: letterSpacing,
-    ).copyWith(fontFamilyFallback: _sansFallback);
+    );
   }
 
-  static ThemeData lightTheme(double fontSize) => _build(
-        brightness: Brightness.light,
-        fontSize: fontSize,
-        scheme: const ColorScheme(
-          brightness: Brightness.light,
-          primary: accent,
-          onPrimary: Colors.white,
-          primaryContainer: accentSoft,
-          onPrimaryContainer: accent,
-          secondary: ink,
-          onSecondary: paper,
-          surface: card,
-          onSurface: ink,
-          onSurfaceVariant: inkMuted,
-          surfaceContainerLowest: card,
-          surfaceContainerLow: paperDeep,
-          surfaceContainer: paperDeep,
-          surfaceContainerHigh: Color(0xFFEAE4DA),
-          outline: Color(0xFFCFC6B8),
-          outlineVariant: hairline,
-          error: Color(0xFFA23B2A),
-          onError: Colors.white,
-        ),
-        background: paper,
-      );
+  static ThemeData fromPreset(AppThemePreset preset, double fontSize) {
+    final scheme = ColorScheme(
+      brightness: preset.brightness,
+      primary: preset.primary,
+      onPrimary: preset.onPrimary,
+      primaryContainer: preset.primaryContainer,
+      onPrimaryContainer: preset.primary,
+      secondary: preset.onSurface,
+      onSecondary: preset.background,
+      surface: preset.surface,
+      onSurface: preset.onSurface,
+      onSurfaceVariant: preset.onSurfaceVariant,
+      surfaceContainerLowest: preset.isDark ? preset.background : preset.surface,
+      surfaceContainerLow: preset.surfaceContainerLow,
+      surfaceContainer: preset.surfaceContainerLow,
+      surfaceContainerHigh: preset.surfaceContainerHigh,
+      outline: preset.outline,
+      outlineVariant: preset.outlineVariant,
+      error: preset.error,
+      onError: preset.isDark ? preset.background : Colors.white,
+    );
 
-  static ThemeData darkTheme(double fontSize) => _build(
-        brightness: Brightness.dark,
-        fontSize: fontSize,
-        scheme: const ColorScheme(
-          brightness: Brightness.dark,
-          primary: accentNight,
-          onPrimary: night,
-          primaryContainer: accentNightSoft,
-          onPrimaryContainer: accentNight,
-          secondary: moon,
-          onSecondary: night,
-          surface: nightCard,
-          onSurface: moon,
-          onSurfaceVariant: moonMuted,
-          surfaceContainerLowest: night,
-          surfaceContainerLow: nightDeep,
-          surfaceContainer: nightDeep,
-          surfaceContainerHigh: Color(0xFF2C2A27),
-          outline: Color(0xFF4A4640),
-          outlineVariant: nightLine,
-          error: Color(0xFFE08A7A),
-          onError: night,
-        ),
-        background: night,
-      );
+    return _build(
+      brightness: preset.brightness,
+      fontSize: fontSize,
+      scheme: scheme,
+      background: preset.background,
+    );
+  }
+
+  static ThemeData lightTheme(double fontSize) =>
+      fromPreset(presetById('paper'), fontSize);
+
+  static ThemeData darkTheme(double fontSize) =>
+      fromPreset(presetById('midnight'), fontSize);
 
   static ThemeData _build({
     required Brightness brightness,
@@ -140,11 +496,11 @@ class AppTheme {
     final muted = scheme.onSurfaceVariant;
 
     final textTheme = TextTheme(
-      displaySmall: serif(fontSize: 30, fontWeight: FontWeight.w500, height: 1.15, color: ink, letterSpacing: -0.4),
-      headlineMedium: serif(fontSize: 26, fontWeight: FontWeight.w500, height: 1.2, color: ink, letterSpacing: -0.3),
-      headlineSmall: serif(fontSize: 22, fontWeight: FontWeight.w500, height: 1.25, color: ink),
-      titleLarge: sans(fontSize: 18, fontWeight: FontWeight.w600, color: ink, letterSpacing: -0.2),
-      titleMedium: sans(fontSize: 16, fontWeight: FontWeight.w600, color: ink, letterSpacing: -0.1),
+      displaySmall: serif(fontSize: 28, fontWeight: FontWeight.w500, height: 1.15, color: ink, letterSpacing: -0.4),
+      headlineMedium: serif(fontSize: 24, fontWeight: FontWeight.w500, height: 1.2, color: ink, letterSpacing: -0.3),
+      headlineSmall: serif(fontSize: 20, fontWeight: FontWeight.w500, height: 1.25, color: ink),
+      titleLarge: sans(fontSize: 17, fontWeight: FontWeight.w600, color: ink, letterSpacing: -0.2),
+      titleMedium: sans(fontSize: 15.5, fontWeight: FontWeight.w600, color: ink, letterSpacing: -0.1),
       titleSmall: sans(fontSize: 14, fontWeight: FontWeight.w600, color: ink),
       bodyLarge: serif(fontSize: fontSize, height: 1.7, color: ink),
       bodyMedium: sans(fontSize: 15, height: 1.45, color: ink),
@@ -166,7 +522,7 @@ class AppTheme {
       splashFactory: InkSparkle.splashFactory,
       visualDensity: VisualDensity.standard,
       dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 1, space: 1),
-      iconTheme: IconThemeData(color: ink, size: 22),
+      iconTheme: IconThemeData(color: ink, size: 20),
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         surfaceTintColor: Colors.transparent,
@@ -176,7 +532,10 @@ class AppTheme {
         centerTitle: false,
         titleSpacing: 4,
         titleTextStyle: textTheme.titleLarge,
-        iconTheme: IconThemeData(color: ink, size: 22),
+        iconTheme: IconThemeData(color: ink, size: 20),
+        systemOverlayStyle: brightness == Brightness.dark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
       ),
       cardTheme: CardThemeData(
         elevation: 0,
@@ -184,12 +543,6 @@ class AppTheme {
         color: scheme.surface,
         surfaceTintColor: Colors.transparent,
         shape: shape.copyWith(side: BorderSide(color: scheme.outlineVariant)),
-      ),
-      drawerTheme: DrawerThemeData(
-        backgroundColor: background,
-        surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(),
-        width: 304,
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: scheme.surface,
@@ -213,7 +566,7 @@ class AppTheme {
         color: scheme.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 8,
-        shadowColor: Colors.black.withValues(alpha: 0.18),
+        shadowColor: Colors.black.withValues(alpha: 0.22),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(radius),
           side: BorderSide(color: scheme.outlineVariant),
@@ -230,49 +583,70 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: scheme.surfaceContainerLow,
-        hintStyle: textTheme.bodyMedium?.copyWith(color: muted),
+        hintStyle: textTheme.bodyMedium?.copyWith(
+          color: muted.withValues(alpha: 0.85),
+          fontSize: 14.5,
+        ),
         prefixIconColor: muted,
         suffixIconColor: muted,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: scheme.outlineVariant),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: scheme.outlineVariant),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: scheme.primary, width: 1.2),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 46),
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           textStyle: textTheme.labelLarge,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           elevation: 0,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 46),
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
           foregroundColor: ink,
+          backgroundColor: scheme.surface,
           textStyle: textTheme.labelLarge,
-          side: BorderSide(color: scheme.outline),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          side: BorderSide(color: scheme.outlineVariant),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          backgroundColor: scheme.primary,
+          foregroundColor: scheme.onPrimary,
+          textStyle: textTheme.labelLarge,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: scheme.primary,
           textStyle: textTheme.labelLarge,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(foregroundColor: ink),
