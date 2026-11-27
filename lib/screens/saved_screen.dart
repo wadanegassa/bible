@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
+import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/verse_text.dart';
 import '../data/models/bible_models.dart';
@@ -28,20 +30,21 @@ class _SavedScreenState extends State<SavedScreen> {
   @override
   Widget build(BuildContext context) {
     final bible = context.watch<BibleProvider>();
+    final s = AppStrings.of(context);
 
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Saved'),
+          title: Text(s.savedLabel),
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             padding: const EdgeInsets.symmetric(horizontal: 8),
             tabs: [
-              Tab(text: _count('Bookmarks', bible.bookmarks.length)),
-              Tab(text: _count('Highlights', bible.highlights.length)),
-              Tab(text: _count('Notes', bible.notes.length)),
+              Tab(text: _count(s.bookmarks, bible.bookmarks.length)),
+              Tab(text: _count(s.highlights, bible.highlights.length)),
+              Tab(text: _count(s.notesLabel, bible.notes.length)),
             ],
           ),
         ),
@@ -53,7 +56,7 @@ class _SavedScreenState extends State<SavedScreen> {
                 bible: bible,
                 onOpenReader: widget.onOpenReader,
                 empty: const AppEmptyState(
-                  icon: Icons.bookmark_outline_rounded,
+                  icon: LucideIcons.bookmark,
                   title: 'No bookmarks yet',
                   subtitle: 'Tap any verse while reading and choose Save.',
                 ),
@@ -63,7 +66,7 @@ class _SavedScreenState extends State<SavedScreen> {
                 bible: bible,
                 onOpenReader: widget.onOpenReader,
                 empty: const AppEmptyState(
-                  icon: Icons.border_color_outlined,
+                  icon: LucideIcons.highlighter,
                   title: 'No highlights yet',
                   subtitle: 'Tap a verse and pick a colour to mark it.',
                 ),
@@ -146,7 +149,7 @@ class _VerseList extends StatelessWidget {
                   IconButton(
                     tooltip: 'Options',
                     visualDensity: VisualDensity.compact,
-                    icon: Icon(Icons.more_horiz_rounded, color: scheme.onSurfaceVariant),
+                    icon: Icon(LucideIcons.moreHorizontal, color: scheme.onSurfaceVariant),
                     onPressed: () => VerseActionToolbar.show(context, verse, bible),
                   ),
                 ],
@@ -193,14 +196,14 @@ class _NotesList extends StatelessWidget {
             onChanged: (q) => bible.loadNotes(query: q),
             decoration: const InputDecoration(
               hintText: 'Search your notes',
-              prefixIcon: Icon(Icons.search_rounded, size: 20),
+              prefixIcon: Icon(LucideIcons.search, size: 18),
             ),
           ),
         ),
         Expanded(
           child: notes.isEmpty
               ? AppEmptyState(
-                  icon: Icons.edit_note_rounded,
+                  icon: LucideIcons.fileEdit,
                   title: searching ? 'No notes match' : 'No notes yet',
                   subtitle: searching
                       ? 'Try a different word.'
