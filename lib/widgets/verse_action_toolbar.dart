@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../core/theme/app_theme.dart';
+import 'package:lucide_icons/lucide_icons.dart';
+import '../core/l10n/app_strings.dart';
 import '../core/utils/verse_text.dart';
 import '../data/models/bible_models.dart';
 import '../providers/bible_provider.dart';
 import '../screens/compare_screen.dart';
+import 'cross_reference_sheet.dart';
 import 'verse_card_creator.dart';
 
 class VerseActionToolbar extends StatelessWidget {
@@ -15,6 +17,7 @@ class VerseActionToolbar extends StatelessWidget {
   final VoidCallback onShare;
   final VoidCallback onNote;
   final VoidCallback onCompare;
+  final VoidCallback onCrossRefs;
 
   const VerseActionToolbar({
     super.key,
@@ -25,14 +28,20 @@ class VerseActionToolbar extends StatelessWidget {
     required this.onShare,
     required this.onNote,
     required this.onCompare,
+    required this.onCrossRefs,
   });
 
   static const highlightColors = <String, Color>{
-    'Honey': Color(0xFFE9C46A),
-    'Sage': Color(0xFF9CC5A1),
-    'Sky': Color(0xFF8DB8E0),
-    'Rose': Color(0xFFE8A0A8),
-    'Lavender': Color(0xFFB8A6DA),
+    'Gold': Color(0xFFF3C95D),
+    'Amber': Color(0xFFF29E5B),
+    'Coral': Color(0xFFEE7B72),
+    'Rose': Color(0xFFE892A9),
+    'Lavender': Color(0xFFB59EE0),
+    'Indigo': Color(0xFF8AA8E6),
+    'Sky': Color(0xFF78BCE0),
+    'Teal': Color(0xFF6EC6B8),
+    'Sage': Color(0xFF8FC496),
+    'Lime': Color(0xFFBBD275),
   };
 
   static String hexOf(Color color) =>
@@ -60,7 +69,7 @@ class VerseActionToolbar extends StatelessWidget {
         onCopy: () {
           Clipboard.setData(ClipboardData(text: bible.formatVerseCopy(verse)));
           Navigator.pop(sheetContext);
-          messenger.showSnackBar(const SnackBar(content: Text('Verse copied')));
+          messenger.showSnackBar(SnackBar(content: Text(AppStrings.read(context).verseCopied)));
         },
         onShare: () {
           Navigator.pop(sheetContext);
@@ -76,6 +85,10 @@ class VerseActionToolbar extends StatelessWidget {
             context,
             MaterialPageRoute(builder: (_) => CompareScreen(verse: verse)),
           );
+        },
+        onCrossRefs: () {
+          Navigator.pop(sheetContext);
+          bible.toggleCrossRef(verse);
         },
       ),
     );
@@ -171,34 +184,26 @@ class VerseActionToolbar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final s = AppStrings.of(context);
 
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(verse.reference, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 6),
-            Text(
-              cleanVerseText(verse.text),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: AppTheme.serif(fontSize: 16, height: 1.5, color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 20),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                for (final entry in highlightColors.entries)
-                  _Swatch(
-                    color: entry.value,
-                    label: entry.key,
-                    selected: verse.highlightColor?.toLowerCase() == hexOf(entry.value),
-                    onTap: () => onHighlight(hexOf(entry.value)),
+                Expanded(
+                  child: Text(
+                    verse.reference,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
+                ),
                 _Swatch(
                   label: 'Clear highlight',
                   selected: false,
@@ -207,23 +212,45 @@ class VerseActionToolbar extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 14),
+            SizedBox(
+              height: 44,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: highlightColors.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final entry = highlightColors.entries.elementAt(index);
+                  return _Swatch(
+                    color: entry.value,
+                    label: entry.key,
+                    selected:
+                        verse.highlightColor?.toLowerCase() == hexOf(entry.value),
+                    onTap: () => onHighlight(hexOf(entry.value)),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
             Divider(color: scheme.outlineVariant),
             const SizedBox(height: 6),
             Row(
               children: [
                 _Action(
-                  icon: verse.isBookmarked
-                      ? Icons.bookmark_rounded
-                      : Icons.bookmark_outline_rounded,
-                  label: verse.isBookmarked ? 'Saved' : 'Save',
+                  icon: LucideIcons.bookmark,
+                  label: verse.isBookmarked ? s.savedLabel : s.save,
                   active: verse.isBookmarked,
                   onTap: onBookmark,
                 ),
-                _Action(icon: Icons.edit_note_rounded, label: 'Note', onTap: onNote),
-                _Action(icon: Icons.compare_arrows_rounded, label: 'Compare', onTap: onCompare),
-                _Action(icon: Icons.content_copy_rounded, label: 'Copy', onTap: onCopy),
-                _Action(icon: Icons.ios_share_rounded, label: 'Share', onTap: onShare),
+                _Action(icon: LucideIcons.fileEdit, label: s.note, onTap: onNote),
+                _Action(
+                  iconBuilder: (c) => AppCrossIcon(size: 20, color: c),
+                  label: s.refs,
+                  onTap: onCrossRefs,
+                ),
+                _Action(icon: LucideIcons.gitCompare, label: s.compare, onTap: onCompare),
+                _Action(icon: LucideIcons.copy, label: s.copy, onTap: onCopy),
+                _Action(icon: LucideIcons.share2, label: s.share, onTap: onShare),
               ],
             ),
           ],
@@ -283,12 +310,12 @@ class _Swatch extends StatelessWidget {
             ),
             child: color == null
                 ? Icon(
-                    Icons.block_rounded,
-                    size: 18,
+                    LucideIcons.ban,
+                    size: 16,
                     color: enabled ? scheme.onSurfaceVariant : scheme.outlineVariant,
                   )
                 : selected
-                    ? const Icon(Icons.check_rounded, size: 18, color: Color(0xFF1E1C19))
+                    ? const Icon(LucideIcons.check, size: 16, color: Color(0xFF1E1C19))
                     : null,
           ),
         ),
@@ -298,17 +325,19 @@ class _Swatch extends StatelessWidget {
 }
 
 class _Action extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final Widget Function(Color color)? iconBuilder;
   final String label;
   final VoidCallback onTap;
   final bool active;
 
   const _Action({
-    required this.icon,
+    this.icon,
+    this.iconBuilder,
     required this.label,
     required this.onTap,
     this.active = false,
-  });
+  }) : assert(icon != null || iconBuilder != null);
 
   @override
   Widget build(BuildContext context) {
@@ -326,12 +355,22 @@ class _Action extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           child: Column(
             children: [
-              Icon(icon, size: 22, color: color),
+              if (iconBuilder != null)
+                iconBuilder!(color)
+              else
+                Icon(icon, size: 20, color: color),
               const SizedBox(height: 6),
-              Text(
-                label,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: active ? scheme.primary : scheme.onSurfaceVariant,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: active ? scheme.primary : scheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               ),
             ],
