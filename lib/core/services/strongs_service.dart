@@ -51,8 +51,10 @@ class StrongsService {
 
   Future<void> ensureLoaded() {
     if (_entries != null) return Future.value();
-    _loading ??= _loadInternal();
-    return _loading!;
+    return _loading ??= _loadInternal().catchError((Object e, StackTrace st) {
+      _loading = null;
+      Error.throwWithStackTrace(e, st);
+    });
   }
 
   Future<void> _loadInternal() async {
