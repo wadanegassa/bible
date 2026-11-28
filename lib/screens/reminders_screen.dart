@@ -37,12 +37,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
   ) async {
     final ok = await bible.setReminder(enabled: enabled);
     if (!ok && context.mounted) {
+      final s = AppStrings.read(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Please allow notifications to enable daily reminders.',
-          ),
-        ),
+        SnackBar(content: Text(s.allowNotificationsMsg)),
       );
     }
   }
@@ -79,17 +76,17 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   children: [
                     Text(
                       bible.streak > 1
-                          ? '${bible.streak}-day reading streak'
+                          ? s.streakDaysLabel(bible.streak)
                           : (bible.readToday
-                              ? 'You read today'
-                              : 'Ready for today’s reading'),
+                              ? s.youReadTodayLabel
+                              : s.readyToReadLabel),
                       style: theme.textTheme.titleSmall,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       bible.reminderEnabled
-                          ? 'Daily reminder scheduled for $timeLabel'
-                          : 'Daily reminder is currently off',
+                          ? s.dailyReminderScheduled(timeLabel)
+                          : s.dailyReminderOffLabel,
                       style: theme.textTheme.bodySmall,
                     ),
                   ],
@@ -99,13 +96,13 @@ class _RemindersScreenState extends State<RemindersScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        const AppSectionLabel('Schedule'),
+        AppSectionLabel(s.scheduleLabel),
         AppGroup(
           children: [
             AppRow(
               icon: LucideIcons.bellRing,
-              title: 'Daily reading reminder',
-              subtitle: 'Sends a gentle notification each day',
+              title: s.dailyReminderLabel,
+              subtitle: s.remindersSubtitle,
               onTap: () => _toggleReminder(context, bible, !bible.reminderEnabled),
               trailing: Switch(
                 value: bible.reminderEnabled,
@@ -117,8 +114,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
             ),
             AppRow(
               icon: LucideIcons.clock,
-              title: 'Reminder time',
-              subtitle: 'Tap to choose hour & minute',
+              title: s.reminderTimeLabel,
               trailing: Text(
                 timeLabel,
                 style: theme.textTheme.labelLarge?.copyWith(
@@ -141,11 +137,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 );
                 if (!ok && context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Please allow notifications to enable daily reminders.',
-                      ),
-                    ),
+                    SnackBar(content: Text(s.allowNotificationsMsg)),
                   );
                 }
               },
@@ -153,7 +145,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
           ],
         ),
         const SizedBox(height: 24),
-        const AppSectionLabel('Reminder message'),
+        AppSectionLabel(s.reminderMsgLabel),
         AppSurface(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -162,8 +154,8 @@ class _RemindersScreenState extends State<RemindersScreen> {
                 controller: _messageController,
                 maxLines: 2,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'Take a quiet moment with Scripture today.',
+                decoration: InputDecoration(
+                  hintText: s.reminderDefaultHint,
                 ),
               ),
               const SizedBox(height: 12),
@@ -178,11 +170,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         if (!granted) {
                           if (!context.mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Notification permission not granted.',
-                              ),
-                            ),
+                            SnackBar(content: Text(s.notificationNotGrantedMsg)),
                           );
                           return;
                         }
@@ -193,11 +181,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         );
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Test reminder sent')),
+                          SnackBar(content: Text(s.testReminderSentMsg)),
                         );
                       },
                       icon: const Icon(LucideIcons.send, size: 16),
-                      label: const Text('Test'),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(s.testAction, maxLines: 1),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -211,11 +202,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         );
                         if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Reminder saved')),
+                          SnackBar(content: Text(s.reminderSavedMsg)),
                         );
                       },
                       icon: const Icon(LucideIcons.check, size: 16),
-                      label: const Text('Save'),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(s.save, maxLines: 1),
+                      ),
                     ),
                   ),
                 ],
