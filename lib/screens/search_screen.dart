@@ -59,9 +59,8 @@ class _SearchScreenState extends State<SearchScreen> {
     } else if (results.isEmpty) {
       body = AppEmptyState(
         icon: LucideIcons.searchX,
-        title: 'No verses found',
-        subtitle: 'Nothing in ${bible.currentVersion?.shortName ?? 'this Bible'} '
-            'matches “$_submitted”. Try a shorter word.',
+        title: s.noVersesFound,
+        subtitle: '${bible.currentVersion?.shortName ?? ''}: “$_submitted”',
       );
     } else {
       body = ListView.builder(
@@ -129,11 +128,12 @@ class _Hints extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final s = AppStrings.of(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
       children: [
         Text(
-          'Search for a word or phrase in the version you’re reading.',
+          s.searchVersionPrompt,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
