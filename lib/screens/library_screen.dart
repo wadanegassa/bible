@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../core/l10n/app_strings.dart';
+import '../core/services/play_asset_pack_service.dart';
 import '../data/models/bible_version_models.dart';
 import '../providers/bible_provider.dart';
 import '../widgets/app_surface.dart';
@@ -46,14 +47,35 @@ class _LibraryScreenState extends State<LibraryScreen> {
       children: [
         TextField(
           onChanged: (v) => setState(() => _query = v.trim()),
-          decoration: const InputDecoration(
-            hintText: 'Filter by name or language',
-            prefixIcon: Icon(LucideIcons.search, size: 18),
+          decoration: InputDecoration(
+            hintText: s.filterVersionsHint,
+            prefixIcon: const Icon(LucideIcons.search, size: 18),
           ),
         ),
-        const SizedBox(height: 28),
+        const SizedBox(height: 14),
+        AppSurface(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                LucideIcons.wifi,
+                size: 17,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  s.offlineLibraryBanner,
+                  style: theme.textTheme.bodySmall?.copyWith(height: 1.45),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 22),
         if (shownDefaults.isNotEmpty) ...[
-          const AppSectionLabel('Always available'),
+          AppSectionLabel(s.alwaysAvailable),
           AppGroup(
             children: [
               for (final v in shownDefaults) _VersionRow(version: v, bible: bible),
@@ -71,17 +93,15 @@ class _LibraryScreenState extends State<LibraryScreen> {
           const SizedBox(height: 28),
         ],
         if (shownDefaults.isEmpty && byLanguage.isEmpty)
-          const AppEmptyState(
+          AppEmptyState(
             icon: LucideIcons.searchX,
-            title: 'Nothing found',
-            subtitle: 'Try a language like “Amharic” or “Oromo”.',
+            title: s.noBooksMatch,
+            subtitle: s.filterVersionsHint,
           ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Text(
-            'Open-licensed texts may be shared with attribution. Publisher-restricted '
-            'editions are for personal, non-commercial reading. Commercial English '
-            'editions such as NIV and ESV are not included.',
+            s.libraryLicenseNote,
             style: theme.textTheme.bodySmall?.copyWith(height: 1.5),
           ),
         ),
@@ -112,33 +132,34 @@ class _VersionRow extends StatelessWidget {
 
     Widget trailing;
     if (installing) {
-      trailing = const SizedBox(
-        width: 20,
-        height: 20,
-        child: CircularProgressIndicator(strokeWidth: 2),
+      final p = bible.installProgress;
+      trailing = SizedBox(
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(
+          value: p != null && p > 0 ? p : null,
+          strokeWidth: 2.2,
+        ),
       );
     } else if (!version.isDownloaded) {
       trailing = OutlinedButton(
         onPressed: busy
             ? null
-            : () {
-                HapticFeedback.selectionClick();
-                bible.installVersion(version);
-              },
+            : () => _attemptInstall(context, bible, version),
         style: OutlinedButton.styleFrom(
           visualDensity: VisualDensity.compact,
           padding: const EdgeInsets.symmetric(horizontal: 14),
         ),
-        child: const Text('Install'),
+        child: Text(AppStrings.of(context).installAction),
       );
     } else if (isCurrent) {
       trailing = Text(
-        'Reading',
+        AppStrings.of(context).readingNowBadge,
         style: theme.textTheme.labelLarge?.copyWith(color: scheme.primary),
       );
     } else {
       trailing = PopupMenuButton<String>(
-        tooltip: 'Options',
+        tooltip: AppStrings.of(context).settings,
         icon: Icon(LucideIcons.moreHorizontal, color: scheme.onSurfaceVariant),
         onSelected: (action) async {
           if (action == 'open') {
@@ -148,11 +169,14 @@ class _VersionRow extends StatelessWidget {
             await _confirmRemove(context);
           }
         },
-        itemBuilder: (_) => [
-          const PopupMenuItem(value: 'open', child: Text('Read this version')),
-          if (!version.bundled)
-            const PopupMenuItem(value: 'remove', child: Text('Remove download')),
-        ],
+        itemBuilder: (_) {
+          final s = AppStrings.read(context);
+          return [
+            PopupMenuItem(value: 'open', child: Text(s.readThisVersion)),
+            if (!version.bundled)
+              PopupMenuItem(value: 'remove', child: Text(s.removeDownload)),
+          ];
+        },
       );
     }
 
@@ -170,24 +194,56 @@ class _VersionRow extends StatelessWidget {
   }
 
   Future<void> _confirmRemove(BuildContext context) async {
+    final s = AppStrings.read(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove download?'),
+        title: Text(s.removeDownload),
         content: Text('${version.fullname} will be removed from this device. '
             'You can install it again later.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(s.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Remove'),
+            child: Text(s.delete),
           ),
         ],
       ),
     );
     if (confirmed == true) await bible.uninstallVersion(version);
+  }
+
+  Future<void> _attemptInstall(
+    BuildContext context,
+    BibleProvider bible,
+    BibleVersion version,
+  ) async {
+    HapticFeedback.selectionClick();
+    final s = AppStrings.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await bible.installVersion(version);
+    if (!ok && bible.installErrorKind != PackErrorKind.canceled && context.mounted) {
+      final msg = bible.localizedInstallError(s);
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(msg),
+            duration: const Duration(seconds: 5),
+            action: bible.installErrorKind == PackErrorKind.offline ||
+                    bible.installErrorKind == PackErrorKind.timeout
+                ? SnackBarAction(
+                    label: s.retryAction,
+                    onPressed: () {
+                      if (context.mounted) _attemptInstall(context, bible, version);
+                    },
+                  )
+                : null,
+          ),
+        );
+    }
   }
 }
