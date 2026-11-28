@@ -2,13 +2,15 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'core/l10n/app_strings.dart';
 import 'providers/bible_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
 import 'screens/splash_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
@@ -16,15 +18,18 @@ void main() {
     databaseFactory = databaseFactoryFfi;
   }
 
-  final bibleProvider = BibleProvider();
+  final prefs = await SharedPreferences.getInstance();
+  final themeProvider = ThemeProvider(initialPrefs: prefs);
+  final localeProvider = LocaleProvider(initialPrefs: prefs);
+  final bibleProvider = BibleProvider(initialPrefs: prefs);
   bibleProvider.init(isStartup: true);
 
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => bibleProvider),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProvider(create: (_) => LocaleProvider()),
+        ChangeNotifierProvider.value(value: bibleProvider),
+        ChangeNotifierProvider.value(value: themeProvider),
+        ChangeNotifierProvider.value(value: localeProvider),
       ],
       child: const AmharicBibleApp(),
     ),
@@ -36,12 +41,14 @@ class AmharicBibleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<ThemeProvider, BibleProvider>(
-      builder: (context, themeProvider, bible, child) {
+    return Consumer3<ThemeProvider, BibleProvider, LocaleProvider>(
+      builder: (context, themeProvider, bible, locale, child) {
         final platformBrightness = MediaQuery.platformBrightnessOf(context);
         final preset = themeProvider.effectivePreset(platformBrightness);
         final iconBrightness =
             preset.isDark ? Brightness.light : Brightness.dark;
+        final appTitle =
+            AppStrings.forCode(locale.resolve(bible.currentLanguageCode)).appTitle;
         final overlayStyle = SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: iconBrightness,
@@ -53,7 +60,7 @@ class AmharicBibleApp extends StatelessWidget {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: overlayStyle,
           child: MaterialApp(
-            title: 'Holy Bible',
+            title: appTitle,
             debugShowCheckedModeBanner: false,
             themeMode: themeProvider.themeMode,
             theme: themeProvider.buildTheme(familyMode: bible.familyMode),
