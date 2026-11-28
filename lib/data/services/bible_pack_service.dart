@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/services/play_asset_pack_service.dart';
 import '../local_db/database_helper.dart';
 import '../models/bible_version_models.dart';
 
@@ -90,14 +91,20 @@ class BiblePackService {
     return false;
   }
 
-  Future<void> installVersion(BibleVersion version) async {
-    final pack = await _loadPackFromAsset(version.asset);
+  Future<void> installVersion(
+    BibleVersion version, {
+    void Function(double progress)? onProgress,
+  }) async {
+    final pack = await _loadPack(version, onProgress: onProgress);
     await _db.installTranslationPack(pack);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('$_verifiedPrefix${version.id}_${version.verseCount}', true);
   }
 
-  Future<void> uninstallVersion(BibleVersion version) async {
+  Future<void> uninstallVersion(
+    BibleVersion version, {
+    List<BibleVersion> remainingInstalled = const [],
+  }) async {
     if (version.bundled) {
       throw StateError('Bundled default translations cannot be removed');
     }
@@ -107,15 +114,42 @@ class BiblePackService {
     final dir = await _packsDirectory();
     final file = File(p.join(dir.path, '${version.id}.json'));
     if (await file.exists()) await file.delete();
+
+    final packName = version.assetPack;
+    if (packName != null && packName.isNotEmpty) {
+      final stillNeeded = remainingInstalled.any(
+        (v) => v.id != version.id && v.assetPack == packName && v.isDownloaded,
+      );
+      if (!stillNeeded) {
+        await PlayAssetPackService.instance.removePack(packName);
+      }
+    }
   }
 
-  Future<Map<String, dynamic>> _loadPackFromAsset(String relativeAsset) async {
-    final assetPath = 'assets/bible/$relativeAsset';
-    final bytes = await rootBundle.load(assetPath);
-    final data = Uint8List.fromList(
-      bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
-    );
-    final isGzip = relativeAsset.endsWith('.gz');
+  Future<Map<String, dynamic>> _loadPack(
+    BibleVersion version, {
+    void Function(double progress)? onProgress,
+  }) async {
+    Uint8List data;
+    final assetPath = 'assets/bible/${version.asset}';
+    try {
+      final bytes = await rootBundle.load(assetPath);
+      data = Uint8List.fromList(
+        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+      );
+    } catch (_) {
+      final packName = version.assetPack;
+      if (packName == null || packName.isEmpty) {
+        rethrow;
+      }
+      data = await PlayAssetPackService.instance.loadAssetBytes(
+        packName,
+        version.asset,
+        onProgress: onProgress,
+      );
+    }
+
+    final isGzip = version.asset.endsWith('.gz');
     return compute(
       _decodePack,
       _DecodeArgs(data: data, gzipped: isGzip),
