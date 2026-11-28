@@ -4,6 +4,7 @@ import 'package:path/path.dart';
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
   static Database? _database;
+  int _historyInsertsSincePrune = 0;
 
   factory DatabaseHelper() => _instance;
 
@@ -26,6 +27,8 @@ class DatabaseHelper {
         try {
           await db.rawQuery('PRAGMA journal_mode = WAL');
           await db.rawQuery('PRAGMA synchronous = NORMAL');
+          await db.rawQuery('PRAGMA temp_store = MEMORY');
+          await db.rawQuery('PRAGMA cache_size = -4000');
           await db.execute(
             'CREATE INDEX IF NOT EXISTS idx_verses_ref ON verses (translation, book_id, chapter, verse)',
           );
@@ -630,13 +633,16 @@ class DatabaseHelper {
       'chapter': chapter,
       'read_at': DateTime.now().millisecondsSinceEpoch,
     });
-    // Keep history lean.
-    await db.rawDelete('''
-      DELETE FROM reading_history
-      WHERE id NOT IN (
-        SELECT id FROM reading_history ORDER BY read_at DESC LIMIT 100
-      )
-    ''');
+    _historyInsertsSincePrune++;
+    if (_historyInsertsSincePrune >= 10) {
+      _historyInsertsSincePrune = 0;
+      await db.rawDelete('''
+        DELETE FROM reading_history
+        WHERE id NOT IN (
+          SELECT id FROM reading_history ORDER BY read_at DESC LIMIT 100
+        )
+      ''');
+    }
   }
 
   Future<List<Map<String, dynamic>>> getHistory({int limit = 30}) async {
