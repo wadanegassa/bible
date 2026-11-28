@@ -63,6 +63,16 @@ android {
             }
         }
     }
+
+    assetPacks += listOf(
+        ":pack_amharic",
+        ":pack_oromo",
+        ":pack_tigrigna_somali",
+        ":pack_southwest_ethiopia",
+        ":pack_other_ethiopian",
+        ":pack_english_extras",
+        ":pack_originals_latin",
+    )
 }
 
 flutter {
@@ -71,4 +81,6 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    implementation("com.google.android.play:app-update:2.1.0")
+    implementation("com.google.android.play:asset-delivery:2.2.2")
 }
