@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../core/l10n/app_strings.dart';
 import '../core/services/cross_reference_service.dart';
 import '../core/services/daily_verse_service.dart';
+import '../core/services/play_asset_pack_service.dart';
 import '../core/services/reminder_service.dart';
 import '../core/services/storage_service.dart';
 import '../core/utils/verse_text.dart';
@@ -34,7 +37,19 @@ class BibleProvider with ChangeNotifier {
   String? _loadingMessage;
   String? _errorMessage;
   String _currentTranslation = 'nasv';
+  String? _cachedLanguageCode;
   String? _installingId;
+
+  BibleProvider({SharedPreferences? initialPrefs}) {
+    if (initialPrefs != null) {
+      _currentTranslation =
+          initialPrefs.getString('last_translation') ?? _currentTranslation;
+      _cachedLanguageCode = initialPrefs.getString('last_translation_lang');
+    }
+  }
+  double? _installProgress;
+  PackErrorKind? _installErrorKind;
+  String? _installErrorDetail;
 
   final Set<String> _readChapters = {};
   Book? _currentBook;
@@ -52,6 +67,7 @@ class BibleProvider with ChangeNotifier {
   String? _activePlanId;
   int _activePlanDay = 1;
   List<int> _planCompletedDays = [];
+  List<ReadingPlan> _customPlans = [];
 
   // Parallel reader state (left & right by default)
   bool _parallelEnabled = false;
@@ -137,6 +153,29 @@ class BibleProvider with ChangeNotifier {
   String? get errorMessage => _errorMessage;
   String get currentTranslation => _currentTranslation;
   String? get installingId => _installingId;
+  double? get installProgress => _installProgress;
+  PackErrorKind? get installErrorKind => _installErrorKind;
+  String? get installErrorDetail => _installErrorDetail;
+
+  void clearError() {
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  void clearInstallError() {
+    _installErrorKind = null;
+    _installErrorDetail = null;
+  }
+
+  String localizedInstallError(AppStrings s) {
+    return switch (_installErrorKind) {
+      PackErrorKind.offline => s.downloadErrorOffline,
+      PackErrorKind.lowStorage => s.downloadErrorStorage,
+      PackErrorKind.playStoreRequired => s.downloadErrorPlayStore,
+      PackErrorKind.timeout => s.downloadErrorTimeout,
+      _ => s.downloadNeedsInternet,
+    };
+  }
   Book? get currentBook => _currentBook;
   int? get currentChapter => _currentChapter;
 
@@ -152,7 +191,9 @@ class BibleProvider with ChangeNotifier {
   String? get activePlanId => _activePlanId;
   int get activePlanDay => _activePlanDay;
   List<int> get planCompletedDays => List.unmodifiable(_planCompletedDays);
-  ReadingPlan? get activePlan => ReadingPlans.byId(_activePlanId);
+  List<ReadingPlan> get customPlans => List.unmodifiable(_customPlans);
+  List<ReadingPlan> get allPlans => [..._customPlans, ...ReadingPlans.all];
+  ReadingPlan? get activePlan => ReadingPlans.byId(_activePlanId, _customPlans);
 
   // Parallel reader getters
   bool get parallelEnabled => _parallelEnabled;
@@ -213,6 +254,9 @@ class BibleProvider with ChangeNotifier {
     );
   }
 
+  String? get currentLanguageCode =>
+      currentVersion?.languageCode ?? _cachedLanguageCode;
+
   bool get isRtl => currentVersion?.textDirection == 'rtl';
   bool get hasDeuterocanon =>
       _books.any((b) => b.testament == Testament.deuterocanonical);
@@ -269,15 +313,14 @@ class BibleProvider with ChangeNotifier {
       }
 
       _ensureValidParallelTranslation();
+      _cachedLanguageCode = currentVersion?.languageCode ?? _cachedLanguageCode;
+      unawaited(_storageService.saveTranslationLanguage(_cachedLanguageCode));
 
       _books = await _repository.getBooks(_currentTranslation);
       await Future.wait([
         loadBookmarks(notify: false),
         loadHighlights(notify: false),
         loadNotes(notify: false),
-        loadAllNotes(notify: false),
-        loadStudyNotes(notify: false),
-        loadHistory(notify: false),
         refreshDailyVerse(notify: false),
       ]);
 
@@ -292,7 +335,7 @@ class BibleProvider with ChangeNotifier {
       _isInitializing = false;
       _loadingMessage = null;
 
-      // Defer secondary tasks so startup transitions animate with zero dropped frames.
+      // Defer heavy secondary reads and background installs until after first frame.
       unawaited(
         _runDeferredStartupWork(
           remainingDefaultIds: readyResult.remainingDefaultIds,
@@ -311,16 +354,21 @@ class BibleProvider with ChangeNotifier {
     required List<String> remainingDefaultIds,
     required bool scheduleReminder,
   }) async {
-    await Future<void>.delayed(const Duration(milliseconds: 650));
+    await Future<void>.delayed(const Duration(milliseconds: 550));
     try {
+      await Future.wait([
+        loadAllNotes(notify: false),
+        loadStudyNotes(notify: false),
+        loadHistory(notify: false),
+      ]);
       if (remainingDefaultIds.isNotEmpty) {
         final updatedCatalog =
             await _repository.ensureRemainingDefaults(remainingDefaultIds);
         _availableVersions =
             List<BibleVersion>.from(updatedCatalog.translations);
         _ensureValidParallelTranslation();
-        notifyListeners();
       }
+      notifyListeners();
       await CrossReferenceService.instance.ensureLoaded();
       if (scheduleReminder) {
         await ReminderService.instance.scheduleDaily(
@@ -352,6 +400,7 @@ class BibleProvider with ChangeNotifier {
     _streak = streakData.streak;
     _lastReadDay = streakData.lastReadDay;
 
+    _customPlans = await _storageService.loadCustomPlans();
     final plan = await _storageService.loadActivePlan();
     _activePlanId = plan.planId;
     _activePlanDay = plan.day;
@@ -406,6 +455,8 @@ class BibleProvider with ChangeNotifier {
 
     try {
       _currentTranslation = translation;
+      _cachedLanguageCode = version.languageCode;
+      unawaited(_storageService.saveTranslationLanguage(version.languageCode));
       _books = await _repository.getBooks(_currentTranslation);
       await Future.wait([
         loadBookmarks(notify: false),
@@ -496,7 +547,12 @@ class BibleProvider with ChangeNotifier {
     required int chapter,
   }) async {
     try {
-      await _storageService.saveSession(translation, bookId, chapter);
+      await _storageService.saveSession(
+        translation,
+        bookId,
+        chapter,
+        languageCode: currentLanguageCode,
+      );
       await _repository.addHistory(
         translation: translation,
         bookId: bookId,
@@ -605,14 +661,22 @@ class BibleProvider with ChangeNotifier {
   Future<void> _installForParallel(BibleVersion version) async {
     if (_installingId != null) return;
     _installingId = version.id;
+    _installProgress = null;
     _parallelLoading = true;
     notifyListeners();
     try {
-      await _repository.installVersion(version);
+      await _repository.installVersion(
+        version,
+        onProgress: (p) {
+          _installProgress = p;
+          notifyListeners();
+        },
+      );
       final catalog = await _repository.loadCatalog(forceReload: true);
       _availableVersions = List<BibleVersion>.from(catalog.translations);
     } finally {
       _installingId = null;
+      _installProgress = null;
       _parallelLoading = false;
       notifyListeners();
     }
@@ -748,21 +812,29 @@ class BibleProvider with ChangeNotifier {
     await loadChapter(verse.bookId, verse.chapter);
   }
 
-  Future<void> installVersion(BibleVersion version) async {
-    if (_installingId != null) return;
-    if (version.isDownloaded && !version.bundled) return;
+  Future<bool> installVersion(BibleVersion version) async {
+    if (_installingId != null) return false;
+    if (version.isDownloaded && !version.bundled) return true;
 
     final prevBookId = _currentBook?.id;
     final prevChapter = _currentChapter;
 
     _installingId = version.id;
+    _installProgress = null;
+    _installErrorKind = null;
+    _installErrorDetail = null;
     _isLoading = true;
-    _loadingMessage = 'Installing ${version.fullname} offline...';
-    _errorMessage = null;
+    _loadingMessage = 'Installing ${version.fullname}...';
     notifyListeners();
 
     try {
-      await _repository.installVersion(version);
+      await _repository.installVersion(
+        version,
+        onProgress: (p) {
+          _installProgress = p;
+          notifyListeners();
+        },
+      );
       final catalog = await _repository.loadCatalog(forceReload: true);
       _availableVersions = List<BibleVersion>.from(catalog.translations);
       _currentTranslation = version.id;
@@ -792,10 +864,18 @@ class BibleProvider with ChangeNotifier {
       } else if (_books.isNotEmpty) {
         await loadChapter(_books.first.id, 1, notify: false);
       }
+      return true;
+    } on PackDownloadException catch (e) {
+      _installErrorKind = e.kind;
+      _installErrorDetail = e.message;
+      return false;
     } catch (e) {
-      _errorMessage = 'Install failed: $e';
+      _installErrorKind = PackErrorKind.unknown;
+      _installErrorDetail = '$e';
+      return false;
     } finally {
       _installingId = null;
+      _installProgress = null;
       _isLoading = false;
       _loadingMessage = null;
       notifyListeners();
@@ -817,7 +897,10 @@ class BibleProvider with ChangeNotifier {
     try {
       final wasCurrent = _currentTranslation == version.id;
       final wasParallel = _parallelTranslation == version.id;
-      await _repository.uninstallVersion(version);
+      await _repository.uninstallVersion(
+        version,
+        remainingInstalled: _availableVersions,
+      );
       final catalog = await _repository.loadCatalog(forceReload: true);
       _availableVersions = List<BibleVersion>.from(catalog.translations);
 
@@ -1176,7 +1259,7 @@ class BibleProvider with ChangeNotifier {
   }
 
   Future<void> startPlan(String planId) async {
-    final plan = ReadingPlans.byId(planId);
+    final plan = ReadingPlans.byId(planId, _customPlans);
     if (plan == null) return;
     _activePlanId = planId;
     _activePlanDay = 1;
@@ -1187,6 +1270,41 @@ class BibleProvider with ChangeNotifier {
       completedDays: _planCompletedDays,
     );
     notifyListeners();
+  }
+
+  Future<ReadingPlan> createCustomPlan({
+    required String title,
+    required List<Book> selectedBooks,
+    required int chaptersPerDay,
+    String subtitleSuffix = '',
+    bool autoStart = true,
+  }) async {
+    final id = 'custom_${DateTime.now().millisecondsSinceEpoch}';
+    final plan = ReadingPlans.generateCustom(
+      id: id,
+      title: title.trim(),
+      books: selectedBooks,
+      chaptersPerDay: chaptersPerDay,
+      subtitleSuffix: subtitleSuffix,
+    );
+    _customPlans = [plan, ..._customPlans];
+    await _storageService.saveCustomPlans(_customPlans);
+    if (autoStart && plan.days.isNotEmpty) {
+      await startPlan(plan.id);
+    } else {
+      notifyListeners();
+    }
+    return plan;
+  }
+
+  Future<void> deleteCustomPlan(String planId) async {
+    _customPlans = _customPlans.where((p) => p.id != planId).toList();
+    await _storageService.saveCustomPlans(_customPlans);
+    if (_activePlanId == planId) {
+      await clearPlan();
+    } else {
+      notifyListeners();
+    }
   }
 
   Future<void> clearPlan() async {
@@ -1224,7 +1342,7 @@ class BibleProvider with ChangeNotifier {
   String formatVerseCopy(Verse verse, {String? translationId}) {
     final id = translationId ?? _currentTranslation;
     final short = getVersionName(id);
-    return '${cleanVerseText(verse.text)}\n\n— ${verse.reference} · $short';
+    return '${cleanVerseText(verse.text)}\n\n${verse.reference} · $short';
   }
 
   String _dayKey(DateTime date) =>
