@@ -1,15 +1,35 @@
+import '../models/bible_models.dart';
+
 class PlanDay {
   final int day;
   final String bookId;
   final int chapter;
+  final int? endChapter;
   final String title;
 
   const PlanDay({
     required this.day,
     required this.bookId,
     required this.chapter,
+    this.endChapter,
     required this.title,
   });
+
+  Map<String, dynamic> toJson() => {
+        'd': day,
+        'b': bookId,
+        'c': chapter,
+        if (endChapter != null) 'ec': endChapter,
+        't': title,
+      };
+
+  factory PlanDay.fromJson(Map<String, dynamic> json) => PlanDay(
+        day: (json['d'] as num).toInt(),
+        bookId: json['b'].toString(),
+        chapter: (json['c'] as num).toInt(),
+        endChapter: (json['ec'] as num?)?.toInt(),
+        title: json['t'].toString(),
+      );
 }
 
 class ReadingPlan {
@@ -17,15 +37,34 @@ class ReadingPlan {
   final String title;
   final String subtitle;
   final List<PlanDay> days;
+  final bool isCustom;
 
   const ReadingPlan({
     required this.id,
     required this.title,
     required this.subtitle,
     required this.days,
+    this.isCustom = false,
   });
 
   int get length => days.length;
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'title': title,
+        'subtitle': subtitle,
+        'days': [for (final d in days) d.toJson()],
+      };
+
+  factory ReadingPlan.fromJson(Map<String, dynamic> json) => ReadingPlan(
+        id: json['id'].toString(),
+        title: json['title'].toString(),
+        subtitle: json['subtitle'].toString(),
+        isCustom: true,
+        days: ((json['days'] as List?) ?? const [])
+            .map((e) => PlanDay.fromJson((e as Map).cast<String, dynamic>()))
+            .toList(),
+      );
 }
 
 class ReadingPlans {
@@ -132,11 +171,73 @@ class ReadingPlans {
     ),
   ];
 
-  static ReadingPlan? byId(String? id) {
+  static ReadingPlan? byId(
+    String? id, [
+    List<ReadingPlan> customPlans = const [],
+  ]) {
     if (id == null) return null;
+    for (final plan in customPlans) {
+      if (plan.id == id) return plan;
+    }
     for (final plan in all) {
       if (plan.id == id) return plan;
     }
     return null;
+  }
+
+  /// Generates a daily reading plan spanning [books] at [chaptersPerDay] pace.
+  static ReadingPlan generateCustom({
+    required String id,
+    required String title,
+    required List<Book> books,
+    required int chaptersPerDay,
+    String subtitleSuffix = '',
+  }) {
+    final pace = chaptersPerDay.clamp(1, 15);
+    final slots = <({String bookId, String bookName, int ch})>[];
+    for (final b in books) {
+      for (var c = 1; c <= b.chapterCount; c++) {
+        slots.add((bookId: b.id, bookName: b.name, ch: c));
+      }
+    }
+
+    final days = <PlanDay>[];
+    var dayNum = 1;
+    for (var i = 0; i < slots.length; i += pace) {
+      final endIdx = (i + pace - 1).clamp(0, slots.length - 1);
+      final first = slots[i];
+      final last = slots[endIdx];
+      final String label;
+      if (first.bookId == last.bookId) {
+        label = first.ch == last.ch
+            ? '${first.bookName} ${first.ch}'
+            : '${first.bookName} ${first.ch}..${last.ch}';
+      } else {
+        label = '${first.bookName} ${first.ch} → ${last.bookName} ${last.ch}';
+      }
+      days.add(
+        PlanDay(
+          day: dayNum++,
+          bookId: first.bookId,
+          chapter: first.ch,
+          endChapter: first.bookId == last.bookId && last.ch > first.ch
+              ? last.ch
+              : null,
+          title: label,
+        ),
+      );
+    }
+
+    final subtitle = subtitleSuffix.isEmpty
+        ? '${days.length} days · $pace ch/day'
+        : '${days.length} $subtitleSuffix';
+
+    return ReadingPlan(
+      id: id,
+      title: title,
+      subtitle: subtitle,
+      days: days,
+      isCustom: true,
+    );
   }
 }
