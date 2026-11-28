@@ -42,6 +42,18 @@ void main() {
       expect((verse1['text'] as String).isNotEmpty, isTrue);
     }
 
+    for (final t in translations) {
+      if (t['bundled'] == true) continue;
+      final pack = t['assetPack']?.toString() ?? '';
+      final asset = t['asset']?.toString() ?? '';
+      expect(pack.isNotEmpty, isTrue, reason: 'missing assetPack for ${t['id']}');
+      expect(
+        File('android/$pack/src/main/assets/bible/$asset').existsSync(),
+        isTrue,
+        reason: 'missing Play asset pack file android/$pack/src/main/assets/bible/$asset',
+      );
+    }
+
     for (final optional in [
       'am54',
       'am05',
