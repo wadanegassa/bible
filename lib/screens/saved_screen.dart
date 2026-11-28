@@ -36,7 +36,7 @@ class _SavedScreenState extends State<SavedScreen> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(s.savedLabel),
+          title: Text(s.menuSaved),
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
@@ -55,20 +55,20 @@ class _SavedScreenState extends State<SavedScreen> {
                 verses: bible.bookmarks,
                 bible: bible,
                 onOpenReader: widget.onOpenReader,
-                empty: const AppEmptyState(
+                empty: AppEmptyState(
                   icon: LucideIcons.bookmark,
-                  title: 'No bookmarks yet',
-                  subtitle: 'Tap any verse while reading and choose Save.',
+                  title: s.noBookmarksYet,
+                  subtitle: s.tapVerseToSaveHint,
                 ),
               ),
               _VerseList(
                 verses: bible.highlights,
                 bible: bible,
                 onOpenReader: widget.onOpenReader,
-                empty: const AppEmptyState(
+                empty: AppEmptyState(
                   icon: LucideIcons.highlighter,
-                  title: 'No highlights yet',
-                  subtitle: 'Tap a verse and pick a colour to mark it.',
+                  title: s.noHighlightsYet,
+                  subtitle: s.tapVerseToSaveHint,
                 ),
               ),
               _NotesList(
@@ -184,6 +184,7 @@ class _NotesList extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final s = AppStrings.of(context);
     final notes = bible.notes;
     final searching = controller.text.trim().isNotEmpty;
 
@@ -194,9 +195,9 @@ class _NotesList extends StatelessWidget {
           child: TextField(
             controller: controller,
             onChanged: (q) => bible.loadNotes(query: q),
-            decoration: const InputDecoration(
-              hintText: 'Search your notes',
-              prefixIcon: Icon(LucideIcons.search, size: 18),
+            decoration: InputDecoration(
+              hintText: s.searchNotesHint,
+              prefixIcon: const Icon(LucideIcons.search, size: 18),
             ),
           ),
         ),
@@ -204,10 +205,8 @@ class _NotesList extends StatelessWidget {
           child: notes.isEmpty
               ? AppEmptyState(
                   icon: LucideIcons.fileEdit,
-                  title: searching ? 'No notes match' : 'No notes yet',
-                  subtitle: searching
-                      ? 'Try a different word.'
-                      : 'Tap a verse and choose Note to write a reflection.',
+                  title: s.noNotesYet,
+                  subtitle: searching ? s.searchNotesHint : s.tapVerseToSaveHint,
                 )
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
