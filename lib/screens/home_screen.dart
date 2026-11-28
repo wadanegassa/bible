@@ -5,6 +5,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../core/l10n/app_strings.dart';
+import '../core/services/play_update_service.dart';
 import '../core/theme/app_theme.dart';
 import '../data/models/bible_version_models.dart';
 import '../providers/bible_provider.dart';
@@ -22,6 +23,7 @@ import 'saved_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
 import 'strongs_dictionary_screen.dart';
+import 'church_history_screen.dart';
 import 'today_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -42,6 +44,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer? _pinchBadgeTimer;
   bool _focusMode = false;
   String? _shownPassage;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      PlayUpdateService.instance.checkForUpdateOnce();
+    });
+  }
 
   @override
   void dispose() {
@@ -235,21 +245,23 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             if (ready && _focusMode)
               Positioned(
+                left: 16,
                 right: 16,
                 bottom: 0,
                 child: SafeArea(
                   top: false,
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 16),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 8,
+                      runSpacing: 8,
                       children: [
                         _FocusChipButton(
                           icon: LucideIcons.bookOpen,
                           label: bible.currentBook?.name ?? s.booksAndChapters,
                           onTap: _openBookPicker,
                         ),
-                        const SizedBox(width: 8),
                         _FocusChipButton(
                           icon: LucideIcons.minimize2,
                           label: s.showControls,
@@ -346,7 +358,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: LucideIcons.cloudOff,
             title: s.appTitle,
             subtitle: bible.errorMessage!,
-            actionLabel: 'Retry',
+            actionLabel: s.retryAction,
             onAction: () => bible.init(),
           ),
         ),
@@ -556,6 +568,9 @@ class _MoreMenuButton extends StatelessWidget {
           case 'strongs':
             _push(context, (_) => const StrongsDictionaryScreen());
             break;
+          case 'church_history':
+            _push(context, (_) => const ChurchHistoryScreen());
+            break;
           case 'plans':
             _push(context, (back) => PlansScreen(onOpenReader: back));
             break;
@@ -585,6 +600,12 @@ class _MoreMenuButton extends StatelessWidget {
         _menuItem(context, 'notes', LucideIcons.fileEdit, strings.menuMyNotes),
         _menuItem(context, 'saved', LucideIcons.bookmark, strings.menuSaved),
         _menuItem(context, 'strongs', LucideIcons.languages, strings.menuStrongs),
+        _menuItem(
+          context,
+          'church_history',
+          LucideIcons.landmark,
+          strings.menuChurchHistory,
+        ),
         _menuItem(context, 'plans', LucideIcons.calendarCheck, strings.menuPlans),
         _menuItem(context, 'reminders', LucideIcons.bellRing, strings.menuReminders),
         _menuItem(context, 'library', LucideIcons.library, strings.menuLibrary),
@@ -602,12 +623,16 @@ class _MoreMenuButton extends StatelessWidget {
             children: [
               Icon(LucideIcons.share2, size: 18, color: scheme.primary),
               const SizedBox(width: 12),
-              Text(
-                strings.menuShareApp,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.primary,
-                      fontWeight: FontWeight.w600,
-                    ),
+              Flexible(
+                child: Text(
+                  strings.menuShareApp,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                ),
               ),
             ],
           ),
@@ -629,7 +654,14 @@ class _MoreMenuButton extends StatelessWidget {
         children: [
           Icon(icon, size: 18, color: scheme.onSurfaceVariant),
           const SizedBox(width: 12),
-          Text(label, style: Theme.of(context).textTheme.bodyMedium),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
         ],
       ),
     );
