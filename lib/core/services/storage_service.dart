@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../data/plans/reading_plans.dart';
 
 class StorageService {
   static const String _keyTranslation = 'last_translation';
+  static const String _keyTranslationLang = 'last_translation_lang';
   static const String _keyBookId = 'last_book_id';
   static const String _keyChapter = 'last_chapter';
   static const String _keyStreakCount = 'streak_count';
@@ -11,6 +13,7 @@ class StorageService {
   static const String _keyActivePlanId = 'active_plan_id';
   static const String _keyPlanDay = 'active_plan_day';
   static const String _keyPlanCompleted = 'active_plan_completed'; // JSON list of day ints
+  static const String _keyCustomPlans = 'custom_reading_plans';
   static const String _keyFamilyMode = 'family_mode';
   static const String _keyReminderEnabled = 'reminder_enabled';
   static const String _keyReminderHour = 'reminder_hour';
@@ -22,11 +25,25 @@ class StorageService {
   static const String _keyParallelSideBySide = 'parallel_side_by_side';
   static const String _keyParallelSwapped = 'parallel_swapped';
 
-  Future<void> saveSession(String translation, String bookId, int chapter) async {
+  Future<void> saveSession(
+    String translation,
+    String bookId,
+    int chapter, {
+    String? languageCode,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyTranslation, translation);
+    if (languageCode != null && languageCode.isNotEmpty) {
+      await prefs.setString(_keyTranslationLang, languageCode);
+    }
     await prefs.setString(_keyBookId, bookId);
     await prefs.setInt(_keyChapter, chapter);
+  }
+
+  Future<void> saveTranslationLanguage(String? languageCode) async {
+    if (languageCode == null || languageCode.isEmpty) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyTranslationLang, languageCode);
   }
 
   Future<Map<String, dynamic>> loadSession() async {
@@ -175,6 +192,28 @@ class StorageService {
   Future<void> saveCompareIds(List<String> ids) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_keyCompareIds, ids);
+  }
+
+  Future<List<ReadingPlan>> loadCustomPlans() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_keyCustomPlans);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final decoded = jsonDecode(raw) as List;
+      return decoded
+          .map((e) => ReadingPlan.fromJson((e as Map).cast<String, dynamic>()))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveCustomPlans(List<ReadingPlan> plans) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _keyCustomPlans,
+      jsonEncode([for (final p in plans) p.toJson()]),
+    );
   }
 
   String _dayKey(DateTime date) =>
