@@ -181,7 +181,7 @@ class _InlineCrossRefPanelState extends State<InlineCrossRefPanel> {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          'No cross references available for this verse.',
+                          s.noCrossReferences,
                           style: theme.textTheme.bodySmall,
                         ),
                       )
@@ -326,7 +326,7 @@ class _CrossRefRow extends StatelessWidget {
           )
         else
           Text(
-            'Outside current translation scope',
+            AppStrings.of(context).outsideTranslationScope,
             style: theme.textTheme.bodySmall,
           ),
       ],
