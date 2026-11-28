@@ -90,16 +90,17 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
                     ),
                     const Spacer(),
                     IconButton(
-                      tooltip: 'Copy entry',
+                      tooltip: AppStrings.read(ctx).copy,
                       icon: const Icon(LucideIcons.copy, size: 18),
                       onPressed: () async {
+                        final copiedLabel = AppStrings.read(ctx).entryCopied;
                         final text =
-                            '${entry.id} — ${entry.lemma} (${entry.translit})\n${entry.definition}';
+                            '${entry.id} · ${entry.lemma} (${entry.translit})\n${entry.definition}';
                         await Clipboard.setData(ClipboardData(text: text));
                         if (!ctx.mounted) return;
                         Navigator.pop(ctx);
                         messenger.showSnackBar(
-                          const SnackBar(content: Text('Entry copied')),
+                          SnackBar(content: Text(copiedLabel)),
                         );
                       },
                     ),
@@ -134,7 +135,10 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
                 ),
                 if (entry.definition.isNotEmpty) ...[
                   const SizedBox(height: 18),
-                  Text('Definition', style: theme.textTheme.labelMedium),
+                  Text(
+                    AppStrings.read(ctx).strongsDefLabel,
+                    style: theme.textTheme.labelMedium,
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     entry.definition,
@@ -143,7 +147,10 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
                 ],
                 if (entry.derivation.isNotEmpty) ...[
                   const SizedBox(height: 14),
-                  Text('Derivation', style: theme.textTheme.labelMedium),
+                  Text(
+                    AppStrings.read(ctx).strongsDerivLabel,
+                    style: theme.textTheme.labelMedium,
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     entry.derivation,
@@ -152,7 +159,10 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
                 ],
                 if (entry.kjvUsage.isNotEmpty) ...[
                   const SizedBox(height: 14),
-                  Text('KJV Usage', style: theme.textTheme.labelMedium),
+                  Text(
+                    AppStrings.read(ctx).strongsUsageLabel,
+                    style: theme.textTheme.labelMedium,
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     entry.kjvUsage,
@@ -187,7 +197,7 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
                   _runSearch();
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search H430, G26, agape, logos, love…',
+                  hintText: s.searchStrongsHint,
                   prefixIcon: const Icon(LucideIcons.search, size: 18),
                   suffixIcon: _query.isEmpty
                       ? null
