@@ -39,12 +39,15 @@ class ThemeProvider with ChangeNotifier {
     return platformBrightness == Brightness.dark ? darkPreset : lightPreset;
   }
 
-  ThemeProvider() {
-    _loadSettings();
+  ThemeProvider({SharedPreferences? initialPrefs}) {
+    if (initialPrefs != null) {
+      _applyPrefs(initialPrefs);
+    } else {
+      _loadSettings();
+    }
   }
 
-  Future<void> _loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+  void _applyPrefs(SharedPreferences prefs) {
     if (!_themeMutated) {
       final savedThemeId = prefs.getString(_keyThemeId);
       final legacyDark = prefs.getBool('isDarkMode') ?? false;
@@ -59,6 +62,11 @@ class ThemeProvider with ChangeNotifier {
     if (!_sizeMutated) {
       _fontSize = (prefs.getDouble('fontSize') ?? 18.0).clamp(13.0, 36.0);
     }
+  }
+
+  Future<void> _loadSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+    _applyPrefs(prefs);
     notifyListeners();
   }
 
