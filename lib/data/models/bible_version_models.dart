@@ -36,6 +36,7 @@ class BibleVersion {
   final String textDirection;
   final String source;
   final String asset;
+  final String? assetPack;
   final bool bundled;
   final bool isDownloaded;
   final int bookCount;
@@ -54,6 +55,7 @@ class BibleVersion {
     required this.scope,
     required this.source,
     required this.asset,
+    this.assetPack,
     required this.bundled,
     required this.bookCount,
     required this.verseCount,
@@ -90,6 +92,7 @@ class BibleVersion {
       textDirection: json['textDirection']?.toString() ?? 'ltr',
       source: json['source']?.toString() ?? '',
       asset: json['asset']?.toString() ?? '',
+      assetPack: json['assetPack']?.toString(),
       bundled: json['bundled'] == true,
       isDownloaded: isDownloaded,
       bookCount: json['bookCount'] is int ? json['bookCount'] as int : 0,
@@ -117,6 +120,7 @@ class BibleVersion {
       textDirection: textDirection,
       source: source,
       asset: asset,
+      assetPack: assetPack,
       bundled: bundled,
       isDownloaded: isDownloaded ?? this.isDownloaded,
       bookCount: bookCount,
