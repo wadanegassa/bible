@@ -9,8 +9,12 @@ class LocaleProvider with ChangeNotifier {
   String get languageCode => _languageCode;
   bool get isAuto => _languageCode == 'auto';
 
-  LocaleProvider() {
-    _load();
+  LocaleProvider({SharedPreferences? initialPrefs}) {
+    if (initialPrefs != null) {
+      _languageCode = initialPrefs.getString(_keyLanguage) ?? 'auto';
+    } else {
+      _load();
+    }
   }
 
   Future<void> _load() async {
