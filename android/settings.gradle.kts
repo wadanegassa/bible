@@ -23,4 +23,13 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.1.0" apply false
 }
 
-include(":app")
+include(
+    ":app",
+    ":pack_amharic",
+    ":pack_oromo",
+    ":pack_tigrigna_somali",
+    ":pack_southwest_ethiopia",
+    ":pack_other_ethiopian",
+    ":pack_english_extras",
+    ":pack_originals_latin",
+)
