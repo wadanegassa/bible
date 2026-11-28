@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../core/l10n/app_strings.dart';
 import '../providers/bible_provider.dart';
 import '../widgets/app_surface.dart';
+import '../widgets/verse_action_toolbar.dart';
 
 class MyNotesScreen extends StatefulWidget {
   final VoidCallback? onOpenReader;
@@ -48,104 +49,37 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
     String initialTitle = '',
     String initialBody = '',
   }) async {
-    final titleCtrl = TextEditingController(text: initialTitle);
-    final bodyCtrl = TextEditingController(text: initialBody);
     final bible = context.read<BibleProvider>();
     final messenger = ScaffoldMessenger.of(context);
+    final str = AppStrings.read(context);
 
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        final bottom = MediaQuery.of(ctx).viewInsets.bottom;
-        return Padding(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + bottom),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                id == null ? 'New Study Note' : 'Edit Study Note',
-                style: theme.textTheme.titleMedium,
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: titleCtrl,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'Title (e.g. Sunday Sermon, Faith Study)',
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: bodyCtrl,
-                minLines: 5,
-                maxLines: 10,
-                autofocus: id == null,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  hintText: 'Write your reflections, prayers, or outline…',
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  if (id != null)
-                    TextButton(
-                      onPressed: () async {
-                        await bible.deleteStudyNote(id);
-                        if (!ctx.mounted) return;
-                        Navigator.pop(ctx);
-                        messenger.showSnackBar(
-                          const SnackBar(content: Text('Note deleted')),
-                        );
-                      },
-                      child: const Text('Delete'),
-                    ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: () async {
-                      if (titleCtrl.text.trim().isEmpty &&
-                          bodyCtrl.text.trim().isEmpty) {
-                        Navigator.pop(ctx);
-                        return;
-                      }
-                      await bible.saveStudyNote(
-                        id: id,
-                        title: titleCtrl.text,
-                        body: bodyCtrl.text,
-                      );
-                      if (!ctx.mounted) return;
-                      Navigator.pop(ctx);
-                      messenger.showSnackBar(
-                        const SnackBar(content: Text('Study note saved')),
-                      );
-                    },
-                    child: const Text('Save'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (_) => _StudyNoteEditorSheet(
+        id: id,
+        initialTitle: initialTitle,
+        initialBody: initialBody,
+        strings: str,
+        onSave: (title, body) async {
+          await bible.saveStudyNote(id: id, title: title, body: body);
+          messenger.showSnackBar(SnackBar(content: Text(str.noteSaved)));
+        },
+        onDelete: id == null
+            ? null
+            : () async {
+                await bible.deleteStudyNote(id);
+                messenger.showSnackBar(SnackBar(content: Text(str.noteDeleted)));
+              },
+      ),
     );
-
-    titleCtrl.dispose();
-    bodyCtrl.dispose();
   }
 
   Future<void> _editVerseNote(Map<String, dynamic> note) async {
-    final ctrl = TextEditingController(text: note['note'] as String? ?? '');
     final bible = context.read<BibleProvider>();
     final messenger = ScaffoldMessenger.of(context);
+    final str = AppStrings.read(context);
     final translation = note['translation'] as String? ?? bible.currentTranslation;
     final bookId = note['book_id'] as String? ?? '';
     final bookName = note['book_name'] as String? ?? '';
@@ -156,79 +90,39 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        final bottom = MediaQuery.of(ctx).viewInsets.bottom;
-        return Padding(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + bottom),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('$bookName $chapter:$verse', style: theme.textTheme.titleMedium),
-              const SizedBox(height: 12),
-              TextField(
-                controller: ctrl,
-                minLines: 4,
-                maxLines: 8,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'Your note…'),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  TextButton(
-                    onPressed: () async {
-                      await bible.saveNoteRaw(
-                        translation: translation,
-                        bookId: bookId,
-                        bookName: bookName,
-                        chapter: chapter,
-                        verse: verse,
-                        note: '',
-                      );
-                      if (!ctx.mounted) return;
-                      Navigator.pop(ctx);
-                      messenger.showSnackBar(
-                        const SnackBar(content: Text('Note deleted')),
-                      );
-                    },
-                    child: const Text('Delete'),
-                  ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: () async {
-                      await bible.saveNoteRaw(
-                        translation: translation,
-                        bookId: bookId,
-                        bookName: bookName,
-                        chapter: chapter,
-                        verse: verse,
-                        note: ctrl.text,
-                      );
-                      if (!ctx.mounted) return;
-                      Navigator.pop(ctx);
-                      messenger.showSnackBar(
-                        const SnackBar(content: Text('Note updated')),
-                      );
-                    },
-                    child: const Text('Save'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (_) => VerseNoteEditorSheet(
+        reference: '$bookName $chapter:$verse',
+        initialText: note['note'] as String? ?? '',
+        hintText: str.noteHintText,
+        canDelete: true,
+        onSave: (text) async {
+          await bible.saveNoteRaw(
+            translation: translation,
+            bookId: bookId,
+            bookName: bookName,
+            chapter: chapter,
+            verse: verse,
+            note: text,
+          );
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(text.trim().isEmpty ? str.noteDeleted : str.noteSaved),
+            ),
+          );
+        },
+        onDelete: () async {
+          await bible.saveNoteRaw(
+            translation: translation,
+            bookId: bookId,
+            bookName: bookName,
+            chapter: chapter,
+            verse: verse,
+            note: '',
+          );
+          messenger.showSnackBar(SnackBar(content: Text(str.noteDeleted)));
+        },
+      ),
     );
-
-    ctrl.dispose();
   }
 
   @override
@@ -369,10 +263,10 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
                         ? AppEmptyState(
                             icon: LucideIcons.fileText,
                             title: _query.isNotEmpty
-                                ? 'No matching study notes'
-                                : 'No study notes yet',
-                            subtitle: 'Tap New Note to write a sermon or study note.',
-                            actionLabel: 'Write note',
+                                ? s.noMatchingNotesLabel
+                                : s.noStudyNotesYetLabel,
+                            subtitle: s.noStudyNotesSubtitleLabel,
+                            actionLabel: s.writeNoteAction,
                             onAction: () => _openStudyNoteEditor(),
                           )
                         : ListView.separated(
@@ -394,7 +288,9 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
                                       children: [
                                         Expanded(
                                           child: Text(
-                                            note['title'] as String? ?? 'Untitled',
+                                            (note['title'] as String? ?? '').isEmpty
+                                                ? s.untitledLabel
+                                                : note['title'] as String,
                                             style: theme.textTheme.titleSmall
                                                 ?.copyWith(color: scheme.primary),
                                           ),
@@ -427,6 +323,125 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _StudyNoteEditorSheet extends StatefulWidget {
+  final int? id;
+  final String initialTitle;
+  final String initialBody;
+  final AppStrings strings;
+  final Future<void> Function(String title, String body) onSave;
+  final Future<void> Function()? onDelete;
+
+  const _StudyNoteEditorSheet({
+    required this.id,
+    required this.initialTitle,
+    required this.initialBody,
+    required this.strings,
+    required this.onSave,
+    this.onDelete,
+  });
+
+  @override
+  State<_StudyNoteEditorSheet> createState() => _StudyNoteEditorSheetState();
+}
+
+class _StudyNoteEditorSheetState extends State<_StudyNoteEditorSheet> {
+  late final TextEditingController _titleCtrl;
+  late final TextEditingController _bodyCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleCtrl = TextEditingController(text: widget.initialTitle);
+    _bodyCtrl = TextEditingController(text: widget.initialBody);
+  }
+
+  @override
+  void dispose() {
+    _titleCtrl.dispose();
+    _bodyCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final str = widget.strings;
+    final bottom = MediaQuery.of(context).viewInsets.bottom;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            widget.id == null ? str.newNote : str.studyNotes,
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _titleCtrl,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(hintText: str.studyNoteTitleHint),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _bodyCtrl,
+            minLines: 5,
+            maxLines: 10,
+            autofocus: widget.id == null,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(hintText: str.studyNoteBodyHint),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (widget.onDelete != null)
+                TextButton(
+                  onPressed: () async {
+                    await widget.onDelete!();
+                    if (!context.mounted) return;
+                    Navigator.pop(context);
+                  },
+                  child: Text(str.delete),
+                )
+              else
+                const SizedBox.shrink(),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(str.cancel),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: () async {
+                      if (_titleCtrl.text.trim().isEmpty &&
+                          _bodyCtrl.text.trim().isEmpty) {
+                        Navigator.pop(context);
+                        return;
+                      }
+                      await widget.onSave(_titleCtrl.text, _bodyCtrl.text);
+                      if (!context.mounted) return;
+                      Navigator.pop(context);
+                    },
+                    child: Text(str.save),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
