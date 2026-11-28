@@ -343,7 +343,7 @@ class SettingsScreen extends StatelessWidget {
             AppRow(
               icon: LucideIcons.info,
               title: '${s.appTitle} · ${s.byLiq}',
-              subtitle: 'Version 1.0 · Works fully offline. Each translation '
+              subtitle: 'Version 1.1 · Works fully offline. Each translation '
                   'remains the property of its publisher.',
             ),
           ],
@@ -483,14 +483,14 @@ class _ThemeStudioSheet extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const AppSectionLabel('Light Themes'),
+                  AppSectionLabel(strings.lightThemesLabel),
                   _PresetGrid(
                     presets: lightPresets,
                     activeId: activePreset.id,
                     onPick: themeProvider.setThemePreset,
                   ),
                   const SizedBox(height: 18),
-                  const AppSectionLabel('Dark Themes'),
+                  AppSectionLabel(strings.darkThemesLabel),
                   _PresetGrid(
                     presets: darkPresets,
                     activeId: activePreset.id,
@@ -519,6 +519,8 @@ class _PresetGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final tileExtent = (64.0 * textScale.clamp(1.0, 1.5)).ceilToDouble();
     return LayoutBuilder(
       builder: (context, constraints) {
         final cols = constraints.maxWidth > 500 ? 4 : 2;
@@ -530,7 +532,7 @@ class _PresetGrid extends StatelessWidget {
             crossAxisCount: cols,
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            mainAxisExtent: 64,
+            mainAxisExtent: tileExtent,
           ),
           itemBuilder: (_, index) {
             final preset = presets[index];
@@ -664,7 +666,7 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
                         ),
                       ),
                       Text(
-                        '${fonts.length} styles',
+                        widget.strings.stylesCountLabel(fonts.length),
                         style: theme.textTheme.labelSmall,
                       ),
                     ],
@@ -685,7 +687,7 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'In the beginning was the Word, and the Word was with God.',
+                          widget.strings.fontSampleLocalized,
                           style: AppTheme.reading(
                             themeProvider.fontId,
                             fontSize: 16.5,
@@ -705,26 +707,24 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    height: 34,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: _categories.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (_, idx) {
-                        final cat = _categories[idx];
-                        final selected = cat == _category;
-                        return ChoiceChip(
-                          label: Text(cat),
-                          selected: selected,
-                          showCheckmark: false,
-                          visualDensity: VisualDensity.compact,
-                          onSelected: (_) {
-                            HapticFeedback.selectionClick();
-                            setState(() => _category = cat);
-                          },
-                        );
-                      },
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (var idx = 0; idx < _categories.length; idx++) ...[
+                          if (idx > 0) const SizedBox(width: 8),
+                          ChoiceChip(
+                            label: Text(_categories[idx]),
+                            selected: _categories[idx] == _category,
+                            showCheckmark: false,
+                            visualDensity: VisualDensity.compact,
+                            onSelected: (_) {
+                              HapticFeedback.selectionClick();
+                              setState(() => _category = _categories[idx]);
+                            },
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                 ],
