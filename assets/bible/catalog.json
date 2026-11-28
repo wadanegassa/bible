@@ -234,7 +234,8 @@
       "verseCount": 31035,
       "attribution": "© TWFTW. CC BY-SA 4.0 via eBible.org.",
       "asset": "optional/gax.json.gz",
-      "sizeBytes": 1372600
+      "sizeBytes": 1372600,
+      "assetPack": "pack_oromo"
     },
     {
       "id": "om_haarawa",
@@ -260,7 +261,8 @@
       "verseCount": 7959,
       "attribution": "Waadaa Haarawa from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/om_haarawa.json.gz",
-      "sizeBytes": 384048
+      "sizeBytes": 384048,
+      "assetPack": "pack_oromo"
     },
     {
       "id": "om_kakuu",
@@ -286,7 +288,8 @@
       "verseCount": 7922,
       "attribution": "Kakuu Haaraaka from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/om_kakuu.json.gz",
-      "sizeBytes": 334761
+      "sizeBytes": 334761,
+      "assetPack": "pack_oromo"
     },
     {
       "id": "om_lammataa",
@@ -312,7 +315,8 @@
       "verseCount": 7716,
       "attribution": "Waadaa Lammataa from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/om_lammataa.json.gz",
-      "sizeBytes": 333191
+      "sizeBytes": 333191,
+      "assetPack": "pack_oromo"
     },
     {
       "id": "gaz",
@@ -338,8 +342,9 @@
       "chapterCount": 1189,
       "verseCount": 31101,
       "attribution": "© 2022 Biblica, Inc. CC BY-SA 4.0 via eBible.org.",
-      "asset": "bundled/gaz.json",
-      "sizeBytes": 5133770
+      "asset": "optional/gaz.json.gz",
+      "sizeBytes": 1388175,
+      "assetPack": "pack_oromo"
     },
     {
       "id": "gaze",
@@ -366,7 +371,8 @@
       "verseCount": 31101,
       "attribution": "© 2022 Biblica, Inc. CC BY-SA 4.0 via eBible.org.",
       "asset": "optional/gaze.json.gz",
-      "sizeBytes": 1472467
+      "sizeBytes": 1472467,
+      "assetPack": "pack_oromo"
     },
     {
       "id": "om_waaqa",
@@ -392,7 +398,8 @@
       "verseCount": 30199,
       "attribution": "Kitaaba Waaqa from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/om_waaqa.json.gz",
-      "sizeBytes": 1209981
+      "sizeBytes": 1209981,
+      "assetPack": "pack_oromo"
     },
     {
       "id": "alw",
@@ -419,7 +426,8 @@
       "verseCount": 7876,
       "attribution": "Alaba-K'abeena NT via eBible.org. CC BY-SA.",
       "asset": "optional/alw.json.gz",
-      "sizeBytes": 357458
+      "sizeBytes": 357458,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "grcbyz",
@@ -446,7 +454,8 @@
       "verseCount": 7958,
       "attribution": "Byzantine Greek New Testament. Public Domain via eBible.org.",
       "asset": "optional/grcbyz.json.gz",
-      "sizeBytes": 427897
+      "sizeBytes": 427897,
+      "assetPack": "pack_originals_latin"
     },
     {
       "id": "grclxx",
@@ -473,7 +482,8 @@
       "verseCount": 27764,
       "attribution": "Greek Septuagint (LXX). Public Domain via eBible.org. Includes deuterocanonical books.",
       "asset": "optional/grclxx.json.gz",
-      "sizeBytes": 1569022
+      "sizeBytes": 1569022,
+      "assetPack": "pack_originals_latin"
     },
     {
       "id": "grcbrent",
@@ -500,7 +510,8 @@
       "verseCount": 28280,
       "attribution": "Brenton Septuagint Greek text. Public Domain via eBible.org.",
       "asset": "optional/grcbrent.json.gz",
-      "sizeBytes": 1604131
+      "sizeBytes": 1604131,
+      "assetPack": "pack_originals_latin"
     },
     {
       "id": "grcsbl",
@@ -527,7 +538,8 @@
       "verseCount": 7939,
       "attribution": "SBLGNT © 2010 Society of Biblical Literature and Logos Bible Software. CC BY 4.0.",
       "asset": "optional/grcsbl.json.gz",
-      "sizeBytes": 437182
+      "sizeBytes": 437182,
+      "assetPack": "pack_originals_latin"
     },
     {
       "id": "grctr",
@@ -554,7 +566,8 @@
       "verseCount": 7957,
       "attribution": "Greek Textus Receptus New Testament. Public Domain via eBible.org.",
       "asset": "optional/grctr.json.gz",
-      "sizeBytes": 433244
+      "sizeBytes": 433244,
+      "assetPack": "pack_originals_latin"
     },
     {
       "id": "bswe",
@@ -581,7 +594,8 @@
       "verseCount": 7941,
       "attribution": "Baiso NT (Ethiopic) via eBible.org. CC BY-SA.",
       "asset": "optional/bswe.json.gz",
-      "sizeBytes": 363892
+      "sizeBytes": 363892,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "bswl",
@@ -608,7 +622,8 @@
       "verseCount": 6618,
       "attribution": "Baiso NT (Latin) via eBible.org. CC BY-SA.",
       "asset": "optional/bswl.json.gz",
-      "sizeBytes": 292478
+      "sizeBytes": 292478,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "hebwlc",
@@ -635,7 +650,8 @@
       "verseCount": 23213,
       "attribution": "Westminster Leningrad Codex Hebrew Bible. Public Domain via eBible.org.",
       "asset": "optional/hebwlc.json.gz",
-      "sizeBytes": 1398625
+      "sizeBytes": 1398625,
+      "assetPack": "pack_originals_latin"
     },
     {
       "id": "bwo",
@@ -662,7 +678,8 @@
       "verseCount": 7938,
       "attribution": "Borna NT via eBible.org.",
       "asset": "optional/bwo.json.gz",
-      "sizeBytes": 354655
+      "sizeBytes": 354655,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "dwrENT",
@@ -689,7 +706,8 @@
       "verseCount": 30548,
       "attribution": "Dawro Bible (Ethiopic) via eBible.org. CC BY-SA.",
       "asset": "optional/dwrENT.json.gz",
-      "sizeBytes": 1364456
+      "sizeBytes": 1364456,
+      "assetPack": "pack_southwest_ethiopia"
     },
     {
       "id": "dwrl",
@@ -716,7 +734,8 @@
       "verseCount": 30548,
       "attribution": "Dawro Bible (Latin) via eBible.org. CC BY-SA.",
       "asset": "optional/dwrl.json.gz",
-      "sizeBytes": 1301441
+      "sizeBytes": 1301441,
+      "assetPack": "pack_southwest_ethiopia"
     },
     {
       "id": "engasv",
@@ -742,7 +761,8 @@
       "verseCount": 31102,
       "attribution": "American Standard Version (1901). Public Domain.",
       "asset": "optional/engasv.json.gz",
-      "sizeBytes": 1311493
+      "sizeBytes": 1311493,
+      "assetPack": "pack_english_extras"
     },
     {
       "id": "engbrent",
@@ -769,7 +789,8 @@
       "verseCount": 28689,
       "attribution": "Sir Lancelot C. L. Brenton English Septuagint (1851). Public Domain.",
       "asset": "optional/engbrent.json.gz",
-      "sizeBytes": 1248074
+      "sizeBytes": 1248074,
+      "assetPack": "pack_english_extras"
     },
     {
       "id": "engwebp",
@@ -795,8 +816,9 @@
       "chapterCount": 1402,
       "verseCount": 38028,
       "attribution": "World English Bible is Public Domain. \"World English Bible\" is a trademark of eBible.org.",
-      "asset": "bundled/engwebp.json",
-      "sizeBytes": 5880246
+      "asset": "optional/engwebp.json.gz",
+      "sizeBytes": 1630447,
+      "assetPack": "pack_english_extras"
     },
     {
       "id": "gmve",
@@ -823,7 +845,8 @@
       "verseCount": 30729,
       "attribution": "Gamo Bible (Ethiopic) via eBible.org. CC BY-SA.",
       "asset": "optional/gmve.json.gz",
-      "sizeBytes": 1354024
+      "sizeBytes": 1354024,
+      "assetPack": "pack_southwest_ethiopia"
     },
     {
       "id": "gmvl",
@@ -850,7 +873,8 @@
       "verseCount": 30729,
       "attribution": "Gamo Bible (Latin) via eBible.org. CC BY-SA.",
       "asset": "optional/gmvl.json.gz",
-      "sizeBytes": 1267837
+      "sizeBytes": 1267837,
+      "assetPack": "pack_southwest_ethiopia"
     },
     {
       "id": "gyl",
@@ -877,7 +901,8 @@
       "verseCount": 7947,
       "attribution": "Gayil NT via eBible.org. CC BY-SA.",
       "asset": "optional/gyl.json.gz",
-      "sizeBytes": 385461
+      "sizeBytes": 385461,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "gofe",
@@ -904,7 +929,8 @@
       "verseCount": 30900,
       "attribution": "Gofa Bible (Ethiopic) via eBible.org. CC BY-SA.",
       "asset": "optional/gofe.json.gz",
-      "sizeBytes": 1269945
+      "sizeBytes": 1269945,
+      "assetPack": "pack_southwest_ethiopia"
     },
     {
       "id": "gofl",
@@ -931,7 +957,8 @@
       "verseCount": 30900,
       "attribution": "Gofa Bible (Latin) via eBible.org. CC BY-SA.",
       "asset": "optional/gofl.json.gz",
-      "sizeBytes": 1166385
+      "sizeBytes": 1166385,
+      "assetPack": "pack_southwest_ethiopia"
     },
     {
       "id": "hdy",
@@ -957,7 +984,8 @@
       "verseCount": 30719,
       "attribution": "Hadiyya Bible from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/hdy.json.gz",
-      "sizeBytes": 1308075
+      "sizeBytes": 1308075,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "amf",
@@ -984,7 +1012,8 @@
       "verseCount": 7724,
       "attribution": "Banna NT via eBible.org. CC BY-NC-ND.",
       "asset": "optional/amf.json.gz",
-      "sizeBytes": 332355
+      "sizeBytes": 332355,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "latclem",
@@ -1011,7 +1040,8 @@
       "verseCount": 35809,
       "attribution": "Clementine Latin Vulgate. Public Domain.",
       "asset": "optional/latclem.json.gz",
-      "sizeBytes": 1499512
+      "sizeBytes": 1499512,
+      "assetPack": "pack_originals_latin"
     },
     {
       "id": "mdyeth",
@@ -1038,7 +1068,8 @@
       "verseCount": 30268,
       "attribution": "Maale Bible (Ethiopic) via eBible.org. CC BY-SA.",
       "asset": "optional/mdyeth.json.gz",
-      "sizeBytes": 1498197
+      "sizeBytes": 1498197,
+      "assetPack": "pack_southwest_ethiopia"
     },
     {
       "id": "mfxe",
@@ -1065,7 +1096,8 @@
       "verseCount": 7917,
       "attribution": "Melo NT (Ethiopic) via eBible.org. CC BY-SA.",
       "asset": "optional/mfxe.json.gz",
-      "sizeBytes": 323808
+      "sizeBytes": 323808,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "mfxl",
@@ -1092,7 +1124,8 @@
       "verseCount": 7917,
       "attribution": "Melo NT (Latin) via eBible.org. CC BY-SA.",
       "asset": "optional/mfxl.json.gz",
-      "sizeBytes": 302971
+      "sizeBytes": 302971,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "nus",
@@ -1118,7 +1151,8 @@
       "verseCount": 31097,
       "attribution": "Nuer Bible from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/nus.json.gz",
-      "sizeBytes": 1308616
+      "sizeBytes": 1308616,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "oyde",
@@ -1145,7 +1179,8 @@
       "verseCount": 7903,
       "attribution": "Oyda NT (Ethiopic) via eBible.org. CC BY-SA.",
       "asset": "optional/oyde.json.gz",
-      "sizeBytes": 318031
+      "sizeBytes": 318031,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "oydl",
@@ -1172,7 +1207,8 @@
       "verseCount": 7903,
       "attribution": "Oyda NT (Latin) via eBible.org. CC BY-SA.",
       "asset": "optional/oydl.json.gz",
-      "sizeBytes": 295455
+      "sizeBytes": 295455,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "sid",
@@ -1198,7 +1234,8 @@
       "verseCount": 30335,
       "attribution": "Sidamo Bible from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/sid.json.gz",
-      "sizeBytes": 1252280
+      "sizeBytes": 1252280,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "som",
@@ -1225,7 +1262,8 @@
       "verseCount": 31103,
       "attribution": "Somali Bible © 1979, 2008 SIM. CC BY-NC-ND via eBible.org.",
       "asset": "optional/som.json.gz",
-      "sizeBytes": 1457411
+      "sizeBytes": 1457411,
+      "assetPack": "pack_tigrigna_somali"
     },
     {
       "id": "wal",
@@ -1252,7 +1290,8 @@
       "verseCount": 26621,
       "attribution": "Wolaytta Bible © 2004 SIM. CC BY-NC-ND via eBible.org.",
       "asset": "optional/wal.json.gz",
-      "sizeBytes": 1135691
+      "sizeBytes": 1135691,
+      "assetPack": "pack_southwest_ethiopia"
     },
     {
       "id": "jnje",
@@ -1279,7 +1318,8 @@
       "verseCount": 7889,
       "attribution": "Yemsa NT (Ethiopic) via eBible.org. CC BY-SA.",
       "asset": "optional/jnje.json.gz",
-      "sizeBytes": 358758
+      "sizeBytes": 358758,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "jnjl",
@@ -1306,7 +1346,8 @@
       "verseCount": 7889,
       "attribution": "Yemsa NT (Latin) via eBible.org. CC BY-SA.",
       "asset": "optional/jnjl.json.gz",
-      "sizeBytes": 323757
+      "sizeBytes": 323757,
+      "assetPack": "pack_other_ethiopian"
     },
     {
       "id": "ti",
@@ -1332,7 +1373,8 @@
       "verseCount": 30033,
       "attribution": "Tigrinya Bible from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/ti.json.gz",
-      "sizeBytes": 1472318
+      "sizeBytes": 1472318,
+      "assetPack": "pack_tigrigna_somali"
     },
     {
       "id": "am",
@@ -1357,8 +1399,9 @@
       "chapterCount": 1189,
       "verseCount": 30272,
       "attribution": "Amharic Bible packaged from magna25/amharic-bible-json. Commercial redistribution of Scripture text needs Bible Society of Ethiopia permission.",
-      "asset": "bundled/am.json",
-      "sizeBytes": 6272016
+      "asset": "optional/am.json.gz",
+      "sizeBytes": 1394094,
+      "assetPack": "pack_amharic"
     },
     {
       "id": "amh",
@@ -1385,7 +1428,8 @@
       "verseCount": 7115,
       "attribution": "© 1962, 2003 United Bible Societies. Non-commercial use with full copyright notice. Commercial use needs Bible Society of Ethiopia permission.",
       "asset": "optional/amh.json.gz",
-      "sizeBytes": 318965
+      "sizeBytes": 318965,
+      "assetPack": "pack_amharic"
     },
     {
       "id": "am05",
@@ -1412,7 +1456,8 @@
       "verseCount": 30573,
       "attribution": "Amharic New Standard Translation 2005 (አማ05) © Bible Society of Ethiopia. From wuletawwonte/ethiopian-bibles. Verify rights before commercial redistribution.",
       "asset": "optional/am05.json.gz",
-      "sizeBytes": 1684332
+      "sizeBytes": 1684332,
+      "assetPack": "pack_amharic"
     },
     {
       "id": "am2000",
@@ -1439,7 +1484,8 @@
       "verseCount": 30338,
       "attribution": "Amharic 2000 from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/am2000.json.gz",
-      "sizeBytes": 1589898
+      "sizeBytes": 1589898,
+      "assetPack": "pack_amharic"
     },
     {
       "id": "am2005",
@@ -1466,7 +1512,8 @@
       "verseCount": 30573,
       "attribution": "Amharic NST 2005 © Bible Society of Ethiopia. From wuletawwonte/ethiopian-bibles. Verify rights before commercial redistribution.",
       "asset": "optional/am2005.json.gz",
-      "sizeBytes": 1684286
+      "sizeBytes": 1684286,
+      "assetPack": "pack_amharic"
     },
     {
       "id": "am54",
@@ -1493,7 +1540,8 @@
       "verseCount": 30574,
       "attribution": "Classic Amharic Bible (አማ54) from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/am54.json.gz",
-      "sizeBytes": 1422462
+      "sizeBytes": 1422462,
+      "assetPack": "pack_amharic"
     },
     {
       "id": "amcatholic",
@@ -1520,7 +1568,8 @@
       "verseCount": 30652,
       "attribution": "Amharic Catholic / Emmaus edition (መቅካእኤ) from wuletawwonte/ethiopian-bibles. Verify publisher rights before commercial redistribution.",
       "asset": "optional/amcatholic.json.gz",
-      "sizeBytes": 1476899
+      "sizeBytes": 1476899,
+      "assetPack": "pack_amharic"
     }
   ],
   "notes": [
