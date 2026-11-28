@@ -62,11 +62,11 @@ class _CompareScreenState extends State<CompareScreen> {
 
     return AppPage(
       title: widget.verse.reference,
-      subtitle: 'Side by side in up to four translations',
+      subtitle: s.compareSubtitle,
       children: [
         if (others.isEmpty)
           Text(
-            'Install another Bible from the library to compare.',
+            s.installAnotherBibleHint,
             style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           )
         else
@@ -144,7 +144,7 @@ class _CompareScreenState extends State<CompareScreen> {
                       padding: const EdgeInsets.only(right: 14),
                       child: Text(
                         entry.value == null
-                            ? 'This verse isn’t in this translation.'
+                            ? s.verseNotInTranslation
                             : cleanVerseText(entry.value!.text),
                         style: entry.value == null
                             ? theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)
