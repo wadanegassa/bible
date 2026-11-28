@@ -8,6 +8,7 @@ class BibleRepository {
   final BiblePackService _packService = BiblePackService();
 
   BibleCatalog? _catalog;
+  final Map<String, List<Book>> _booksCache = {};
 
   Future<BibleCatalog> loadCatalog({bool forceReload = false}) async {
     if (_catalog != null && !forceReload) return _catalog!;
@@ -36,19 +37,32 @@ class BibleRepository {
     return _catalog!;
   }
 
-  Future<void> installVersion(BibleVersion version) async {
-    await _packService.installVersion(version);
+  Future<void> installVersion(
+    BibleVersion version, {
+    void Function(double progress)? onProgress,
+  }) async {
+    await _packService.installVersion(version, onProgress: onProgress);
+    _booksCache.remove(version.id);
     _catalog = await loadCatalog(forceReload: true);
   }
 
-  Future<void> uninstallVersion(BibleVersion version) async {
-    await _packService.uninstallVersion(version);
+  Future<void> uninstallVersion(
+    BibleVersion version, {
+    List<BibleVersion> remainingInstalled = const [],
+  }) async {
+    await _packService.uninstallVersion(
+      version,
+      remainingInstalled: remainingInstalled,
+    );
+    _booksCache.remove(version.id);
     _catalog = await loadCatalog(forceReload: true);
   }
 
   Future<List<Book>> getBooks(String translation) async {
+    final cached = _booksCache[translation];
+    if (cached != null) return cached;
     final rows = await _dbHelper.getBooks(translation);
-    return rows
+    final list = rows
         .map(
           (row) => Book(
             id: row['book_id'] as String,
@@ -57,7 +71,11 @@ class BibleRepository {
             testament: Book.testamentFromString(row['testament']?.toString()),
           ),
         )
-        .toList();
+        .toList(growable: false);
+    if (list.isNotEmpty) {
+      _booksCache[translation] = list;
+    }
+    return list;
   }
 
   Future<List<Verse>> getVerses(
