@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import '../core/l10n/app_strings.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/verse_text.dart';
 import '../providers/bible_provider.dart';
@@ -39,6 +40,7 @@ class AppDrawer extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final bible = context.watch<BibleProvider>();
+    final s = AppStrings.of(context);
     final version = bible.currentVersion;
     final daily = bible.dailyVerse;
 
@@ -53,7 +55,7 @@ class AppDrawer extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Holy Bible',
+                    s.appTitle,
                     style: AppTheme.serif(
                       fontSize: 24,
                       fontWeight: FontWeight.w500,
@@ -86,7 +88,7 @@ class AppDrawer extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Verse of the day', style: theme.textTheme.labelMedium),
+                        Text(s.verseOfTheDay, style: theme.textTheme.labelMedium),
                         const SizedBox(height: 10),
                         AppQuote(
                           text: cleanVerseText(daily.text),
@@ -110,7 +112,7 @@ class AppDrawer extends StatelessWidget {
                   _item(
                     context,
                     icon: Icons.menu_book_outlined,
-                    label: 'Read',
+                    label: s.menuRead,
                     selected: current == AppDest.read,
                     onTap: () => Navigator.of(context)
                       ..pop()
@@ -119,28 +121,28 @@ class AppDrawer extends StatelessWidget {
                   _item(
                     context,
                     icon: Icons.wb_twilight_rounded,
-                    label: 'Today',
+                    label: s.menuToday,
                     selected: current == AppDest.today,
                     onTap: () => _go(context, (back) => TodayScreen(onOpenReader: back)),
                   ),
                   _item(
                     context,
                     icon: Icons.bookmark_outline_rounded,
-                    label: 'Saved',
+                    label: s.menuSaved,
                     selected: current == AppDest.saved,
                     onTap: () => _go(context, (back) => SavedScreen(onOpenReader: back)),
                   ),
                   _item(
                     context,
                     icon: Icons.event_note_outlined,
-                    label: 'Reading plans',
+                    label: s.menuPlans,
                     selected: current == AppDest.plans,
                     onTap: () => _go(context, (back) => PlansScreen(onOpenReader: back)),
                   ),
                   _item(
                     context,
                     icon: Icons.library_books_outlined,
-                    label: 'Bible library',
+                    label: s.menuLibrary,
                     selected: current == AppDest.library,
                     onTap: () => _go(context, (_) => const LibraryScreen()),
                   ),
@@ -152,7 +154,7 @@ class AppDrawer extends StatelessWidget {
               child: _item(
                 context,
                 icon: Icons.settings_outlined,
-                label: 'Settings',
+                label: s.menuSettings,
                 selected: current == AppDest.settings,
                 onTap: () => _go(context, (_) => const SettingsScreen()),
               ),
