@@ -14,17 +14,6 @@ class TodayScreen extends StatelessWidget {
 
   const TodayScreen({super.key, required this.onOpenReader});
 
-  static const _weekdays = [
-    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
-  ];
-  static const _months = [
-    'January', 'February', 'March', 'April', 'May', 'June', 'July',
-    'August', 'September', 'October', 'November', 'December',
-  ];
-
-  String _date(DateTime now) =>
-      '${_weekdays[now.weekday - 1]}, ${now.day} ${_months[now.month - 1]}';
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -38,14 +27,14 @@ class TodayScreen extends StatelessWidget {
         final family = bible.familyMode;
 
         final streakNote = bible.streak > 1
-            ? '${bible.streak} days in a row'
+            ? '${bible.streak} · ${s.readTodayComplete}'
             : bible.readToday
-                ? 'You’ve read today'
+                ? s.readTodayComplete
                 : null;
 
         return AppPage(
           title: s.greeting(now),
-          subtitle: [_date(now), ?streakNote].join('  ·  '),
+          subtitle: [s.formatDate(now), ?streakNote].join('  ·  '),
           children: [
             AppSurface(
               padding: const EdgeInsets.fromLTRB(20, 18, 12, 8),
@@ -58,7 +47,7 @@ class TodayScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 14, right: 8),
                       child: Text(
-                        'Your verse will appear once the Bible has opened.',
+                        s.dailyVersePlaceholder,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -78,7 +67,8 @@ class TodayScreen extends StatelessWidget {
                     Row(
                       children: [
                         IconButton(
-                          tooltip: 'Copy',
+                          tooltip: s.copy,
+                          visualDensity: VisualDensity.compact,
                           icon: const Icon(LucideIcons.copy, size: 18),
                           color: theme.colorScheme.onSurfaceVariant,
                           onPressed: () async {
@@ -88,27 +78,48 @@ class TodayScreen extends StatelessWidget {
                             );
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Verse copied')),
+                              SnackBar(content: Text(s.verseCopied)),
                             );
                           },
                         ),
                         IconButton(
-                          tooltip: 'Share',
+                          tooltip: s.storyStudioTitle,
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(LucideIcons.sparkles, size: 18),
+                          color: theme.colorScheme.primary,
+                          onPressed: () => VerseCardCreator.show(
+                            context,
+                            daily,
+                            shareText: bible.formatVerseCopy(daily),
+                            isDailyVerse: true,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: s.share,
+                          visualDensity: VisualDensity.compact,
                           icon: const Icon(LucideIcons.share2, size: 18),
                           color: theme.colorScheme.onSurfaceVariant,
                           onPressed: () => VerseCardCreator.show(
                             context,
                             daily,
                             shareText: bible.formatVerseCopy(daily),
+                            isDailyVerse: true,
                           ),
                         ),
-                        const Spacer(),
-                        TextButton(
-                          onPressed: () async {
-                            await bible.openDailyVerse();
-                            onOpenReader();
-                          },
-                          child: Text(s.readChapter),
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton(
+                              onPressed: () async {
+                                await bible.openDailyVerse();
+                                onOpenReader();
+                              },
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(s.readChapter, maxLines: 1),
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -122,7 +133,7 @@ class TodayScreen extends StatelessWidget {
               children: [
                 AppRow(
                   icon: LucideIcons.bookOpen,
-                  title: bible.continueLabel ?? 'Start reading',
+                  title: bible.continueLabel ?? s.startReadingLabel,
                   subtitle: bible.currentVersion?.fullname,
                   showChevron: true,
                   onTap: () async {
@@ -134,7 +145,7 @@ class TodayScreen extends StatelessWidget {
                   AppRow(
                     icon: LucideIcons.calendarCheck,
                     title: plan.title,
-                    subtitle: 'Day ${bible.activePlanDay} of ${plan.length}',
+                    subtitle: s.planDayProgress(bible.activePlanDay, plan.length),
                     trailing: Text(
                       '${(bible.planProgress * 100).round()}%',
                       style: theme.textTheme.labelLarge?.copyWith(
@@ -154,7 +165,7 @@ class TodayScreen extends StatelessWidget {
                 if (bible.reminderEnabled && !bible.readToday)
                   AppRow(
                     icon: LucideIcons.bellRing,
-                    title: 'Reminder set for ${_time(bible.reminderHour, bible.reminderMinute)}',
+                    title: s.reminderSetFor(_time(bible.reminderHour, bible.reminderMinute)),
                     showChevron: true,
                     onTap: () => Navigator.push(
                       context,
