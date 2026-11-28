@@ -8,6 +8,7 @@ import '../providers/bible_provider.dart';
 import '../screens/compare_screen.dart';
 import 'cross_reference_sheet.dart';
 import 'verse_card_creator.dart';
+import 'verse_study_sheet.dart';
 
 class VerseActionToolbar extends StatelessWidget {
   final Verse verse;
@@ -18,6 +19,7 @@ class VerseActionToolbar extends StatelessWidget {
   final VoidCallback onNote;
   final VoidCallback onCompare;
   final VoidCallback onCrossRefs;
+  final VoidCallback onStudy;
 
   const VerseActionToolbar({
     super.key,
@@ -29,6 +31,7 @@ class VerseActionToolbar extends StatelessWidget {
     required this.onNote,
     required this.onCompare,
     required this.onCrossRefs,
+    required this.onStudy,
   });
 
   static const highlightColors = <String, Color>{
@@ -49,6 +52,8 @@ class VerseActionToolbar extends StatelessWidget {
 
   static void show(BuildContext context, Verse verse, BibleProvider bible) {
     final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final s = AppStrings.read(context);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -63,32 +68,48 @@ class VerseActionToolbar extends StatelessWidget {
           bible.toggleBookmark(verse);
           Navigator.pop(sheetContext);
           messenger.showSnackBar(SnackBar(
-            content: Text(verse.isBookmarked ? 'Removed from saved' : 'Saved'),
+            content:
+                Text(verse.isBookmarked ? s.removedFromSaved : s.savedLabel),
           ));
         },
         onCopy: () {
           Clipboard.setData(ClipboardData(text: bible.formatVerseCopy(verse)));
           Navigator.pop(sheetContext);
-          messenger.showSnackBar(SnackBar(content: Text(AppStrings.read(context).verseCopied)));
+          messenger.showSnackBar(SnackBar(content: Text(s.verseCopied)));
         },
         onShare: () {
           Navigator.pop(sheetContext);
-          VerseCardCreator.show(context, verse, shareText: bible.formatVerseCopy(verse));
+          if (!context.mounted) return;
+          VerseCardCreator.show(
+            context,
+            verse,
+            shareText: bible.formatVerseCopy(verse),
+          );
         },
         onNote: () {
           Navigator.pop(sheetContext);
+          if (!context.mounted) return;
           _showNoteEditor(context, verse, bible);
         },
         onCompare: () {
           Navigator.pop(sheetContext);
-          Navigator.push(
-            context,
+          navigator.push(
             MaterialPageRoute(builder: (_) => CompareScreen(verse: verse)),
           );
         },
         onCrossRefs: () {
           Navigator.pop(sheetContext);
           bible.toggleCrossRef(verse);
+        },
+        onStudy: () {
+          Navigator.pop(sheetContext);
+          if (!context.mounted) return;
+          VerseStudySheet.show(
+            context,
+            verse: verse,
+            translationShort: bible.currentVersion?.shortName ??
+                bible.currentTranslation.toUpperCase(),
+          );
         },
       ),
     );
@@ -101,83 +122,34 @@ class VerseActionToolbar extends StatelessWidget {
   ) async {
     final existing = await bible.getNoteForVerse(verse);
     if (!context.mounted) return;
-    final controller = TextEditingController(text: existing ?? '');
     final messenger = ScaffoldMessenger.of(context);
+    final s = AppStrings.read(context);
 
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (ctx) {
-        final theme = Theme.of(ctx);
-        final bottom = MediaQuery.of(ctx).viewInsets.bottom;
-        return Padding(
-          padding: EdgeInsets.fromLTRB(24, 0, 24, 20 + bottom),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(verse.reference, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 4),
-              Text(
-                cleanVerseText(verse.text),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall,
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: controller,
-                minLines: 4,
-                maxLines: 8,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontSize: bible.familyMode ? 18 : 15,
-                  height: 1.5,
-                ),
-                decoration: const InputDecoration(hintText: 'What stands out to you?'),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  if (existing != null && existing.isNotEmpty)
-                    TextButton(
-                      onPressed: () async {
-                        await bible.saveNote(verse, '');
-                        if (!ctx.mounted) return;
-                        Navigator.pop(ctx);
-                        messenger.showSnackBar(const SnackBar(content: Text('Note deleted')));
-                      },
-                      child: const Text('Delete'),
-                    ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    child: const Text('Cancel'),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: () async {
-                      await bible.saveNote(verse, controller.text);
-                      if (!ctx.mounted) return;
-                      Navigator.pop(ctx);
-                      messenger.showSnackBar(SnackBar(
-                        content: Text(
-                          controller.text.trim().isEmpty ? 'Note removed' : 'Note saved',
-                        ),
-                      ));
-                    },
-                    child: const Text('Save'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (_) => VerseNoteEditorSheet(
+        reference: verse.reference,
+        subtitle: cleanVerseText(verse.text),
+        initialText: existing ?? '',
+        hintText: s.noteHint,
+        fontSize: bible.familyMode ? 18 : 15,
+        canDelete: existing != null && existing.isNotEmpty,
+        onSave: (text) async {
+          await bible.saveNote(verse, text);
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(text.trim().isEmpty ? s.noteDeleted : s.noteSaved),
+            ),
+          );
+        },
+        onDelete: () async {
+          await bible.saveNote(verse, '');
+          messenger.showSnackBar(SnackBar(content: Text(s.noteDeleted)));
+        },
+      ),
     );
-    controller.dispose();
   }
 
   @override
@@ -231,7 +203,51 @@ class VerseActionToolbar extends StatelessWidget {
                 },
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
+            Material(
+              color: scheme.primaryContainer,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(color: scheme.primary.withValues(alpha: 0.28)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onStudy();
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        LucideIcons.bookOpenCheck,
+                        size: 18,
+                        color: scheme.primary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          s.studyAndFathers,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: scheme.primary,
+                          ),
+                        ),
+                      ),
+                      Icon(
+                        LucideIcons.chevronRight,
+                        size: 16,
+                        color: scheme.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Divider(color: scheme.outlineVariant),
             const SizedBox(height: 6),
             Row(
@@ -376,6 +392,128 @@ class _Action extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Reusable modal sheet for creating/editing a verse note.
+/// Owns its [TextEditingController] so disposal only runs after the route exits.
+class VerseNoteEditorSheet extends StatefulWidget {
+  final String reference;
+  final String? subtitle;
+  final String initialText;
+  final String hintText;
+  final double fontSize;
+  final bool canDelete;
+  final Future<void> Function(String text) onSave;
+  final Future<void> Function()? onDelete;
+
+  const VerseNoteEditorSheet({
+    super.key,
+    required this.reference,
+    this.subtitle,
+    required this.initialText,
+    required this.hintText,
+    this.fontSize = 15,
+    this.canDelete = false,
+    required this.onSave,
+    this.onDelete,
+  });
+
+  @override
+  State<VerseNoteEditorSheet> createState() => _VerseNoteEditorSheetState();
+}
+
+class _VerseNoteEditorSheetState extends State<VerseNoteEditorSheet> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialText);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final str = AppStrings.of(context);
+    final bottom = MediaQuery.of(context).viewInsets.bottom;
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(widget.reference, style: theme.textTheme.titleMedium),
+          if (widget.subtitle != null && widget.subtitle!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              widget.subtitle!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+          const SizedBox(height: 14),
+          TextField(
+            controller: _controller,
+            minLines: 4,
+            maxLines: 8,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: widget.fontSize,
+              height: 1.5,
+            ),
+            decoration: InputDecoration(hintText: widget.hintText),
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              if (widget.canDelete && widget.onDelete != null)
+                TextButton(
+                  onPressed: () async {
+                    await widget.onDelete!();
+                    if (!context.mounted) return;
+                    Navigator.pop(context);
+                  },
+                  child: Text(str.delete),
+                )
+              else
+                const SizedBox.shrink(),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(str.cancel),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: () async {
+                      await widget.onSave(_controller.text);
+                      if (!context.mounted) return;
+                      Navigator.pop(context);
+                    },
+                    child: Text(str.save),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
