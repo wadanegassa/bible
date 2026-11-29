@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+
+import 'study_pack_service.dart';
 
 class CrossRefTarget {
   final String raw;
@@ -101,6 +102,11 @@ class CrossReferenceService {
   Map<String, List<String>>? _cache;
   Future<void>? _loading;
 
+  void clearCaches() {
+    _cache = null;
+    _loading = null;
+  }
+
   Future<void> ensureLoaded() {
     if (_cache != null) return Future.value();
     return _loading ??= _loadInternal().catchError((Object e, StackTrace st) {
@@ -110,10 +116,8 @@ class CrossReferenceService {
   }
 
   Future<void> _loadInternal() async {
-    final data = await rootBundle.load('assets/study/cross_references.json.gz');
-    final bytes = Uint8List.fromList(
-      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-    );
+    final bytes =
+        await StudyPackService.instance.loadBytes('cross_references.json.gz');
     _cache = await compute(_decodeMap, bytes);
   }
 
