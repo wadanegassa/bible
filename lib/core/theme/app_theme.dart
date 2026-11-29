@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class AppThemePreset {
   final String id;
@@ -231,7 +230,7 @@ class AppTheme {
       name: 'Classic Book',
       subtitle: 'Traditional Bible serif',
       category: 'Serif',
-      fontFamily: 'serif',
+      fontFamily: 'NotoSerif',
       letterSpacing: 0.05,
       lineHeight: 1.44,
     ),
@@ -240,35 +239,66 @@ class AppTheme {
       name: 'Literary Serif',
       subtitle: 'Soft literary cadence',
       category: 'Serif',
-      fontFamily: null,
-      letterSpacing: 0.1,
-      lineHeight: 1.45,
+      fontFamily: 'NotoSerif',
+      letterSpacing: 0.15,
+      lineHeight: 1.48,
     ),
     AppFontOption(
       id: 'cathedral',
       name: 'Cathedral Print',
       subtitle: 'Solemn weighty parchment type',
       category: 'Serif',
-      fontFamily: 'serif',
-      weightOffset: FontWeight.w500,
-      letterSpacing: -0.1,
+      fontFamily: 'NotoSerif',
+      weightOffset: FontWeight.w700,
+      letterSpacing: -0.05,
       lineHeight: 1.42,
     ),
     AppFontOption(
       id: 'ethiopic_heritage',
       name: 'Ethiopic Heritage',
       subtitle: 'Tuned for Ge’ez & Amharic print',
-      category: 'Serif',
-      fontFamily: null,
+      category: 'Ethiopic',
+      fontFamily: 'NotoSerifEthiopic',
       letterSpacing: 0.2,
       lineHeight: 1.48,
+    ),
+    AppFontOption(
+      id: 'ethiopic_bold',
+      name: 'Ethiopic Cathedral',
+      subtitle: 'Rich weight for Amharic & Ge’ez',
+      category: 'Ethiopic',
+      fontFamily: 'NotoSerifEthiopic',
+      weightOffset: FontWeight.w700,
+      letterSpacing: 0.15,
+      lineHeight: 1.48,
+    ),
+    AppFontOption(
+      id: 'ethiopic_modern',
+      name: 'Ethiopic Clean',
+      subtitle: 'Modern sans for Amharic & Tigrigna',
+      category: 'Ethiopic',
+      fontFamily: 'NotoSansEthiopic',
+      letterSpacing: 0.1,
+      lineHeight: 1.45,
+      preferEthiopicSerif: false,
+    ),
+    AppFontOption(
+      id: 'ethiopic_study',
+      name: 'Ethiopic Bold',
+      subtitle: 'High contrast Ge’ez study print',
+      category: 'Ethiopic',
+      fontFamily: 'NotoSansEthiopic',
+      weightOffset: FontWeight.w700,
+      letterSpacing: 0.1,
+      lineHeight: 1.44,
+      preferEthiopicSerif: false,
     ),
     AppFontOption(
       id: 'modern',
       name: 'Modern Clean',
       subtitle: 'Crisp everyday clarity',
       category: 'Sans',
-      fontFamily: 'sans-serif',
+      fontFamily: 'NotoSans',
       lineHeight: 1.42,
       preferEthiopicSerif: false,
     ),
@@ -370,22 +400,34 @@ class AppTheme {
     return fonts.first;
   }
 
-  static final List<String> _serifFallback = [
-        GoogleFonts.notoSerifEthiopic().fontFamily!,
-        'serif',
-      ];
+  static const String _latinSerifFamily = 'NotoSerif';
+  static const String _latinSansFamily = 'NotoSans';
+  static const String _ethiopicSerifFamily = 'NotoSerifEthiopic';
+  static const String _ethiopicSansFamily = 'NotoSansEthiopic';
 
-  static final List<String> _sansFallback = [
-        GoogleFonts.notoSansEthiopic().fontFamily!,
-        'sans-serif',
-      ];
+  static const List<String> _serifFallback = [
+    _ethiopicSerifFamily,
+    _latinSerifFamily,
+    'serif',
+  ];
 
-  static final String? _literataFamily = GoogleFonts.literata().fontFamily;
-  static final String? _ethiopicSerifFamily =
-      GoogleFonts.notoSerifEthiopic().fontFamily;
-  static final String? _interFamily = GoogleFonts.inter().fontFamily;
+  static const List<String> _sansFallback = [
+    _ethiopicSansFamily,
+    _latinSansFamily,
+    'sans-serif',
+  ];
 
-  /// User-selectable Scripture reading typography with Ethiopic script fallback.
+  static const List<String> _ethiopicSerifFallback = [
+    _latinSerifFamily,
+    'serif',
+  ];
+
+  static const List<String> _ethiopicSansFallback = [
+    _latinSansFamily,
+    'sans-serif',
+  ];
+
+  /// User-selectable Scripture reading typography working offline for all scripts.
   static TextStyle reading(
     String fontId, {
     double? fontSize,
@@ -395,11 +437,20 @@ class AppTheme {
   }) {
     final opt = fontById(fontId);
     final family = switch (opt.id) {
-      'literata' => _literataFamily,
-      'ethiopic_heritage' => _ethiopicSerifFamily,
+      'classic' || 'literata' || 'cathedral' => _latinSerifFamily,
+      'modern' => _latinSansFamily,
+      'ethiopic_heritage' || 'ethiopic_bold' => _ethiopicSerifFamily,
+      'ethiopic_modern' || 'ethiopic_study' => _ethiopicSansFamily,
       _ => opt.fontFamily,
     };
-    final fallback = opt.preferEthiopicSerif ? _serifFallback : _sansFallback;
+    final List<String> fallback;
+    if (family == _ethiopicSerifFamily) {
+      fallback = _ethiopicSerifFallback;
+    } else if (family == _ethiopicSansFamily) {
+      fallback = _ethiopicSansFallback;
+    } else {
+      fallback = opt.preferEthiopicSerif ? _serifFallback : _sansFallback;
+    }
     return TextStyle(
       fontFamily: family,
       fontFamilyFallback: fallback,
@@ -421,7 +472,7 @@ class AppTheme {
     double? letterSpacing,
   }) {
     return TextStyle(
-      fontFamily: _literataFamily,
+      fontFamily: _latinSerifFamily,
       fontFamilyFallback: _serifFallback,
       fontSize: fontSize,
       fontWeight: fontWeight,
@@ -440,7 +491,7 @@ class AppTheme {
     double? letterSpacing,
   }) {
     return TextStyle(
-      fontFamily: _interFamily,
+      fontFamily: _latinSansFamily,
       fontFamilyFallback: _sansFallback,
       fontSize: fontSize,
       fontWeight: fontWeight,
@@ -450,7 +501,11 @@ class AppTheme {
     );
   }
 
-  static ThemeData fromPreset(AppThemePreset preset, double fontSize) {
+  static ThemeData fromPreset(
+    AppThemePreset preset,
+    double fontSize, {
+    String fontId = 'classic',
+  }) {
     final scheme = ColorScheme(
       brightness: preset.brightness,
       primary: preset.primary,
@@ -475,6 +530,7 @@ class AppTheme {
     return _build(
       brightness: preset.brightness,
       fontSize: fontSize,
+      fontId: fontId,
       scheme: scheme,
       background: preset.background,
     );
@@ -484,11 +540,12 @@ class AppTheme {
       fromPreset(presetById('paper'), fontSize);
 
   static ThemeData darkTheme(double fontSize) =>
-      fromPreset(presetById('midnight'), fontSize);
+      fromPreset(presetById('amoled'), fontSize);
 
   static ThemeData _build({
     required Brightness brightness,
     required double fontSize,
+    required String fontId,
     required ColorScheme scheme,
     required Color background,
   }) {
@@ -502,7 +559,7 @@ class AppTheme {
       titleLarge: sans(fontSize: 17, fontWeight: FontWeight.w600, color: ink, letterSpacing: -0.2),
       titleMedium: sans(fontSize: 15.5, fontWeight: FontWeight.w600, color: ink, letterSpacing: -0.1),
       titleSmall: sans(fontSize: 14, fontWeight: FontWeight.w600, color: ink),
-      bodyLarge: serif(fontSize: fontSize, height: 1.7, color: ink),
+      bodyLarge: reading(fontId, fontSize: fontSize, height: 1.7, color: ink),
       bodyMedium: sans(fontSize: 15, height: 1.45, color: ink),
       bodySmall: sans(fontSize: 13, height: 1.4, color: muted),
       labelLarge: sans(fontSize: 14, fontWeight: FontWeight.w600, color: ink),
