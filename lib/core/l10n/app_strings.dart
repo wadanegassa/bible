@@ -770,6 +770,300 @@ class AppStrings {
         'so': 'Ku Saabsan',
       }, 'About');
 
+  String get aboutAppBody => _pick({
+        'am': 'ከመስመር ውጭ የሚሰራ የኢትዮጵያ እና ዓለም አቀፍ መጽሐፍ ቅዱስ አንባቢ። እያንዳንዱ ትርጉም የአሳታሚው ንብረት ነው።',
+        'om': 'Dubbistuu Macaafa Qulqulluu Itoophiyaa fi addunyaa interneetii malee. Hiikkaan tokkoon tokkoo qabeenya maxxansaa ti.',
+        'ti': 'ንባቢ መጽሓፍ ቅዱስ ኢትዮጵያን ዓለምን ብዘይ ኢንተርኔት። ነፍሲ ወከፍ ትርጉም ንብረት ኣሳታፊ እዩ።',
+        'so': 'Akhriste Kitaabka Quduuska ah oo Itoobiya iyo caalamka oo offline ah. Tarjumaad kasta waa hanti daabacaha.',
+      }, 'An offline Ethiopian & global Bible reader. Each translation remains the property of its publisher.');
+
+  String get aboutChipOffline => _pick({
+        'am': 'ከመስመር ውጭ',
+        'om': 'Interneetii malee',
+        'ti': 'ኦፍላይን',
+        'so': 'Offline',
+      }, 'Offline first');
+
+  String get aboutChipLanguages => _pick({
+        'am': 'ብዙ ቋንቋዎች',
+        'om': 'Afaanota hedduu',
+        'ti': 'ብዙሓት ቋንቋታት',
+        'so': 'Luqado badan',
+      }, 'Many languages');
+
+  String get aboutChipPrivate => _pick({
+        'am': 'ግላዊ',
+        'om': 'Dhuunfaa',
+        'ti': 'ብሕታዊ',
+        'so': 'Gaar ah',
+      }, 'Private');
+
+  String get privacyPolicyTitle => _pick({
+        'am': 'የግላዊነት ፖሊሲ',
+        'om': 'Imaammata Dhuunfaa',
+        'ti': 'ፖሊሲ ብሕታውነት',
+        'so': 'Siyaasadda Asturnaanta',
+      }, 'Privacy Policy');
+
+  String get privacyPolicySubtitle => _pick({
+        'am': 'ከ docs የመጣ የግላዊነት ማብራሪያ',
+        'om': 'Ibsa dhuunfaa docs irraa',
+        'ti': 'መግለጺ ብሕታውነት ካብ docs',
+        'so': 'Faahfaahinta asturnaanta ee docs',
+      }, 'From our docs · private by design');
+
+  String get privacyBadge => _pick({
+        'am': 'ግላዊነት ቅድሚያ · ከመስመር ውጭ',
+        'om': 'Dhuunfaan dura · Interneetii malee',
+        'ti': 'ብሕታውነት ቀዳምነት · ኦፍላይን',
+        'so': 'Asturnaanta marka hore · Offline',
+      }, 'Privacy-first · Offline by default');
+
+  String get privacyLead => _pick({
+        'am': 'መጽሐፍ ቅዱስ (Holy Bible) by LIQ የተሰራው መጽሐፍ ቅዱስን በግላዊነት ለማንበብ ነው። የእርስዎን የግል መረጃ አንሰብስብም፣ አንከታተልም፣ አንሸጥም።',
+        'om': 'Macaafa Qulqulluu (Holy Bible) by LIQ dhuunfaan akka dubbistanitti ijaarame. Odeeffannoo dhuunfaa keessan hin funannu, hin hordofu, hin gurguru.',
+        'ti': 'መጽሓፍ ቅዱስ (Holy Bible) by LIQ ብብሕታውነት ንምንባብ ተሃንጺጹ። ውልቃዊ ሓበሬታኹም ኣይንእክብን፣ ኣይንከታተልን፣ ኣይንሽጥን።',
+        'so': 'Kitaabka Quduuska ah (Holy Bible) by LIQ waxaa loo dhisay akhris gaar ah. Macluumaadkaaga gaarka ah ma ururinno, ma dabagallo, mana iibinno.',
+      }, 'Holy Bible by LIQ is built so you can read Scripture privately. We do not collect, track, sell, or upload your personal data.');
+
+  String get privacyPillNoAccount => _pick({
+        'am': 'መለያ አያስፈልግም',
+        'om': 'Herrega hin barbaachisu',
+        'ti': 'ኣካውንት ኣየድልን',
+        'so': 'Akoon looma baahna',
+      }, 'No account');
+
+  String get privacyPillNoAccountBody => _pick({
+        'am': 'ያለ ምዝገባ ወይም መግቢያ ያንብቡ።',
+        'om': 'Galmee ykn seensa malee dubbisaa.',
+        'ti': 'ብዘይ ምዝገባ ወይ እተው ኣንብብ።',
+        'so': 'Akhri adigoon is-diiwaangelin ama gelin.',
+      }, 'Read without signup or login.');
+
+  String get privacyPillNoTrackers => _pick({
+        'am': 'ምንም ማስታወቂያ/መከታተያ የለም',
+        'om': 'Beeksisa/hordoffii hin jiru',
+        'ti': 'ዕላዊ/መከታተሊ የለን',
+        'so': 'Xayeysiin/raadinta ma jirto',
+      }, 'No ads or trackers');
+
+  String get privacyPillNoTrackersBody => _pick({
+        'am': 'የማስታወቂያ ወይም የትንታኔ SDK የለም።',
+        'om': 'SDK beeksisaa ykn xiinxalaa hin jiru.',
+        'ti': 'SDK ዕላዊ ወይ ትንተና የለን።',
+        'so': 'SDK xayeysiin ama falanqayn ma jiro.',
+      }, 'Zero ad networks and analytics SDKs.');
+
+  String get privacyPillLocalOnly => _pick({
+        'am': 'በመሳሪያዎ ላይ ብቻ',
+        'om': 'Meeshaa keessan qofa irratti',
+        'ti': 'ኣብ መሳርሒኹም ጥራሕ',
+        'so': 'Kaliya taleefankaaga',
+      }, 'Stored on your device');
+
+  String get privacyPillLocalOnlyBody => _pick({
+        'am': 'ማስታወሻ፣ ምልክት እና ዕቅዶች ከመሳሪያዎ አይወጡም።',
+        'om': 'Yaadannoo, mallattoo fi karoorri meeshaa keessan hin bahu.',
+        'ti': 'መዘኻኸሪ፣ ምልክትን መደባትን ካብ መሳርሒኹም ኣይወጹን።',
+        'so': 'Qoraalada, calaamadaha iyo qorshayaasha kama baxaan qalabkaaga.',
+      }, 'Notes, highlights, and plans never leave your phone.');
+
+  String get privacySectionsLabel => _pick({
+        'am': 'ዝርዝር ፖሊሲ',
+        'om': 'Imaammata bal’inaan',
+        'ti': 'ፖሊሲ ብዝርዝር',
+        'so': 'Siyaasadda faahfaahsan',
+      }, 'Policy details');
+
+  String get privacyContactLabel => _pick({
+        'am': 'ያግኙን',
+        'om': 'Nu qunnamaa',
+        'ti': 'ርከቡና',
+        'so': 'Nala soo xiriir',
+      }, 'Contact');
+
+  String get emailCopied => _pick({
+        'am': 'ኢሜይል ተቀድቷል',
+        'om': 'Imeeliin akka kaafameera',
+        'ti': 'ኢመይል ተቐዲሑ',
+        'so': 'Imeelka waa la koobiyay',
+      }, 'Email copied');
+
+  String get privacyFooterNote => _pick({
+        'am': 'ሙሉው ጽሑፍ በ docs ውስጥም ይገኛል። አማራጭ ትርጉሞች/የጥናት ጥቅል ሲያወርዱ ብቻ ኢንተርኔት ያስፈልጋል።',
+        'om': 'Barreeffamni guutuun docs keessattis ni argama. Hiikkaa/qabiyyee qorannoo filannoo ta’e buufachuu qofaaf interneetiin barbaachisaadha.',
+        'ti': 'ምሉእ ጽሑፍ ኣብ docs እውን ኣሎ። ኣማራጺ ትርጉም/ጥናት ምውራድ ጥራይ ኢንተርኔት የድሊ።',
+        'so': 'Qoraalka buuxa wuxuu ku jiraa docs. Internet waxaa loo baahan yahay kaliya markaad soo dejiso tarjumaado/daraasad ikhtiyaari ah.',
+      }, 'Full text also lives in docs/. Internet is only needed when you choose to download optional Bibles or the study pack.');
+
+  String get privacyS1Title => _pick({
+        'am': 'ምን እንሰበስባለን',
+        'om': 'Maal funannaa',
+        'ti': 'እንታይ ነእክብ',
+        'so': 'Waxaan ururinno',
+      }, 'Information we collect');
+
+  String get privacyS1Body => _pick({
+        'am': 'ምንም የግል መረጃ አንሰበስብም። ስም፣ ኢሜይል፣ ስልክ፣ አካባቢ፣ ዕውቂያዎች ወይም የመሳሪያ መለያዎች አያስፈልጉም።',
+        'om': 'Odeeffannoo dhuunfaa tokkollee hin funannu. Maqaa, imeeli, bilbila, iddoo, quunnamtii ykn eenyummaa meeshaa hin barbaachisan.',
+        'ti': 'ዝኾነ ውልቃዊ ሓበሬታ ኣይነእክብን። ስም፣ ኢመይል፣ ስልኪ፣ ቦታ፣ ኣድራሻታት ወይ መለለዪ መሳርሒ ኣየድልን።',
+        'so': 'Macluumaad gaar ah ma ururinno. Magac, iimeel, telefoon, goob, xiriirada ama aqoonsiga qalabka looma baahna.',
+      }, 'We do not collect personal information. No name, email, phone, location, contacts, or device identifiers are required.');
+
+  String get privacyS2Title => _pick({
+        'am': 'በመሳሪያዎ ላይ የሚቀመጥ',
+        'om': 'Meeshaa keessan irratti kuufama',
+        'ti': 'ኣብ መሳርሒኹም ዝቕመጥ',
+        'so': 'Waxa ku kaydsan qalabkaaga',
+      }, 'Data stored locally');
+
+  String get privacyS2Body => _pick({
+        'am': 'ሁሉም የንባብ እና ጥናት መረጃ በግል አካባቢያዊ ማከማቻ ብቻ ይቀመጣል።',
+        'om': 'Odeeffannoon dubbisuu fi qorannoo hundi kuusaa dhuunfaa naannoo qofa irratti ni kuufama.',
+        'ti': 'ኩሉ ሓበሬታ ንባብን ትምህርትን ኣብ ናይ ብሕቲ ኣካባብያዊ መኽዘን ጥራሕ ይቕመጥ።',
+        'so': 'Dhammaan xogta akhriska iyo daraasadda waxay ku kaydsan yihiin kaydka maxalliga ah ee gaarka ah.',
+      }, 'All reading and study data stays in private local storage on your device:');
+
+  String get privacyS2B1 => _pick({
+        'am': 'ዕልባቶች፣ ምልክቶች፣ ማስታወሻዎች',
+        'om': 'Mallattoo, yaadannoo, hiikkaa',
+        'ti': 'ምልክታት፣ መዘኻኸሪታት',
+        'so': 'Calaamadaha, qoraalada',
+      }, 'Bookmarks, highlights, and notes');
+
+  String get privacyS2B2 => _pick({
+        'am': 'የንባብ ሂደት እና ዕቅዶች',
+        'om': 'Adeemsa dubbisuu fi karoora',
+        'ti': 'ኣተገባብራ ንባብን መደባትን',
+        'so': 'Horumarka akhriska iyo qorshayaasha',
+      }, 'Reading progress and plans');
+
+  String get privacyS2B3 => _pick({
+        'am': 'ገጽታ፣ ቅርጸ-ቁም፣ ቋንቋ፣ ማስታወሻ መርሐግብር',
+        'om': 'Bifa, foonto, afaan, yaadachiisa',
+        'ti': 'ገጽታ፣ ቅርጸ ቁም፣ ቋንቋ፣ መደብ መዘኻኸሪ',
+        'so': 'Muuqaalka, farta, luqadda, xusuusinta',
+      }, 'Theme, font, language, and reminder settings');
+
+  String get privacyS2B4 => _pick({
+        'am': 'የወረዱ ትርጉሞች እና የጥናት ጥቅል',
+        'om': 'Hiikkaawwan fi qabiyyee qorannoo buufataman',
+        'ti': 'ዝወረዱ ትርጉማትን ጥራዝ ትምህርትን',
+        'so': 'Tarjumaadaha iyo xirmada daraasadda ee la soo dejiyay',
+      }, 'Downloaded Bible packs and optional study content');
+
+  String get privacyS3Title => _pick({
+        'am': 'አማራጭ ማውረድ',
+        'om': 'Buufachuu filannoo',
+        'ti': 'ኣማራጺ ምውራድ',
+        'so': 'Soo dejinta ikhtiyaariga ah',
+      }, 'Optional downloads');
+
+  String get privacyS3Body => _pick({
+        'am': 'መሰረታዊ ንባብ ከመስመር ውጭ ነው። ኢንተርኔት የሚያስፈልገው እርስዎ ሲመርጡ ብቻ ነው።',
+        'om': 'Dubbisni bu’uuraa interneetii malee. Interneetiin yeroo filattan qofa barbaachisaadha.',
+        'ti': 'ንባብ መሰረታዊ ብዘይ ኢንተርኔት እዩ። ኢንተርኔት ምስ መረጽኩም ጥራይ የድሊ።',
+        'so': 'Akhriska aasaasiga waa offline. Internet waxaa loo baahan yahay kaliya markaad doorato.',
+      }, 'Core reading works offline. Internet is only used when you choose optional content:');
+
+  String get privacyS3B1 => _pick({
+        'am': 'ተጨማሪ የመጽሐፍ ቅዱስ ትርጉሞች',
+        'om': 'Hiikkaawwan Macaafa Qulqulluu dabalataa',
+        'ti': 'ተወሳኺ ትርጉማት መጽሓፍ ቅዱስ',
+        'so': 'Tarjumaado dheeraad ah oo Kitaabka Quduuska ah',
+      }, 'Extra Bible translations');
+
+  String get privacyS3B2 => _pick({
+        'am': 'የጥናት ይዘት ጥቅል (ማብራሪያ፣ Strong’s፣ ወዘተ)',
+        'om': 'Qabiyyee qorannoo (ibsa, Strong’s, kkf)',
+        'ti': 'ጥራዝ ትምህርቲ (መብርሂ፣ Strong’s፣ ወዘተ)',
+        'so': 'Xirmada daraasadda (sharaxaad, Strong’s, iwm)',
+      }, 'Optional study pack (explanations, Strong’s, etc.)');
+
+  String get privacyS3B3 => _pick({
+        'am': 'ከወረደ በኋላ ሙሉ በሙሉ ከመስመር ውጭ ይሰራል',
+        'om': 'Erga buufatamee booda interneetii malee ni hojjeta',
+        'ti': 'ድሕሪ ምውራድ ምሉእ ብዘይ ኢንተርኔት ይሰርሕ',
+        'so': 'Kadib soo dejinta wuxuu noqdaa offline buuxa',
+      }, 'After download, content stays fully offline');
+
+  String get privacyS3B4 => _pick({
+        'am': 'ምንም የትንታኔ ወይም የማስታወቂያ መከታተያ የለም',
+        'om': 'Hordoffii xiinxalaa ykn beeksisaa hin jiru',
+        'ti': 'መከታተሊ ትንተና ወይ ዕላዊ የለን',
+        'so': 'Raadinta falanqayn ama xayeysiin ma jirto',
+      }, 'No analytics or ad tracking during downloads');
+
+  String get privacyS4Title => _pick({
+        'am': 'ፈቃዶች',
+        'om': 'Hayyamoota',
+        'ti': 'ፍቓዳት',
+        'so': 'Ogolaanshaha',
+      }, 'App permissions');
+
+  String get privacyS4Body => _pick({
+        'am': 'ማሳወቂያ ፈቃድ የሚጠየቀው ዕለታዊ የንባብ ማስታወሻ ሲያበሩ ብቻ ነው። ካሜራ፣ ማይክሮፎን፣ አካባቢ ወይም እውቂያዎች አይደረስባቸውም።',
+        'om': 'Hayyamni beeksisaa yaadachiisa dubbisuu guyyaa yeroo bamtan qofa gaafatama. Kaameeraa, maayikiroofoonii, iddoo ykn quunnamtii hin fayyadamu.',
+        'ti': 'ፍቓድ መፍለጢ ንዕለታዊ መዘኻኸሪ ንባብ ምስ ኣብርህኩም ጥራይ ይሕተት። ካሜራ፣ ማይክሮፎን፣ ቦታ ወይ ኣድራሻታት ኣይንጥቀምን።',
+        'so': 'Ogolaanshaha ogeysiinta waxaa la weyddiiyaa kaliya markaad daarto xusuusinta akhriska maalinlaha. Kamarada, makarafoonka, goobta ama xiriirada lama isticmaalo.',
+      }, 'Notification permission is requested only if you enable daily reading reminders. Camera, microphone, location, and contacts are never accessed.');
+
+  String get privacyS5Title => _pick({
+        'am': 'ማጋራት',
+        'om': 'Qooduu',
+        'ti': 'ምክፋል',
+        'so': 'Wadaagista',
+      }, 'Sharing');
+
+  String get privacyS5Body => _pick({
+        'am': 'Share ሲጫኑ ጽሑፉ ወደ የስርዓት ማጋሪያ ብቻ ይሄዳል። እርስዎ እስኪያረጋግጡ ድረስ ምንም አይላክም።',
+        'om': 'Share yeroo tuqdan barreeffamni gara qoodduu sirnaa qofa deema. Hanga mirkaneessitanitti waan ergamu hin jiru.',
+        'ti': 'Share ምስ ጠወቕኩም ጽሑፍ ናብ ናይ ስርዓት መኽፈሊ ጥራሕ ይኸይድ። ክሳብ ዘረጋግጹ ዝኾነ ኣይልኣኽን።',
+        'so': 'Markaad taabato Share qoraalka wuxuu u gudbaa saxanka wadaagista ee nidaamka. Waxba lama diro ilaa aad xaqiijiso.',
+      }, 'When you tap Share, text is handed to your system share sheet only. Nothing is sent until you confirm.');
+
+  String get privacyS6Title => _pick({
+        'am': 'የልጆች ግላዊነት',
+        'om': 'Dhuunfaa daa’immanii',
+        'ti': 'ብሕታውነት ቆልዑ',
+        'so': 'Asturnaanta carruurta',
+      }, 'Children’s privacy');
+
+  String get privacyS6Body => _pick({
+        'am': 'መተግበሪያው ለሁሉም ዕድሜ ተስማሚ ነው። የግል መረጃ ስለማንሰበስብ ከልጆችም አንሰበስብም።',
+        'om': 'Appiin umuriin hundaaf mijataadha. Odeeffannoo dhuunfaa waan hin funanneef daa’immanirraas hin funannu.',
+        'ti': 'እቲ መተግበሪ ንኹሉ ዕድመ ይሰማማዕ። ውልቃዊ ሓበሬታ ስለ ዘይነእክብ ካብ ቆልዑ እውን ኣይነእክብን።',
+        'so': 'Appku waa ku habboon dhammaan da\'adaha. Maadaama aanan ururin macluumaad gaar ah, kama ururinno carruurta.',
+      }, 'Holy Bible is suitable for all ages. Because we collect no personal data, we do not collect children’s personal information.');
+
+  String get privacyS7Title => _pick({
+        'am': 'የመጽሐፍ ቅዱስ ጽሑፎች',
+        'om': 'Barreeffamoota Macaafa Qulqulluu',
+        'ti': 'ጽሑፋት መጽሓፍ ቅዱስ',
+        'so': 'Qoraallada Kitaabka Quduuska ah',
+      }, 'Bible texts & attributions');
+
+  String get privacyS7Body => _pick({
+        'am': 'እያንዳንዱ ትርጉም የአሳታሚው ንብረት ነው። ፈቃድ/ምስጋና በቤተ መጻሕፍት ውስጥ ይታያል።',
+        'om': 'Hiikkaan tokkoon tokkoo qabeenya maxxansaa ti. Hayyama/galata Maktabaa keessatti ni mul’ata.',
+        'ti': 'ነፍሲ ወከፍ ትርጉም ንብረት ኣሳታፊ እዩ። ፍቓድ/ምስጋና ኣብ ቤተ መጻሕፍቲ ይርአ።',
+        'so': 'Tarjumaad kasta waa hanti daabacaha. Ogolaanshaha/mahadsnaanta waxay ka muuqataa Library-ga.',
+      }, 'Each translation remains its publisher’s property. License and attribution details are shown in Library.');
+
+  String get privacyS8Title => _pick({
+        'am': 'ለውጦች እና ግንኙነት',
+        'om': 'Jijjiiramaa fi quunnamtii',
+        'ti': 'ለውጥታትን ርክክብን',
+        'so': 'Isbeddellada iyo xiriirka',
+      }, 'Changes & contact');
+
+  String get privacyS8Body => _pick({
+        'am': 'ፖሊሲው ሲዘመን ቀኑ በዚህ ገጽ ይታደሳል። ጥያቄ ካለዎት በኢሜይል ያግኙን።',
+        'om': 'Imaammatni yeroo haaromfame guyyaan fuula kana irratti ni haaromfama. Gaaffii qabaattan imeeliin nu qunnamaa.',
+        'ti': 'ፖሊሲ ምስ ተሓደሰ ዕለት ኣብዚ ገጽ ይሕደስ። ሕቶ እንተለኩም ብኢመይል ርኸቡና።',
+        'so': 'Marka siyaasadda la cusboonaysiiyo taariikhda boggan waa la cusboonaysiinayaa. Haddii su\'aal aad qabtid, iimeel nagu soo dir.',
+      }, 'If this policy is updated, the date on this page will change. Questions are welcome by email.');
+
   // --- Today Screen ---
   String greeting(DateTime now) {
     if (now.hour < 12) {
@@ -1526,6 +1820,48 @@ class AppStrings {
         'ti': 'እቶም 3 ቀንዲ ትርጉማት ብዘይ ኢንተርኔት ይሰርሑ። ካልኦት ትርጉማት ብኢንተርኔት ምስ ወረዱ ብዘይ ኢንተርኔት ይሰርሑ።',
         'so': 'Saddexda tarjumaad ee aasaasiga ah waxay shaqeeyaan internet la\'aan. Kuwa kale mar ayay internet ku soo degaan, kadibna waa offline.',
       }, 'Default Bibles always work offline. Other versions download once over the internet, then stay available offline.');
+
+  String get studyPackSection => _pick({
+        'am': 'የጥናት ይዘት',
+        'om': 'Qabiyyee Qorannoo',
+        'ti': 'ትሕዝቶ ትምህርቲ',
+        'so': 'Macluumaadka Daraasadda',
+      }, 'Study content');
+
+  String get studyPackTitle => _pick({
+        'am': 'ጥናት፣ አባቶች እና መዝገበ ቃላት',
+        'om': 'Qorannoo, Abbootii fi Galmee Jechootaa',
+        'ti': 'ትምህርቲ፣ ኣቦታትን መዝገበ ቃላትን',
+        'so': 'Daraasad, Aabayaasha iyo Qaamuuska',
+      }, 'Study, Fathers & Dictionary');
+
+  String get studyPackSubtitle => _pick({
+        'am': 'ጥቅስ ማብራሪያ፣ የቤተክርስቲያን አባቶች፣ Strong\'s እና ማጣቀሻዎች። አንዴ ካወረዱ በኋላ ሙሉ በሙሉ ከመስመር ውጭ ይሰራል።',
+        'om': 'Ibsa keewwataa, abbootii mana kiristaanaa, Strong\'s fi wabiiwwan. Al tokko buufatamuu qaba; sana booda interneetii malee ni hojjeta.',
+        'ti': 'መብርሂ ጥቕሲ፣ ኣቦታት ቤተ ክርስቲያን፣ Strong\'sን ማጣቀሲታትን። ሓደ ግዜ ምስ ወረደ ብዘይ ኢንተርኔት ይሰርሕ።',
+        'so': 'Faahfaahinta aayadaha, aabayaasha kaniisadda, Strong\'s iyo tixraacyada. Mar soo deji, kadibna offline buuxda.',
+      }, 'Verse explanations, Church Fathers, Strong\'s, and cross-references. Download once, then fully offline.');
+
+  String get studyPackInstalled => _pick({
+        'am': 'ተጭኗል · ከመስመር ውጭ ዝግጁ',
+        'om': 'Ni buufame · Interneetii malee qophaa\'aa',
+        'ti': 'ተጸዒኑ · ብዘይ ኢንተርኔት ድሉው',
+        'so': 'Waa la rakibay · Offline diyaar',
+      }, 'Installed · Ready offline');
+
+  String get studyPackDownload => _pick({
+        'am': 'የጥናት ይዘት አውርድ',
+        'om': 'Qabiyyee qorannoo buufadhu',
+        'ti': 'ትሕዝቶ ትምህርቲ ኣውርድ',
+        'so': 'Soo deji macluumaadka daraasadda',
+      }, 'Download study content');
+
+  String get studyPackNeeded => _pick({
+        'am': 'ይህ ባህሪ የጥናት ይዘት ማውረድ ይፈልጋል። አንዴ ካወረዱ በኋላ ያለ ኢንተርኔት ይሰራል።',
+        'om': 'Amalli kun qabiyyee qorannoo buufachuu barbaada. Al tokko buufatamuu qaba; sana booda interneetii malee ni hojjeta.',
+        'ti': 'እዚ ባህሪ እዚ ትሕዝቶ ትምህርቲ ምውራድ የድሊ። ሓደ ግዜ ምስ ወረደ ብዘይ ኢንተርኔት ይሰርሕ።',
+        'so': 'Astaamahan wuxuu u baahan yahay soo dejinta macluumaadka daraasadda. Mar soo deji, kadibna waa offline.',
+      }, 'This feature needs the study pack. Download once, then it works fully offline.');
 
   String get downloadErrorOffline => _pick({
         'am': 'ኢንተርኔት የለም። ይህንን ትርጉም ለማውረድ እባክዎ ከኢንተርኔት ጋር ይገናኙ።',
