@@ -68,7 +68,8 @@ class PlayAssetPackService {
       final path = await _channel
           .invokeMethod<String>('fetchPack', {
             'packName': packName,
-            'assetPath': 'bible/$assetRelativePath',
+            // Full path inside the asset pack (e.g. bible/optional/am.json.gz).
+            'assetPath': assetRelativePath,
           })
           .timeout(
             const Duration(seconds: 90),
