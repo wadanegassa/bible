@@ -313,9 +313,9 @@ class MainActivity : FlutterActivity() {
                 } else {
                     failPendingPack(
                         current,
-                        "OFFLINE",
+                        "PLAY_STORE_REQUIRED",
                         error.localizedMessage
-                            ?: "Connect to the internet with Google Play Store to download this version.",
+                            ?: "This build cannot download Play Asset packs. Install from Google Play (or Internal App Sharing) and try again.",
                     )
                 }
             }
