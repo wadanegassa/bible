@@ -1,6 +1,7 @@
 final _brRegex = RegExp(r'<br\s*/?>', caseSensitive: false);
 final _trailingRefRegex = RegExp(r'#\d[\w.:;\-,\s]*$');
 final _inlineRefRegex = RegExp(r'#\d+:\d+\s*');
+final _templateTokenRegex = RegExp(r'\$\d+\b');
 final _multiSpaceRegex = RegExp(r'\s+');
 final _spaceBeforePunctRegex = RegExp(r'\s+([,.;:!?])');
 final Map<String, String> _cleanCache = <String, String>{};
@@ -15,6 +16,7 @@ String cleanVerseText(String raw) {
     text = text.replaceAll(_brRegex, ' ');
     text = text.replaceAll(_trailingRefRegex, '');
     text = text.replaceAll(_inlineRefRegex, '');
+    text = text.replaceAll(_templateTokenRegex, '');
     text = text.replaceAll('<<', '“').replaceAll('>>', '”');
     text = text.replaceAll(_multiSpaceRegex, ' ');
     text = text.replaceAll(_spaceBeforePunctRegex, r'$1').trim();
