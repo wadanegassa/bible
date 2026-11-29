@@ -27,26 +27,13 @@ class AppStrings {
     AppLanguageOption(code: 'om', name: 'Afaan Oromoo', nativeName: 'Afaan Oromoo'),
     AppLanguageOption(code: 'ti', name: 'Tigrigna', nativeName: 'ትግርኛ'),
     AppLanguageOption(code: 'so', name: 'Somali', nativeName: 'Soomaali'),
-    AppLanguageOption(code: 'sid', name: 'Sidaamu Afoo', nativeName: 'Sidaamu Afoo'),
-    AppLanguageOption(code: 'wal', name: 'Wolaytta', nativeName: 'Wolaytta'),
-    AppLanguageOption(code: 'hdy', name: 'Hadiyyisa', nativeName: 'Hadiyyisa'),
-    AppLanguageOption(code: 'dwr', name: 'Dawro', nativeName: 'Dawro'),
-    AppLanguageOption(code: 'gmv', name: 'Gamo', nativeName: 'Gamo'),
-    AppLanguageOption(code: 'gof', name: 'Gofa', nativeName: 'Gofa'),
-    AppLanguageOption(code: 'alw', name: "Alaba-K'abeena", nativeName: "Alaba-K'abeena"),
-    AppLanguageOption(code: 'bsw', name: 'Baiso', nativeName: 'Baiso'),
-    AppLanguageOption(code: 'bwo', name: 'Borna', nativeName: 'Borna'),
-    AppLanguageOption(code: 'gyl', name: 'Gayil', nativeName: 'Gayil'),
-    AppLanguageOption(code: 'amf', name: 'Hamer-Banna', nativeName: 'Hamer-Banna'),
-    AppLanguageOption(code: 'mdy', name: 'Maale', nativeName: 'Maale'),
-    AppLanguageOption(code: 'mfx', name: 'Melo', nativeName: 'Melo'),
-    AppLanguageOption(code: 'nus', name: 'Nuer', nativeName: 'Nuer'),
-    AppLanguageOption(code: 'oyd', name: 'Oyda', nativeName: 'Oyda'),
-    AppLanguageOption(code: 'jnj', name: 'Yemsa', nativeName: 'Yemsa'),
-    AppLanguageOption(code: 'la', name: 'Latin', nativeName: 'Latina'),
-    AppLanguageOption(code: 'grc', name: 'Ancient Greek', nativeName: 'Ἑλληνικά'),
-    AppLanguageOption(code: 'hbo', name: 'Biblical Hebrew', nativeName: 'עברית'),
   ];
+
+  static const Set<String> _workingUiCodes = {'auto', 'en', 'am', 'om', 'ti', 'so'};
+
+  /// Normalizes saved/selected UI language codes to a working option.
+  static String normalizeUiCode(String? code) =>
+      code != null && _workingUiCodes.contains(code) ? code : 'auto';
 
   static AppStrings of(BuildContext context, {String? overrideCode}) {
     final locale = context.watch<LocaleProvider>();
@@ -201,6 +188,28 @@ class AppStrings {
         return 'Cap. $ch';
       default:
         return 'Ch. $ch';
+    }
+  }
+
+  String chapterTitle(int? ch) {
+    if (ch == null) return '';
+    switch (lang) {
+      case 'am':
+        return 'ምዕራፍ $ch';
+      case 'om':
+        return 'Boqonnaa $ch';
+      case 'ti':
+        return 'ምዕራፍ $ch';
+      case 'so':
+        return 'Cutubka $ch';
+      case 'la':
+        return 'Caput $ch';
+      case 'grc':
+        return 'Κεφάλαιον $ch';
+      case 'hbo':
+        return 'פרק $ch';
+      default:
+        return 'Chapter $ch';
     }
   }
 
