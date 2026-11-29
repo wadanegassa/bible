@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'core/l10n/app_strings.dart';
+import 'core/services/study_pack_service.dart';
 import 'providers/bible_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/theme_provider.dart';
@@ -22,6 +23,8 @@ Future<void> main() async {
   final themeProvider = ThemeProvider(initialPrefs: prefs);
   final localeProvider = LocaleProvider(initialPrefs: prefs);
   final bibleProvider = BibleProvider(initialPrefs: prefs);
+  final studyPack = StudyPackService.instance;
+  await studyPack.init();
   bibleProvider.init(isStartup: true);
 
   runApp(
@@ -30,6 +33,7 @@ Future<void> main() async {
         ChangeNotifierProvider.value(value: bibleProvider),
         ChangeNotifierProvider.value(value: themeProvider),
         ChangeNotifierProvider.value(value: localeProvider),
+        ChangeNotifierProvider.value(value: studyPack),
       ],
       child: const AmharicBibleApp(),
     ),
