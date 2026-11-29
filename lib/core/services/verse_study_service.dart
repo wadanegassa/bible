@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
+
 import 'strongs_service.dart';
+import 'study_pack_service.dart';
 
 class VerseWordStudy {
   final String gloss;
@@ -123,11 +123,22 @@ class VerseStudyService {
   Map<String, Map<String, String>>? _lexiconL10n;
   Map<String, List<FatherQuote>>? _fathers;
   Map<String, List<(String, String)>>? _verseStrongs;
-  Future<String?>? _nasvCommentaryIdFuture;
-  final Map<String, Map<int, String>> _nasvChapterCommentaryCache = {};
   Future<void>? _loadingExp;
   Future<void>? _loadingFathers;
   Future<void>? _loadingStrongs;
+
+  void clearCaches() {
+    _bookIntros = null;
+    _chapterIntros = null;
+    _explanations = null;
+    _keyNotes = null;
+    _lexiconL10n = null;
+    _fathers = null;
+    _verseStrongs = null;
+    _loadingExp = null;
+    _loadingFathers = null;
+    _loadingStrongs = null;
+  }
 
   Future<void> _ensureExplanationsLoaded() {
     if (_explanations != null) return Future.value();
@@ -155,10 +166,8 @@ class VerseStudyService {
 
   Future<void> _loadStrongsIndex() async {
     await StrongsService.instance.ensureLoaded();
-    final data = await rootBundle.load('assets/study/verse_strongs.json.gz');
-    final bytes = Uint8List.fromList(
-      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-    );
+    final bytes =
+        await StudyPackService.instance.loadBytes('verse_strongs.json.gz');
     _verseStrongs = await compute(_decodeStrongsIndex, bytes);
   }
 
@@ -185,10 +194,8 @@ class VerseStudyService {
   }
 
   Future<void> _loadExplanations() async {
-    final data = await rootBundle.load('assets/study/verse_explanations.json.gz');
-    final bytes = Uint8List.fromList(
-      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-    );
+    final bytes = await StudyPackService.instance
+        .loadBytes('verse_explanations.json.gz');
     final decoded = await compute(_decodeExplanations, bytes);
     _bookIntros = decoded.books;
     _chapterIntros = decoded.intros;
@@ -198,10 +205,8 @@ class VerseStudyService {
   }
 
   Future<void> _loadFathers() async {
-    final data = await rootBundle.load('assets/study/church_fathers.json.gz');
-    final bytes = Uint8List.fromList(
-      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-    );
+    final bytes =
+        await StudyPackService.instance.loadBytes('church_fathers.json.gz');
     _fathers = await compute(_decodeFathers, bytes);
   }
 
@@ -309,9 +314,9 @@ class VerseStudyService {
   Future<VerseExplanation?> getExplanation(
     String bookId,
     int chapter,
-    int verse,
-    {String? translationId}
-  ) async {
+    int verse, {
+    String? translationId,
+  }) async {
     await _ensureExplanationsLoaded();
     final chKey = '$bookId.$chapter';
     final vKey = '$bookId.$chapter.$verse';
@@ -321,13 +326,7 @@ class VerseStudyService {
     final kNotes = _keyNotes?[vKey] ?? const {};
 
     if (entry == null && intro == null && bookOverview == null && kNotes.isEmpty) {
-      final online = await _getOnlineFallbackExplanation(
-        bookId,
-        chapter,
-        verse,
-        translationId: translationId,
-      );
-      return online;
+      return null;
     }
     if (entry == null) {
       return VerseExplanation(
@@ -352,107 +351,6 @@ class VerseStudyService {
       bookOverview: bookOverview,
       localizedNotes: kNotes,
     );
-  }
-
-  Future<VerseExplanation?> _getOnlineFallbackExplanation(
-    String bookId,
-    int chapter,
-    int verse, {
-    String? translationId,
-  }) async {
-    if ((translationId ?? '').toLowerCase() != 'nasv') return null;
-    try {
-      final commentaryId = await _resolveNasvCommentaryId();
-      if (commentaryId == null || commentaryId.isEmpty) return null;
-      final byVerse = await _loadNasvCommentaryChapter(
-        commentaryId: commentaryId,
-        bookId: bookId,
-        chapter: chapter,
-      );
-      final raw = byVerse[verse];
-      if (raw == null || raw.trim().isEmpty) return null;
-      final cleaned = _stripCommentaryHtml(raw);
-      if (cleaned.isEmpty) return null;
-      return VerseExplanation(
-        text: cleaned,
-        source: 'Online Commentary',
-      );
-    } catch (_) {
-      return null;
-    }
-  }
-
-  Future<String?> _resolveNasvCommentaryId() async {
-    final inFlight = _nasvCommentaryIdFuture;
-    if (inFlight != null) return inFlight;
-    final future = _fetchPreferredCommentaryId();
-    _nasvCommentaryIdFuture = future;
-    return future;
-  }
-
-  Future<String?> _fetchPreferredCommentaryId() async {
-    final uri = Uri.parse('https://bible.helloao.org/api/available_commentaries.json');
-    final res = await http.get(uri).timeout(const Duration(seconds: 8));
-    if (res.statusCode != 200) return 'adam-clarke';
-    final body = jsonDecode(res.body);
-    if (body is! Map || body['commentaries'] is! List) return 'adam-clarke';
-    final list = (body['commentaries'] as List).whereType<Map>();
-    for (final item in list) {
-      final lang = item['language']?.toString().toLowerCase() ?? '';
-      final id = item['id']?.toString();
-      if (id == null || id.isEmpty) continue;
-      if (lang == 'eng') {
-        if (id == 'adam-clarke') return id;
-      }
-    }
-    for (final item in list) {
-      final id = item['id']?.toString();
-      if (id != null && id.isNotEmpty) return id;
-    }
-    return 'adam-clarke';
-  }
-
-  Future<Map<int, String>> _loadNasvCommentaryChapter({
-    required String commentaryId,
-    required String bookId,
-    required int chapter,
-  }) async {
-    final cacheKey = '$commentaryId|$bookId|$chapter';
-    final cached = _nasvChapterCommentaryCache[cacheKey];
-    if (cached != null) return cached;
-
-    final uri = Uri.parse(
-      'https://bible.helloao.org/api/c/$commentaryId/$bookId/$chapter.simple.json',
-    );
-    final res = await http.get(uri).timeout(const Duration(seconds: 8));
-    if (res.statusCode != 200) return const {};
-    final body = jsonDecode(res.body);
-    if (body is! Map || body['chapter'] is! Map) return const {};
-    final chapterObj = body['chapter'] as Map;
-    final content = chapterObj['content'];
-    if (content is! List) return const {};
-
-    final parsed = <int, String>{};
-    for (final row in content) {
-      if (row is! Map) continue;
-      final num = (row['number'] as num?)?.toInt();
-      final text = row['text']?.toString();
-      if (num == null || text == null || text.trim().isEmpty) continue;
-      parsed[num] = text;
-    }
-    _nasvChapterCommentaryCache[cacheKey] = parsed;
-    return parsed;
-  }
-
-  String _stripCommentaryHtml(String input) {
-    final noTags = input
-        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
-        .replaceAll(RegExp(r'<[^>]+>'), ' ')
-        .replaceAll('&nbsp;', ' ')
-        .replaceAll('&amp;', '&')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-    return noTags;
   }
 
   Future<List<FatherQuote>> getChurchFathers(
