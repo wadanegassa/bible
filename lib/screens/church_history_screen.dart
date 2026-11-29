@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/services/church_history_service.dart';
+import '../core/services/study_pack_service.dart';
 import '../core/theme/app_theme.dart';
 import '../widgets/app_surface.dart';
 
@@ -16,6 +17,9 @@ class ChurchHistoryScreen extends StatefulWidget {
 class _ChurchHistoryScreenState extends State<ChurchHistoryScreen> {
   ChurchDoctrineData? _data;
   bool _loading = true;
+  bool _needsStudyPack = false;
+  bool _downloadingPack = false;
+  double? _downloadProgress;
   bool _initialized = false;
   String _lang = 'en';
   int _section = 0; // 0 = Protestant, 1 = Creeds & Glossary, 2 = Educational, 3 = Matrix
@@ -33,13 +37,52 @@ class _ChurchHistoryScreenState extends State<ChurchHistoryScreen> {
     setState(() {
       _lang = lang;
       _loading = true;
+      _needsStudyPack = false;
     });
-    final data = await ChurchHistoryService.instance.loadForLanguage(lang);
+    if (!StudyPackService.instance.isInstalled) {
+      if (!mounted) return;
+      setState(() {
+        _needsStudyPack = true;
+        _data = null;
+        _loading = false;
+      });
+      return;
+    }
+    try {
+      final data = await ChurchHistoryService.instance.loadForLanguage(lang);
+      if (!mounted) return;
+      setState(() {
+        _data = data;
+        _loading = false;
+      });
+    } on StudyPackNotInstalledException {
+      if (!mounted) return;
+      setState(() {
+        _needsStudyPack = true;
+        _data = null;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _downloadStudyPack() async {
+    if (_downloadingPack) return;
+    setState(() {
+      _downloadingPack = true;
+      _downloadProgress = 0;
+    });
+    final ok = await StudyPackService.instance.install(
+      onProgress: (p) {
+        if (!mounted) return;
+        setState(() => _downloadProgress = p);
+      },
+    );
     if (!mounted) return;
     setState(() {
-      _data = data;
-      _loading = false;
+      _downloadingPack = false;
+      _downloadProgress = null;
     });
+    if (ok) await _load(_lang);
   }
 
   void _openTradition(ChurchTradition t) {
@@ -68,7 +111,15 @@ class _ChurchHistoryScreenState extends State<ChurchHistoryScreen> {
       ),
       body: AppColumn(
         maxWidth: 760,
-        child: _loading || _data == null
+        child: _loading
+            ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+            : _needsStudyPack
+                ? _StudyPackGate(
+                    downloading: _downloadingPack,
+                    progress: _downloadProgress,
+                    onDownload: _downloadStudyPack,
+                  )
+            : _data == null
             ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
             : ListView(
                 padding: const EdgeInsets.fromLTRB(18, 6, 18, 36),
@@ -295,6 +346,67 @@ class _ChurchHistoryScreenState extends State<ChurchHistoryScreen> {
         const SizedBox(height: 10),
       ],
     ];
+  }
+}
+
+class _StudyPackGate extends StatelessWidget {
+  final bool downloading;
+  final double? progress;
+  final VoidCallback onDownload;
+
+  const _StudyPackGate({
+    required this.downloading,
+    required this.progress,
+    required this.onDownload,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final s = AppStrings.of(context);
+    final pack = StudyPackService.instance;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(LucideIcons.downloadCloud, size: 34, color: scheme.primary),
+            const SizedBox(height: 14),
+            Text(
+              s.studyPackTitle,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${s.studyPackNeeded}\n${pack.sizeLabel}',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+            ),
+            const SizedBox(height: 18),
+            if (downloading)
+              SizedBox(
+                width: 28,
+                height: 28,
+                child: CircularProgressIndicator(
+                  value: progress != null && progress! > 0 ? progress : null,
+                  strokeWidth: 2.2,
+                ),
+              )
+            else
+              FilledButton.icon(
+                onPressed: onDownload,
+                icon: const Icon(LucideIcons.download, size: 16),
+                label: Text(s.studyPackDownload),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
