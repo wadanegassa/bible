@@ -32,4 +32,5 @@ include(
     ":pack_other_ethiopian",
     ":pack_english_extras",
     ":pack_originals_latin",
+    ":pack_study",
 )
