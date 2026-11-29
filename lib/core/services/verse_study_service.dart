@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'strongs_service.dart';
 
 class VerseWordStudy {
@@ -122,6 +123,8 @@ class VerseStudyService {
   Map<String, Map<String, String>>? _lexiconL10n;
   Map<String, List<FatherQuote>>? _fathers;
   Map<String, List<(String, String)>>? _verseStrongs;
+  Future<String?>? _nasvCommentaryIdFuture;
+  final Map<String, Map<int, String>> _nasvChapterCommentaryCache = {};
   Future<void>? _loadingExp;
   Future<void>? _loadingFathers;
   Future<void>? _loadingStrongs;
@@ -307,6 +310,7 @@ class VerseStudyService {
     String bookId,
     int chapter,
     int verse,
+    {String? translationId}
   ) async {
     await _ensureExplanationsLoaded();
     final chKey = '$bookId.$chapter';
@@ -317,7 +321,13 @@ class VerseStudyService {
     final kNotes = _keyNotes?[vKey] ?? const {};
 
     if (entry == null && intro == null && bookOverview == null && kNotes.isEmpty) {
-      return null;
+      final online = await _getOnlineFallbackExplanation(
+        bookId,
+        chapter,
+        verse,
+        translationId: translationId,
+      );
+      return online;
     }
     if (entry == null) {
       return VerseExplanation(
@@ -342,6 +352,107 @@ class VerseStudyService {
       bookOverview: bookOverview,
       localizedNotes: kNotes,
     );
+  }
+
+  Future<VerseExplanation?> _getOnlineFallbackExplanation(
+    String bookId,
+    int chapter,
+    int verse, {
+    String? translationId,
+  }) async {
+    if ((translationId ?? '').toLowerCase() != 'nasv') return null;
+    try {
+      final commentaryId = await _resolveNasvCommentaryId();
+      if (commentaryId == null || commentaryId.isEmpty) return null;
+      final byVerse = await _loadNasvCommentaryChapter(
+        commentaryId: commentaryId,
+        bookId: bookId,
+        chapter: chapter,
+      );
+      final raw = byVerse[verse];
+      if (raw == null || raw.trim().isEmpty) return null;
+      final cleaned = _stripCommentaryHtml(raw);
+      if (cleaned.isEmpty) return null;
+      return VerseExplanation(
+        text: cleaned,
+        source: 'Online Commentary',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<String?> _resolveNasvCommentaryId() async {
+    final inFlight = _nasvCommentaryIdFuture;
+    if (inFlight != null) return inFlight;
+    final future = _fetchPreferredCommentaryId();
+    _nasvCommentaryIdFuture = future;
+    return future;
+  }
+
+  Future<String?> _fetchPreferredCommentaryId() async {
+    final uri = Uri.parse('https://bible.helloao.org/api/available_commentaries.json');
+    final res = await http.get(uri).timeout(const Duration(seconds: 8));
+    if (res.statusCode != 200) return 'adam-clarke';
+    final body = jsonDecode(res.body);
+    if (body is! Map || body['commentaries'] is! List) return 'adam-clarke';
+    final list = (body['commentaries'] as List).whereType<Map>();
+    for (final item in list) {
+      final lang = item['language']?.toString().toLowerCase() ?? '';
+      final id = item['id']?.toString();
+      if (id == null || id.isEmpty) continue;
+      if (lang == 'eng') {
+        if (id == 'adam-clarke') return id;
+      }
+    }
+    for (final item in list) {
+      final id = item['id']?.toString();
+      if (id != null && id.isNotEmpty) return id;
+    }
+    return 'adam-clarke';
+  }
+
+  Future<Map<int, String>> _loadNasvCommentaryChapter({
+    required String commentaryId,
+    required String bookId,
+    required int chapter,
+  }) async {
+    final cacheKey = '$commentaryId|$bookId|$chapter';
+    final cached = _nasvChapterCommentaryCache[cacheKey];
+    if (cached != null) return cached;
+
+    final uri = Uri.parse(
+      'https://bible.helloao.org/api/c/$commentaryId/$bookId/$chapter.simple.json',
+    );
+    final res = await http.get(uri).timeout(const Duration(seconds: 8));
+    if (res.statusCode != 200) return const {};
+    final body = jsonDecode(res.body);
+    if (body is! Map || body['chapter'] is! Map) return const {};
+    final chapterObj = body['chapter'] as Map;
+    final content = chapterObj['content'];
+    if (content is! List) return const {};
+
+    final parsed = <int, String>{};
+    for (final row in content) {
+      if (row is! Map) continue;
+      final num = (row['number'] as num?)?.toInt();
+      final text = row['text']?.toString();
+      if (num == null || text == null || text.trim().isEmpty) continue;
+      parsed[num] = text;
+    }
+    _nasvChapterCommentaryCache[cacheKey] = parsed;
+    return parsed;
+  }
+
+  String _stripCommentaryHtml(String input) {
+    final noTags = input
+        .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
+        .replaceAll(RegExp(r'<[^>]+>'), ' ')
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return noTags;
   }
 
   Future<List<FatherQuote>> getChurchFathers(
