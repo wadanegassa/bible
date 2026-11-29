@@ -8,6 +8,7 @@ import '../core/services/daily_verse_service.dart';
 import '../core/services/play_asset_pack_service.dart';
 import '../core/services/reminder_service.dart';
 import '../core/services/storage_service.dart';
+import '../core/services/study_pack_service.dart';
 import '../core/utils/verse_text.dart';
 import '../data/models/bible_models.dart';
 import '../data/models/bible_version_models.dart';
@@ -369,7 +370,13 @@ class BibleProvider with ChangeNotifier {
         _ensureValidParallelTranslation();
       }
       notifyListeners();
-      await CrossReferenceService.instance.ensureLoaded();
+      try {
+        if (StudyPackService.instance.isInstalled) {
+          await CrossReferenceService.instance.ensureLoaded();
+        }
+      } catch (e) {
+        debugPrint('Cross-reference pack not ready: $e');
+      }
       if (scheduleReminder) {
         await ReminderService.instance.scheduleDaily(
           hour: _reminderHour,
