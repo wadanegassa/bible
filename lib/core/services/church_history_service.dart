@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+
+import 'study_pack_service.dart';
 
 class ChurchTradition {
   final String id;
@@ -200,6 +201,11 @@ class ChurchHistoryService {
     return map[key] ?? map['en']!;
   }
 
+  void clearCaches() {
+    _byLocale = null;
+    _loading = null;
+  }
+
   Future<Map<String, ChurchDoctrineData>> _loadAll() {
     if (_byLocale != null) return Future.value(_byLocale!);
     return _loading ??= _loadInternal().catchError((Object e, StackTrace st) {
@@ -209,11 +215,8 @@ class ChurchHistoryService {
   }
 
   Future<Map<String, ChurchDoctrineData>> _loadInternal() async {
-    final data =
-        await rootBundle.load('assets/study/church_doctrine_history.json.gz');
-    final bytes = Uint8List.fromList(
-      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-    );
+    final bytes = await StudyPackService.instance
+        .loadBytes('church_doctrine_history.json.gz');
     _byLocale = await compute(_decodeAll, bytes);
     return _byLocale!;
   }
