@@ -144,7 +144,7 @@ class BiblePackService {
       }
       data = await PlayAssetPackService.instance.loadAssetBytes(
         packName,
-        version.asset,
+        'bible/${version.asset}',
         onProgress: onProgress,
       );
     }
