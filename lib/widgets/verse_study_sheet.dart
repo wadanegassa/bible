@@ -11,12 +11,14 @@ import '../data/models/bible_models.dart';
 class VerseStudySheet extends StatefulWidget {
   final Verse verse;
   final String translationShort;
+  final String translationId;
   final int initialTab; // 0 = Explanation, 1 = Church Fathers, 2 = Dictionary
 
   const VerseStudySheet({
     super.key,
     required this.verse,
     required this.translationShort,
+    required this.translationId,
     this.initialTab = 0,
   });
 
@@ -24,6 +26,7 @@ class VerseStudySheet extends StatefulWidget {
     BuildContext context, {
     required Verse verse,
     required String translationShort,
+    required String translationId,
     int initialTab = 0,
   }) {
     return showModalBottomSheet<void>(
@@ -33,6 +36,7 @@ class VerseStudySheet extends StatefulWidget {
       builder: (_) => VerseStudySheet(
         verse: verse,
         translationShort: translationShort,
+        translationId: translationId,
         initialTab: initialTab,
       ),
     );
@@ -71,6 +75,7 @@ class _VerseStudySheetState extends State<VerseStudySheet> {
         widget.verse.bookId,
         widget.verse.chapter,
         widget.verse.verse,
+        translationId: widget.translationId,
       ),
       service.getChurchFathers(
         widget.verse.bookId,
