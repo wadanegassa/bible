@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/services/strongs_service.dart';
+import '../core/services/study_pack_service.dart';
 import '../core/theme/app_theme.dart';
 import '../widgets/app_surface.dart';
 
@@ -19,6 +20,9 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
   String _query = '';
   String? _langFilter; // null = all, 'hebrew', 'greek'
   bool _loading = true;
+  bool _needsStudyPack = false;
+  bool _downloadingPack = false;
+  double? _downloadProgress;
   List<StrongsEntry> _results = const [];
 
   @override
@@ -34,17 +38,58 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
   }
 
   Future<void> _runSearch() async {
-    setState(() => _loading = true);
-    final entries = await StrongsService.instance.search(
-      query: _query,
-      languageFilter: _langFilter,
-      limit: 120,
+    setState(() {
+      _loading = true;
+      _needsStudyPack = false;
+    });
+    if (!StudyPackService.instance.isInstalled) {
+      if (!mounted) return;
+      setState(() {
+        _needsStudyPack = true;
+        _results = const [];
+        _loading = false;
+      });
+      return;
+    }
+    try {
+      final entries = await StrongsService.instance.search(
+        query: _query,
+        languageFilter: _langFilter,
+        limit: 120,
+      );
+      if (!mounted) return;
+      setState(() {
+        _results = entries;
+        _loading = false;
+      });
+    } on StudyPackNotInstalledException {
+      if (!mounted) return;
+      setState(() {
+        _needsStudyPack = true;
+        _results = const [];
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _downloadStudyPack() async {
+    if (_downloadingPack) return;
+    setState(() {
+      _downloadingPack = true;
+      _downloadProgress = 0;
+    });
+    final ok = await StudyPackService.instance.install(
+      onProgress: (p) {
+        if (!mounted) return;
+        setState(() => _downloadProgress = p);
+      },
     );
     if (!mounted) return;
     setState(() {
-      _results = entries;
-      _loading = false;
+      _downloadingPack = false;
+      _downloadProgress = null;
     });
+    if (ok) await _runSearch();
   }
 
   void _showEntrySheet(StrongsEntry entry) {
@@ -182,6 +227,57 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final s = AppStrings.of(context);
+
+    if (_needsStudyPack) {
+      final pack = StudyPackService.instance;
+      return Scaffold(
+        appBar: AppBar(title: Text(s.menuStrongs)),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(LucideIcons.downloadCloud, size: 34, color: scheme.primary),
+                const SizedBox(height: 14),
+                Text(
+                  s.studyPackTitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${s.studyPackNeeded}\n${pack.sizeLabel}',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+                ),
+                const SizedBox(height: 18),
+                if (_downloadingPack)
+                  SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: CircularProgressIndicator(
+                      value: _downloadProgress != null &&
+                              _downloadProgress! > 0
+                          ? _downloadProgress
+                          : null,
+                      strokeWidth: 2.2,
+                    ),
+                  )
+                else
+                  FilledButton.icon(
+                    onPressed: _downloadStudyPack,
+                    icon: const Icon(LucideIcons.download, size: 16),
+                    label: Text(s.studyPackDownload),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(s.menuStrongs)),
