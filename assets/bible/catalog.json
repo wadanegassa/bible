@@ -152,8 +152,8 @@
       "chapterCount": 1189,
       "verseCount": 31103,
       "attribution": "Macaafa Qulqulluu Afaan Oromoo (MacQul) © The Bible Society of Ethiopia, 1997; OROMO LATIN BIBLE BSE-UBS 26M 2006. Afaan Oromoo (West Central Oromo) Latin/Qubee text. Non-commercial offline reading; verify BSE rights before redistribution.",
-      "asset": "bundled/macqul.json",
-      "sizeBytes": 5396955
+      "asset": "bundled/macqul.json.gz",
+      "sizeBytes": 1462137
     },
     {
       "id": "engkjv",
@@ -179,8 +179,8 @@
       "chapterCount": 1362,
       "verseCount": 36822,
       "attribution": "King James Version (1769). Public Domain.",
-      "asset": "bundled/engkjv.json",
-      "sizeBytes": 5784298
+      "asset": "bundled/engkjv.json.gz",
+      "sizeBytes": 1579618
     },
     {
       "id": "nasv",
@@ -206,8 +206,8 @@
       "chapterCount": 1189,
       "verseCount": 31103,
       "attribution": "አዲሱ መደበኛ ትርጕም™ / Addisu Medebegna Tirgum™ (New Amharic Standard Version / NASV) © 2001 Biblica, Inc. Amharic Ethiopic text. Packaged from wuletawwonte/ethiopian-bibles. Non-commercial offline use; verify Biblica rights for redistribution.",
-      "asset": "bundled/nasv.json",
-      "sizeBytes": 6864763
+      "asset": "bundled/nasv.json.gz",
+      "sizeBytes": 1569967
     },
     {
       "id": "gax",
@@ -1574,7 +1574,8 @@
   ],
   "notes": [
     "Bundled defaults install automatically for offline reading.",
-    "Optional packs ship in-app and install into local SQLite/documents storage on demand.",
+    "Optional Bible packs and the study pack (explanations/fathers/Strong's/cross-refs) download on demand.",
+    "Study content is not in the base APK; user installs pack_study once, then it works fully offline.",
     "Prefer CC BY-SA and Public Domain texts from eBible.org.",
     "CC BY-NC-ND editions are for non-commercial use with attribution.",
     "Copyrighted commercial English editions (NIV/ESV/etc.) are excluded.",
