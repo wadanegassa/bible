@@ -109,6 +109,7 @@ class VerseActionToolbar extends StatelessWidget {
             verse: verse,
             translationShort: bible.currentVersion?.shortName ??
                 bible.currentTranslation.toUpperCase(),
+            translationId: bible.currentTranslation,
           );
         },
       ),
