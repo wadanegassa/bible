@@ -4,6 +4,7 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/services/play_asset_pack_service.dart';
+import '../core/services/study_pack_service.dart';
 import '../data/models/bible_version_models.dart';
 import '../providers/bible_provider.dart';
 import '../widgets/app_surface.dart';
@@ -31,6 +32,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final theme = Theme.of(context);
     final s = AppStrings.of(context);
     final bible = context.watch<BibleProvider>();
+    final study = context.watch<StudyPackService>();
 
     final defaults = bible.defaultVersions;
     final defaultIds = defaults.map((v) => v.id).toSet();
@@ -74,6 +76,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
         ),
         const SizedBox(height: 22),
+        AppSectionLabel(s.studyPackSection),
+        AppGroup(
+          children: [
+            _StudyPackRow(study: study),
+          ],
+        ),
+        const SizedBox(height: 28),
         if (shownDefaults.isNotEmpty) ...[
           AppSectionLabel(s.alwaysAvailable),
           AppGroup(
@@ -242,6 +251,104 @@ class _VersionRow extends StatelessWidget {
                     },
                   )
                 : null,
+          ),
+        );
+    }
+  }
+}
+
+class _StudyPackRow extends StatelessWidget {
+  final StudyPackService study;
+
+  const _StudyPackRow({required this.study});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final s = AppStrings.of(context);
+
+    Widget trailing;
+    if (study.isInstalling) {
+      final p = study.progress;
+      trailing = SizedBox(
+        width: 24,
+        height: 24,
+        child: CircularProgressIndicator(
+          value: p != null && p > 0 ? p : null,
+          strokeWidth: 2.2,
+        ),
+      );
+    } else if (study.isInstalled) {
+      trailing = PopupMenuButton<String>(
+        tooltip: s.settings,
+        icon: Icon(LucideIcons.moreHorizontal, color: scheme.onSurfaceVariant),
+        onSelected: (action) async {
+          if (action == 'remove') {
+            final confirmed = await showDialog<bool>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: Text(s.removeDownload),
+                content: Text(s.studyPackTitle),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: Text(s.cancel),
+                  ),
+                  FilledButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: Text(s.delete),
+                  ),
+                ],
+              ),
+            );
+            if (confirmed == true) await study.uninstall();
+          }
+        },
+        itemBuilder: (_) => [
+          PopupMenuItem(value: 'remove', child: Text(s.removeDownload)),
+        ],
+      );
+    } else {
+      trailing = OutlinedButton(
+        onPressed: () => _download(context),
+        style: OutlinedButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+        ),
+        child: Text(s.installAction),
+      );
+    }
+
+    return AppRow(
+      title: s.studyPackTitle,
+      subtitle: study.isInstalled
+          ? s.studyPackInstalled
+          : '${s.studyPackSubtitle} · ${study.sizeLabel}',
+      trailing: trailing,
+      onTap: study.isInstalled || study.isInstalling
+          ? null
+          : () => _download(context),
+    );
+  }
+
+  Future<void> _download(BuildContext context) async {
+    HapticFeedback.selectionClick();
+    final s = AppStrings.read(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await study.install();
+    if (!ok && context.mounted) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(study.error ?? s.downloadErrorOffline),
+            action: SnackBarAction(
+              label: s.retryAction,
+              onPressed: () {
+                if (context.mounted) _download(context);
+              },
+            ),
           ),
         );
     }
