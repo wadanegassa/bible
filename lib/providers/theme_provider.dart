@@ -12,7 +12,7 @@ class ThemeProvider with ChangeNotifier {
   bool _followSystem = true;
   String _themeId = 'paper';
   String _lastLightId = 'paper';
-  String _lastDarkId = 'abyssal';
+  String _lastDarkId = 'amoled';
   String _fontId = 'classic';
   double _fontSize = 18.0;
 
@@ -52,7 +52,7 @@ class ThemeProvider with ChangeNotifier {
       final savedThemeId = prefs.getString(_keyThemeId);
       final legacyDark = prefs.getBool('isDarkMode') ?? false;
       _lastLightId = prefs.getString(_keyLastLight) ?? 'paper';
-      _lastDarkId = prefs.getString(_keyLastDark) ?? 'abyssal';
+      _lastDarkId = prefs.getString(_keyLastDark) ?? 'amoled';
       _followSystem = prefs.getBool(_keyFollowSystem) ?? true;
       _themeId = savedThemeId ?? (legacyDark ? _lastDarkId : _lastLightId);
     }
@@ -129,12 +129,12 @@ class ThemeProvider with ChangeNotifier {
   ThemeData buildTheme({bool familyMode = false}) {
     final effectiveSize = _fontSize + (familyMode ? 2.0 : 0.0);
     final active = _followSystem ? lightPreset : preset;
-    return AppTheme.fromPreset(active, effectiveSize);
+    return AppTheme.fromPreset(active, effectiveSize, fontId: _fontId);
   }
 
   ThemeData buildDarkTheme({bool familyMode = false}) {
     final effectiveSize = _fontSize + (familyMode ? 2.0 : 0.0);
     final active = _followSystem ? darkPreset : preset;
-    return AppTheme.fromPreset(active, effectiveSize);
+    return AppTheme.fromPreset(active, effectiveSize, fontId: _fontId);
   }
 }
