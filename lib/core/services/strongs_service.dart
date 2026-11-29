@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
+
+import 'study_pack_service.dart';
 
 class StrongsEntry {
   final String id;
@@ -49,6 +50,12 @@ class StrongsService {
   Map<String, StrongsEntry>? _byId;
   Future<void>? _loading;
 
+  void clearCaches() {
+    _entries = null;
+    _byId = null;
+    _loading = null;
+  }
+
   Future<void> ensureLoaded() {
     if (_entries != null) return Future.value();
     return _loading ??= _loadInternal().catchError((Object e, StackTrace st) {
@@ -58,10 +65,8 @@ class StrongsService {
   }
 
   Future<void> _loadInternal() async {
-    final data = await rootBundle.load('assets/study/strongs_dictionary.json.gz');
-    final bytes = Uint8List.fromList(
-      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-    );
+    final bytes =
+        await StudyPackService.instance.loadBytes('strongs_dictionary.json.gz');
     final entries = await compute(_decodeEntries, bytes);
     _entries = entries;
     _byId = {for (final e in entries) e.id.toUpperCase(): e};
