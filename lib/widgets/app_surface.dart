@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
+import 'package:provider/provider.dart';
 
 import '../core/theme/app_theme.dart';
+import '../providers/theme_provider.dart';
 
 /// Standard secondary screen: back arrow, large serif title, centred column.
 class AppPage extends StatelessWidget {
@@ -393,6 +395,12 @@ class AppQuote extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    String fontId = 'classic';
+    try {
+      fontId = context.select<ThemeProvider, String>((t) => t.fontId);
+    } on ProviderNotFoundException {
+      fontId = 'classic';
+    }
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -413,7 +421,8 @@ class AppQuote extends StatelessWidget {
                   text,
                   maxLines: maxLines,
                   overflow: maxLines == null ? null : TextOverflow.ellipsis,
-                  style: AppTheme.serif(
+                  style: AppTheme.reading(
+                    fontId,
                     fontSize: fontSize ?? 19,
                     height: 1.55,
                     color: scheme.onSurface,
