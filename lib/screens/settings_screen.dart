@@ -9,6 +9,7 @@ import '../providers/locale_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/app_surface.dart';
 import 'library_screen.dart';
+import 'privacy_policy_screen.dart';
 import 'reminders_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -338,17 +339,133 @@ class SettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 22),
         AppSectionLabel(s.aboutSection),
+        AppSurface(
+          emphasized: true,
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: scheme.primary.withValues(alpha: 0.28),
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      LucideIcons.bookOpen,
+                      size: 22,
+                      color: scheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          s.appTitle,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${s.byLiq} · v1.1',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: scheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                s.aboutAppBody,
+                style: theme.textTheme.bodySmall?.copyWith(height: 1.5),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _AboutChip(
+                    icon: LucideIcons.wifiOff,
+                    label: s.aboutChipOffline,
+                  ),
+                  _AboutChip(
+                    icon: LucideIcons.languages,
+                    label: s.aboutChipLanguages,
+                  ),
+                  _AboutChip(
+                    icon: LucideIcons.shieldCheck,
+                    label: s.aboutChipPrivate,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
         AppGroup(
           children: [
             AppRow(
-              icon: LucideIcons.info,
-              title: '${s.appTitle} · ${s.byLiq}',
-              subtitle: 'Version 1.1 · Works fully offline. Each translation '
-                  'remains the property of its publisher.',
+              icon: LucideIcons.shieldCheck,
+              title: s.privacyPolicyTitle,
+              subtitle: s.privacyPolicySubtitle,
+              showChevron: true,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()),
+              ),
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+class _AboutChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _AboutChip({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: scheme.primary),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: scheme.onSurface,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -629,7 +746,14 @@ class _FontStudioSheet extends StatefulWidget {
 class _FontStudioSheetState extends State<_FontStudioSheet> {
   String _category = 'All';
 
-  static const _categories = ['All', 'Serif', 'Sans', 'Study', 'Expressive'];
+  static const _categories = [
+    'All',
+    'Ethiopic',
+    'Serif',
+    'Sans',
+    'Study',
+    'Expressive',
+  ];
 
   @override
   Widget build(BuildContext context) {
