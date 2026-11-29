@@ -381,10 +381,31 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     return [
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            bible.parallelEnabled ? 4 : 14,
+            6,
+            bible.parallelEnabled ? 4 : 14,
+            8,
+          ),
+          child: AppColumn(
+            maxWidth: 680,
+            child: Text(
+              s.chapterTitle(bible.currentChapter),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      ),
       SliverPadding(
         padding: EdgeInsets.fromLTRB(
           bible.parallelEnabled ? 4 : 14,
-          10,
+          0,
           bible.parallelEnabled ? 4 : 14,
           0,
         ),
