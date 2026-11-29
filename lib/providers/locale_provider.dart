@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/l10n/app_strings.dart';
 
 class LocaleProvider with ChangeNotifier {
   static const _keyLanguage = 'app_ui_language';
@@ -11,7 +12,8 @@ class LocaleProvider with ChangeNotifier {
 
   LocaleProvider({SharedPreferences? initialPrefs}) {
     if (initialPrefs != null) {
-      _languageCode = initialPrefs.getString(_keyLanguage) ?? 'auto';
+      _languageCode =
+          AppStrings.normalizeUiCode(initialPrefs.getString(_keyLanguage));
     } else {
       _load();
     }
@@ -19,16 +21,17 @@ class LocaleProvider with ChangeNotifier {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    _languageCode = prefs.getString(_keyLanguage) ?? 'auto';
+    _languageCode = AppStrings.normalizeUiCode(prefs.getString(_keyLanguage));
     notifyListeners();
   }
 
   Future<void> setLanguage(String code) async {
-    if (_languageCode == code) return;
-    _languageCode = code;
+    final next = AppStrings.normalizeUiCode(code);
+    if (_languageCode == next) return;
+    _languageCode = next;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_keyLanguage, code);
+    await prefs.setString(_keyLanguage, next);
   }
 
   String resolve(String? bibleLanguageCode) {
