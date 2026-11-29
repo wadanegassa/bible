@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/services/strongs_service.dart';
+import '../core/services/study_pack_service.dart';
 import '../core/services/verse_study_service.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/verse_text.dart';
@@ -49,6 +50,9 @@ class VerseStudySheet extends StatefulWidget {
 class _VerseStudySheetState extends State<VerseStudySheet> {
   late int _tabIndex = widget.initialTab;
   bool _loading = true;
+  bool _needsStudyPack = false;
+  bool _downloadingPack = false;
+  double? _downloadProgress;
   VerseExplanation? _explanation;
   List<FatherQuote> _fathers = const [];
   List<VerseWordStudy> _words = const [];
@@ -69,32 +73,77 @@ class _VerseStudySheetState extends State<VerseStudySheet> {
   }
 
   Future<void> _load() async {
-    final service = VerseStudyService.instance;
-    final results = await Future.wait<dynamic>([
-      service.getExplanation(
-        widget.verse.bookId,
-        widget.verse.chapter,
-        widget.verse.verse,
-        translationId: widget.translationId,
-      ),
-      service.getChurchFathers(
-        widget.verse.bookId,
-        widget.verse.chapter,
-        widget.verse.verse,
-      ),
-      service.getWordDictionary(
-        widget.verse.bookId,
-        widget.verse.chapter,
-        widget.verse.verse,
-      ),
-    ]);
+    final pack = StudyPackService.instance;
+    if (!pack.isInstalled) {
+      if (!mounted) return;
+      setState(() {
+        _needsStudyPack = true;
+        _loading = false;
+        _explanation = null;
+        _fathers = const [];
+        _words = const [];
+      });
+      return;
+    }
+
+    try {
+      final service = VerseStudyService.instance;
+      final results = await Future.wait<dynamic>([
+        service.getExplanation(
+          widget.verse.bookId,
+          widget.verse.chapter,
+          widget.verse.verse,
+          translationId: widget.translationId,
+        ),
+        service.getChurchFathers(
+          widget.verse.bookId,
+          widget.verse.chapter,
+          widget.verse.verse,
+        ),
+        service.getWordDictionary(
+          widget.verse.bookId,
+          widget.verse.chapter,
+          widget.verse.verse,
+        ),
+      ]);
+      if (!mounted) return;
+      setState(() {
+        _needsStudyPack = false;
+        _explanation = results[0] as VerseExplanation?;
+        _fathers = results[1] as List<FatherQuote>;
+        _words = results[2] as List<VerseWordStudy>;
+        _loading = false;
+      });
+    } on StudyPackNotInstalledException {
+      if (!mounted) return;
+      setState(() {
+        _needsStudyPack = true;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _downloadStudyPack() async {
+    if (_downloadingPack) return;
+    setState(() {
+      _downloadingPack = true;
+      _downloadProgress = 0;
+    });
+    final ok = await StudyPackService.instance.install(
+      onProgress: (p) {
+        if (!mounted) return;
+        setState(() => _downloadProgress = p);
+      },
+    );
     if (!mounted) return;
     setState(() {
-      _explanation = results[0] as VerseExplanation?;
-      _fathers = results[1] as List<FatherQuote>;
-      _words = results[2] as List<VerseWordStudy>;
-      _loading = false;
+      _downloadingPack = false;
+      _downloadProgress = null;
     });
+    if (ok) {
+      setState(() => _loading = true);
+      await _load();
+    }
   }
 
   Future<void> _onSearch(String val) async {
@@ -228,6 +277,8 @@ class _VerseStudySheetState extends State<VerseStudySheet> {
                 hasScrollBody: false,
                 child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
               )
+            else if (_needsStudyPack)
+              ..._buildStudyPackNeededSlivers(context, s)
             else if (_tabIndex == 0)
               ..._buildExplanationSlivers(context, s)
             else if (_tabIndex == 1)
@@ -238,6 +289,65 @@ class _VerseStudySheetState extends State<VerseStudySheet> {
         ),
       ),
     );
+  }
+
+  List<Widget> _buildStudyPackNeededSlivers(
+    BuildContext context,
+    AppStrings s,
+  ) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final pack = StudyPackService.instance;
+    return [
+      SliverFillRemaining(
+        hasScrollBody: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                LucideIcons.downloadCloud,
+                size: 34,
+                color: scheme.primary,
+              ),
+              const SizedBox(height: 14),
+              Text(
+                s.studyPackTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${s.studyPackNeeded}\n${pack.sizeLabel}',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+              ),
+              const SizedBox(height: 18),
+              if (_downloadingPack)
+                SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(
+                    value: _downloadProgress != null && _downloadProgress! > 0
+                        ? _downloadProgress
+                        : null,
+                    strokeWidth: 2.2,
+                  ),
+                )
+              else
+                FilledButton.icon(
+                  onPressed: _downloadStudyPack,
+                  icon: const Icon(LucideIcons.download, size: 16),
+                  label: Text(s.studyPackDownload),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ];
   }
 
   List<Widget> _buildExplanationSlivers(BuildContext context, AppStrings s) {
