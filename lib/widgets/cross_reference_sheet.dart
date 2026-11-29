@@ -4,10 +4,12 @@ import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/services/cross_reference_service.dart';
+import '../core/services/study_pack_service.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/verse_text.dart';
 import '../data/models/bible_models.dart';
 import '../providers/bible_provider.dart';
+import '../providers/theme_provider.dart';
 
 /// App's Ethiopian Cross logo tinted cleanly for cross-reference buttons.
 class AppCrossIcon extends StatelessWidget {
@@ -64,24 +66,45 @@ class _InlineCrossRefPanelState extends State<InlineCrossRefPanel> {
   Future<void> _load() async {
     setState(() => _loading = true);
     final bible = context.read<BibleProvider>();
-    final result = await CrossReferenceService.instance.getForVerse(
-      widget.verse.bookId,
-      widget.verse.chapter,
-      widget.verse.verse,
-    );
-
-    final resolved = <_ResolvedCrossRef>[];
-    for (final target in result.targets) {
-      final verses = await bible.getVersesForCrossRef(target);
-      resolved.add(_ResolvedCrossRef(target: target, verses: verses));
+    if (!StudyPackService.instance.isInstalled) {
+      if (!mounted) return;
+      setState(() {
+        _items = const [];
+        _isChapterContext = false;
+        _loading = false;
+      });
+      return;
     }
 
-    if (!mounted) return;
-    setState(() {
-      _items = resolved;
-      _isChapterContext = result.isChapterContext;
-      _loading = false;
-    });
+    try {
+      final result = await CrossReferenceService.instance.getForVerse(
+        widget.verse.bookId,
+        widget.verse.chapter,
+        widget.verse.verse,
+      );
+
+      final resolved = <_ResolvedCrossRef>[];
+      for (final target in result.targets) {
+        final verses = await bible.getVersesForCrossRef(target);
+        resolved.add(_ResolvedCrossRef(target: target, verses: verses));
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _items = resolved;
+        _isChapterContext = result.isChapterContext;
+        _loading = false;
+      });
+      return;
+    } on StudyPackNotInstalledException {
+      if (!mounted) return;
+      setState(() {
+        _items = const [];
+        _isChapterContext = false;
+        _loading = false;
+      });
+      return;
+    }
   }
 
   @override
@@ -317,7 +340,8 @@ class _CrossRefRow extends StatelessWidget {
             padding: const EdgeInsets.only(top: 2, right: 6),
             child: Text(
               preview,
-              style: AppTheme.serif(
+              style: AppTheme.reading(
+                context.select<ThemeProvider, String>((t) => t.fontId),
                 fontSize: 13.8,
                 height: 1.48,
                 color: scheme.onSurface,
