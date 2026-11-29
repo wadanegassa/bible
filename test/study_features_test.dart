@@ -207,7 +207,10 @@ void main() {
     final locale = LocaleProvider();
     expect(locale.resolve('am'), 'am');
     expect(locale.resolve('om'), 'om');
-    expect(AppStrings.supportedOptions.length, greaterThanOrEqualTo(24));
+    expect(
+      AppStrings.supportedOptions.map((o) => o.code).toList(),
+      ['auto', 'en', 'am', 'om', 'ti', 'so'],
+    );
   });
 
   test('AppTheme reading font options have unique IDs and valid TextStyles', () async {
@@ -622,5 +625,64 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(deletedCalled, isTrue);
+  });
+
+  test('Bundled offline fonts support all languages and working UI language list excludes broken options', () async {
+    for (final path in const [
+      'assets/fonts/NotoSerif-Regular.ttf',
+      'assets/fonts/NotoSerif-Italic.ttf',
+      'assets/fonts/NotoSerif-Bold.ttf',
+      'assets/fonts/NotoSans-Regular.ttf',
+      'assets/fonts/NotoSans-Bold.ttf',
+      'assets/fonts/NotoSerifEthiopic-Regular.ttf',
+      'assets/fonts/NotoSerifEthiopic-Bold.ttf',
+      'assets/fonts/NotoSansEthiopic-Regular.ttf',
+      'assets/fonts/NotoSansEthiopic-Bold.ttf',
+    ]) {
+      expect(File(path).existsSync(), isTrue, reason: path);
+    }
+
+    final heritage = AppTheme.reading('ethiopic_heritage', fontSize: 18);
+    expect(heritage.fontFamily, 'NotoSerifEthiopic');
+    expect(heritage.fontFamilyFallback, contains('NotoSerif'));
+
+    final clean = AppTheme.reading('ethiopic_modern', fontSize: 18);
+    expect(clean.fontFamily, 'NotoSansEthiopic');
+    expect(clean.fontFamilyFallback, contains('NotoSans'));
+
+    // Every font option provides valid bundled/system fallbacks for both scripts.
+    for (final opt in AppTheme.fonts) {
+      final style = AppTheme.reading(opt.id, fontSize: 18);
+      final combined = <String?>[
+        style.fontFamily,
+        ...?style.fontFamilyFallback,
+      ];
+      expect(
+        combined.any((f) => f == 'NotoSerif' || f == 'NotoSans' || f == 'serif' || f == 'sans-serif'),
+        isTrue,
+        reason: opt.id,
+      );
+    }
+
+    // ThemeProvider reflects selected fontId into ThemeData.textTheme.bodyLarge.
+    final tp = ThemeProvider();
+    await tp.setFontId('ethiopic_modern');
+    expect(tp.buildTheme().textTheme.bodyLarge?.fontFamily, 'NotoSansEthiopic');
+    await tp.setFontId('classic');
+    expect(tp.buildTheme().textTheme.bodyLarge?.fontFamily, 'NotoSerif');
+
+    // Only working UI language choices appear in supportedOptions.
+    final codes = AppStrings.supportedOptions.map((o) => o.code).toList();
+    expect(codes, ['auto', 'en', 'am', 'om', 'ti', 'so']);
+
+    // Unsupported legacy language codes normalize back to auto.
+    SharedPreferences.setMockInitialValues({'app_ui_language': 'wal'});
+    final prefs = await SharedPreferences.getInstance();
+    final lp = LocaleProvider(initialPrefs: prefs);
+    expect(lp.languageCode, 'auto');
+    await lp.setLanguage('grc');
+    expect(lp.languageCode, 'auto');
+    await lp.setLanguage('om');
+    expect(lp.languageCode, 'om');
   });
 }
