@@ -54,7 +54,8 @@ class _CompareScreenState extends State<CompareScreen> {
     final scheme = theme.colorScheme;
     final s = AppStrings.of(context);
     final bible = context.watch<BibleProvider>();
-    final baseFont = context.watch<ThemeProvider>().fontSize;
+    final themeProvider = context.watch<ThemeProvider>();
+    final baseFont = themeProvider.fontSize;
     final others = bible.downloadedVersions
         .where((v) => v.id != bible.currentTranslation)
         .toList();
@@ -148,7 +149,8 @@ class _CompareScreenState extends State<CompareScreen> {
                             : cleanVerseText(entry.value!.text),
                         style: entry.value == null
                             ? theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)
-                            : AppTheme.serif(
+                            : AppTheme.reading(
+                                themeProvider.fontId,
                                 fontSize: textSize,
                                 height: 1.6,
                                 color: scheme.onSurface,
