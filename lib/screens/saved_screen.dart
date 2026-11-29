@@ -6,6 +6,7 @@ import '../core/theme/app_theme.dart';
 import '../core/utils/verse_text.dart';
 import '../data/models/bible_models.dart';
 import '../providers/bible_provider.dart';
+import '../providers/theme_provider.dart';
 import '../widgets/app_surface.dart';
 import '../widgets/verse_action_toolbar.dart';
 
@@ -158,7 +159,12 @@ class _VerseList extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 10),
                 child: Text(
                   cleanVerseText(verse.text),
-                  style: AppTheme.serif(fontSize: 17, height: 1.6, color: scheme.onSurface),
+                  style: AppTheme.reading(
+                    context.select<ThemeProvider, String>((t) => t.fontId),
+                    fontSize: 17,
+                    height: 1.6,
+                    color: scheme.onSurface,
+                  ),
                 ),
               ),
             ],
