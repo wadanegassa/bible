@@ -114,6 +114,7 @@ class _VerseList extends StatelessWidget {
     if (verses.isEmpty) return empty;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final s = AppStrings.of(context);
 
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
@@ -148,7 +149,7 @@ class _VerseList extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Options',
+                    tooltip: s.optionsAction,
                     visualDensity: VisualDensity.compact,
                     icon: Icon(LucideIcons.moreHorizontal, color: scheme.onSurfaceVariant),
                     onPressed: () => VerseActionToolbar.show(context, verse, bible),
