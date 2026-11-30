@@ -313,7 +313,7 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
               child: Row(
                 children: [
                   AppPill(
-                    label: 'All',
+                    label: s.filterAll,
                     selected: _langFilter == null,
                     onTap: () {
                       HapticFeedback.selectionClick();
@@ -323,7 +323,7 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
                   ),
                   const SizedBox(width: 8),
                   AppPill(
-                    label: 'Hebrew (H)',
+                    label: s.filterHebrew,
                     selected: _langFilter == 'hebrew',
                     onTap: () {
                       HapticFeedback.selectionClick();
@@ -333,7 +333,7 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
                   ),
                   const SizedBox(width: 8),
                   AppPill(
-                    label: 'Greek (G)',
+                    label: s.filterGreek,
                     selected: _langFilter == 'greek',
                     onTap: () {
                       HapticFeedback.selectionClick();
@@ -350,11 +350,10 @@ class _StrongsDictionaryScreenState extends State<StrongsDictionaryScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : _results.isEmpty
-                      ? const AppEmptyState(
+                      ? AppEmptyState(
                           icon: LucideIcons.languages,
-                          title: 'No entries found',
-                          subtitle:
-                              'Try a Strong number like H430 or G26, or an English word.',
+                          title: s.noStrongsFoundTitle,
+                          subtitle: s.noStrongsFoundSubtitle,
                         )
                       : ListView.separated(
                           padding: const EdgeInsets.fromLTRB(18, 0, 18, 32),
