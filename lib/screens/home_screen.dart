@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../core/l10n/app_strings.dart';
 import '../core/services/play_update_service.dart';
 import '../core/theme/app_theme.dart';
+import '../data/models/bible_models.dart';
 import '../data/models/bible_version_models.dart';
 import '../providers/bible_provider.dart';
 import '../providers/theme_provider.dart';
@@ -14,6 +15,7 @@ import '../widgets/app_surface.dart';
 import '../widgets/parallel_reader_view.dart';
 import '../widgets/royal_navigator_hub.dart';
 import '../widgets/verse_action_toolbar.dart';
+import '../widgets/verse_card_creator.dart';
 import '../widgets/verse_tile.dart';
 import 'library_screen.dart';
 import 'my_notes_screen.dart';
@@ -44,6 +46,35 @@ class _HomeScreenState extends State<HomeScreen> {
   Timer? _pinchBadgeTimer;
   bool _focusMode = false;
   String? _shownPassage;
+  String? _fontSyncedTranslation;
+  final Set<String> _selectedVerseKeys = <String>{};
+
+  bool get _selectionMode => _selectedVerseKeys.isNotEmpty;
+
+  String _verseKey(Verse verse) =>
+      verse.dbId?.toString() ?? '${verse.bookId}_${verse.chapter}_${verse.verse}';
+
+  void _clearSelection() {
+    if (_selectedVerseKeys.isEmpty) return;
+    setState(() => _selectedVerseKeys.clear());
+  }
+
+  void _startOrToggleSelection(Verse verse) {
+    final key = _verseKey(verse);
+    setState(() {
+      if (_selectedVerseKeys.contains(key)) {
+        _selectedVerseKeys.remove(key);
+      } else {
+        _selectedVerseKeys.add(key);
+      }
+    });
+  }
+
+  List<Verse> _selectedVerses(BibleProvider bible) {
+    return bible.verses
+        .where((v) => _selectedVerseKeys.contains(_verseKey(v)))
+        .toList(growable: false);
+  }
 
   @override
   void initState() {
@@ -131,8 +162,27 @@ class _HomeScreenState extends State<HomeScreen> {
         '${bible.currentTranslation}.${bible.currentBook?.id}.${bible.currentChapter}';
     if (passage == _shownPassage) return;
     _shownPassage = passage;
+    if (_selectedVerseKeys.isNotEmpty) {
+      _selectedVerseKeys.clear();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) _scroll.jumpTo(0);
+    });
+  }
+
+  void _syncReadingFont(BibleProvider bible) {
+    if (bible.isInitializing) return;
+    final id = bible.currentTranslation;
+    if (id.isEmpty || id == _fontSyncedTranslation) return;
+    _fontSyncedTranslation = id;
+    final lang = bible.currentLanguageCode;
+    final script = bible.currentVersion?.script;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ThemeProvider>().syncForBible(
+            languageCode: lang,
+            script: script,
+          );
     });
   }
 
@@ -142,6 +192,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Consumer<BibleProvider>(
       builder: (context, bible, _) {
         _resetScrollOnNewPassage(bible);
+        _syncReadingFont(bible);
         final ready = !bible.isInitializing &&
             bible.errorMessage == null &&
             bible.verses.isNotEmpty;
@@ -224,7 +275,67 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            if (ready && !_focusMode)
+            if (ready && _selectionMode)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: SafeArea(
+                  top: false,
+                  child: _VerseSelectionBar(
+                    count: _selectedVerseKeys.length,
+                    strings: s,
+                    onClear: _clearSelection,
+                    onCopy: () {
+                      final verses = _selectedVerses(bible);
+                      if (verses.isEmpty) return;
+                      Clipboard.setData(
+                        ClipboardData(text: bible.formatVersesCopy(verses)),
+                      );
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(s.verseCopied)),
+                      );
+                      _clearSelection();
+                    },
+                    onShare: () {
+                      final verses = _selectedVerses(bible);
+                      if (verses.isEmpty) return;
+                      final text = bible.formatVersesCopy(verses);
+                      if (verses.length == 1) {
+                        VerseCardCreator.show(
+                          context,
+                          verses.first,
+                          shareText: text,
+                        );
+                      } else {
+                        SharePlus.instance.share(ShareParams(text: text));
+                      }
+                      _clearSelection();
+                    },
+                    onBookmark: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final verses = _selectedVerses(bible);
+                      for (final v in verses) {
+                        if (!v.isBookmarked) {
+                          await bible.toggleBookmark(v);
+                        }
+                      }
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(s.savedLabel)),
+                      );
+                      if (!mounted) return;
+                      _clearSelection();
+                    },
+                    onHighlight: (color) async {
+                      final verses = _selectedVerses(bible);
+                      await bible.updateHighlights(verses, color);
+                      if (!mounted) return;
+                      _clearSelection();
+                    },
+                  ),
+                ),
+              )
+            else if (ready && !_focusMode)
               Positioned(
                 left: 0,
                 right: 0,
@@ -242,8 +353,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
-              ),
-            if (ready && _focusMode)
+              )
+            else if (ready && _focusMode)
               Positioned(
                 left: 16,
                 right: 16,
@@ -291,7 +402,10 @@ class _HomeScreenState extends State<HomeScreen> {
           onPointerCancel: (e) => _handlePointerEnd(e.pointer),
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
-            onHorizontalDragEnd: ready && !bible.parallelEnabled && !_isPinching
+            onHorizontalDragEnd: ready &&
+                    !bible.parallelEnabled &&
+                    !_isPinching &&
+                    !_selectionMode
                 ? (details) {
                     final v = details.primaryVelocity ?? 0;
                     if (v.abs() < 450) return;
@@ -303,16 +417,25 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
 
-        return Scaffold(
-          appBar: _focusMode
-              ? null
-              : _StaticReaderAppBar(
-                  bible: bible,
-                  strings: s,
-                  focusMode: _focusMode,
-                  onToggleFocusMode: () => setState(() => _focusMode = !_focusMode),
-                ),
-          body: mainContent,
+        return PopScope(
+          canPop: !_selectionMode,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && _selectionMode) {
+              _clearSelection();
+            }
+          },
+          child: Scaffold(
+            appBar: _focusMode
+                ? null
+                : _StaticReaderAppBar(
+                    bible: bible,
+                    strings: s,
+                    focusMode: _focusMode,
+                    onToggleFocusMode: () =>
+                        setState(() => _focusMode = !_focusMode),
+                  ),
+            body: mainContent,
+          ),
         );
       },
     );
@@ -413,6 +536,8 @@ class _HomeScreenState extends State<HomeScreen> {
           itemCount: bible.verses.length,
           itemBuilder: (context, index) {
             final verse = bible.verses[index];
+            final key = _verseKey(verse);
+            final selected = _selectedVerseKeys.contains(key);
             return ValueListenableBuilder<double?>(
               key: ValueKey('v_${verse.dbId ?? verse.id}'),
               valueListenable: _pinchFontSize,
@@ -422,10 +547,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: VerseTile(
                     verse: verse,
                     fontSizeOverride: fontOverride,
+                    selected: selected,
+                    selectionMode: _selectionMode,
                     onBookmarkToggle: () => bible.toggleBookmark(verse),
+                    onLongPress: () {
+                      HapticFeedback.mediumImpact();
+                      _startOrToggleSelection(verse);
+                    },
                     onTap: () {
                       HapticFeedback.selectionClick();
-                      VerseActionToolbar.show(context, verse, bible);
+                      if (_selectionMode) {
+                        _startOrToggleSelection(verse);
+                        return;
+                      }
+                      VerseActionToolbar.show(
+                        context,
+                        verse,
+                        bible,
+                        onSelectMore: () {
+                          HapticFeedback.mediumImpact();
+                          _startOrToggleSelection(verse);
+                        },
+                      );
                     },
                   ),
                 ),
@@ -436,10 +579,170 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       SliverToBoxAdapter(
         child: SizedBox(
-          height: _focusMode ? 48 : 112,
+          height: _selectionMode ? 88 : (_focusMode ? 48 : 112),
         ),
       ),
     ];
+  }
+}
+
+class _VerseSelectionBar extends StatelessWidget {
+  final int count;
+  final AppStrings strings;
+  final VoidCallback onClear;
+  final VoidCallback onCopy;
+  final VoidCallback onShare;
+  final VoidCallback onBookmark;
+  final ValueChanged<String?> onHighlight;
+
+  const _VerseSelectionBar({
+    required this.count,
+    required this.strings,
+    required this.onClear,
+    required this.onCopy,
+    required this.onShare,
+    required this.onBookmark,
+    required this.onHighlight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = VerseActionToolbar.highlightColors;
+
+    return Material(
+      elevation: 6,
+      color: scheme.surfaceContainerHigh,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 6, 6, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    strings.versesSelected(count),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                _SelectionIconButton(
+                  icon: LucideIcons.copy,
+                  tooltip: strings.copy,
+                  onTap: onCopy,
+                ),
+                _SelectionIconButton(
+                  icon: LucideIcons.bookmarkPlus,
+                  tooltip: strings.bookmarks,
+                  onTap: onBookmark,
+                ),
+                _SelectionIconButton(
+                  icon: LucideIcons.share2,
+                  tooltip: strings.share,
+                  onTap: onShare,
+                ),
+                _SelectionIconButton(
+                  icon: LucideIcons.x,
+                  tooltip: strings.cancel,
+                  onTap: onClear,
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            SizedBox(
+              height: 28,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: colors.length + 1,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  if (index == 0) {
+                    return Tooltip(
+                      message: strings.clearHighlight,
+                      child: InkWell(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          onHighlight(null);
+                        },
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: scheme.outline),
+                          ),
+                          child: Icon(
+                            LucideIcons.eraser,
+                            size: 13,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  final entry = colors.entries.elementAt(index - 1);
+                  return Tooltip(
+                    message: entry.key,
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        onHighlight(VerseActionToolbar.hexOf(entry.value));
+                      },
+                      borderRadius: BorderRadius.circular(14),
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: entry.value,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.black.withValues(alpha: 0.12),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SelectionIconButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  const _SelectionIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return IconButton(
+      visualDensity: VisualDensity.compact,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+      tooltip: tooltip,
+      onPressed: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      icon: Icon(icon, size: 18, color: scheme.primary),
+    );
   }
 }
 
