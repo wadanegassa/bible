@@ -171,11 +171,12 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
                   controller: _searchController,
                   onChanged: _onSearch,
                   decoration: InputDecoration(
-                    hintText: 'Search all notes…',
+                    hintText: s.searchNotesHint,
                     prefixIcon: const Icon(LucideIcons.search, size: 18),
                     suffixIcon: _query.isEmpty
                         ? null
                         : IconButton(
+                            tooltip: s.clearAction,
                             icon: const Icon(LucideIcons.x, size: 16),
                             onPressed: () {
                               _searchController.clear();
@@ -236,7 +237,7 @@ class _MyNotesScreenState extends State<MyNotesScreen> {
                                           ),
                                         ),
                                         IconButton(
-                                          tooltip: 'Edit note',
+                                          tooltip: s.editNoteAction,
                                           visualDensity: VisualDensity.compact,
                                           icon: Icon(
                                             LucideIcons.pencil,
