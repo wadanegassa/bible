@@ -15,21 +15,27 @@ class VerseTile extends StatelessWidget {
   final VoidCallback onBookmarkToggle;
   final bool showHeader;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
   final VoidCallback? onCrossRefTap;
   final bool? rtlOverride;
   final bool allowInlineCrossRef;
   final double? fontSizeOverride;
+  final bool selected;
+  final bool selectionMode;
 
   const VerseTile({
     super.key,
     required this.verse,
     required this.onBookmarkToggle,
     required this.onTap,
+    this.onLongPress,
     this.onCrossRefTap,
     this.showHeader = false,
     this.rtlOverride,
     this.allowInlineCrossRef = true,
     this.fontSizeOverride,
+    this.selected = false,
+    this.selectionMode = false,
   });
 
   Color? _highlight() {
@@ -108,104 +114,131 @@ class VerseTile extends StatelessWidget {
 
     final isDropCap = !showHeader && verse.verse == 1 && body.isNotEmpty;
 
+    final crossRef = selectionMode ? null : crossRefSpan;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        InkWell(
-          onTap: onTap,
+        Material(
+          color: selected
+              ? scheme.primaryContainer.withValues(alpha: isDark ? 0.42 : 0.55)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              10,
-              showHeader ? 8 : (isDropCap ? 6 : 2.5),
-              6,
-              showHeader ? 8 : 2.5,
-            ),
-            child: Directionality(
-              textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (showHeader)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(
-                        verse.reference,
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.primary,
-                        ),
-                      ),
-                    ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: isDropCap
-                            ? _DropCapVerseBody(
-                                number: '${verse.verse}',
-                                body: body,
-                                bodyStyle: bodyStyle,
-                                fontId: fontId,
-                                highlightColor: highlightColor,
-                                textDirection:
-                                    isRtl ? TextDirection.rtl : TextDirection.ltr,
-                                crossRefSpan: crossRefSpan,
-                              )
-                            : Text.rich(
-                                TextSpan(
-                                  children: [
-                                    if (!showHeader)
-                                      WidgetSpan(
-                                        alignment: PlaceholderAlignment.baseline,
-                                        baseline: TextBaseline.alphabetic,
-                                        child: Padding(
-                                          padding:
-                                              const EdgeInsetsDirectional.only(
-                                            end: 7,
-                                          ),
-                                          child: Text(
-                                            '${verse.verse}',
-                                            style: AppTheme.sans(
-                                              fontSize: (fontSize * 0.62)
-                                                  .clamp(11, 15)
-                                                  .toDouble(),
-                                              fontWeight: FontWeight.w600,
-                                              color: scheme.primary,
-                                              height: 1,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    TextSpan(
-                                      text: body,
-                                      style: highlightColor == null
-                                          ? null
-                                          : TextStyle(
-                                              backgroundColor: highlightColor,
-                                            ),
-                                    ),
-                                    crossRefSpan,
-                                  ],
-                                ),
-                                style: bodyStyle,
-                              ),
-                      ),
-                      if (verse.isBookmarked)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(
-                            start: 6,
-                            top: 3,
-                          ),
-                          child: Icon(
-                            LucideIcons.bookmark,
-                            size: 14,
+          child: InkWell(
+            onTap: onTap,
+            onLongPress: onLongPress,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                10,
+                showHeader ? 8 : (isDropCap ? 6 : 2.5),
+                6,
+                showHeader ? 8 : 2.5,
+              ),
+              child: Directionality(
+                textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (showHeader)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          verse.reference,
+                          style: theme.textTheme.labelMedium?.copyWith(
                             color: scheme.primary,
                           ),
                         ),
-                    ],
-                  ),
-                ],
+                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (selectionMode)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              end: 8,
+                              top: 2,
+                            ),
+                            child: Icon(
+                              selected
+                                  ? LucideIcons.checkCircle2
+                                  : LucideIcons.circle,
+                              size: 18,
+                              color: selected
+                                  ? scheme.primary
+                                  : scheme.outline,
+                            ),
+                          ),
+                        Expanded(
+                          child: isDropCap
+                              ? _DropCapVerseBody(
+                                  number: '${verse.verse}',
+                                  body: body,
+                                  bodyStyle: bodyStyle,
+                                  fontId: fontId,
+                                  highlightColor: highlightColor,
+                                  textDirection: isRtl
+                                      ? TextDirection.rtl
+                                      : TextDirection.ltr,
+                                  crossRefSpan: crossRef,
+                                )
+                              : Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      if (!showHeader)
+                                        WidgetSpan(
+                                          alignment:
+                                              PlaceholderAlignment.baseline,
+                                          baseline: TextBaseline.alphabetic,
+                                          child: Padding(
+                                            padding:
+                                                const EdgeInsetsDirectional.only(
+                                              end: 7,
+                                            ),
+                                            child: Text(
+                                              '${verse.verse}',
+                                              style: AppTheme.sans(
+                                                fontSize: (fontSize * 0.62)
+                                                    .clamp(11, 15)
+                                                    .toDouble(),
+                                                fontWeight: FontWeight.w600,
+                                                color: scheme.primary,
+                                                height: 1,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      TextSpan(
+                                        text: body,
+                                        style: highlightColor == null
+                                            ? null
+                                            : TextStyle(
+                                                backgroundColor: highlightColor,
+                                              ),
+                                      ),
+                                      if (crossRef != null) crossRef,
+                                    ],
+                                  ),
+                                  style: bodyStyle,
+                                ),
+                        ),
+                        if (verse.isBookmarked)
+                          Padding(
+                            padding: const EdgeInsetsDirectional.only(
+                              start: 6,
+                              top: 3,
+                            ),
+                            child: Icon(
+                              LucideIcons.bookmark,
+                              size: 14,
+                              color: scheme.primary,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -214,7 +247,7 @@ class VerseTile extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           alignment: Alignment.topCenter,
-          child: expanded
+          child: expanded && !selectionMode
               ? InlineCrossRefPanel(
                   verse: verse,
                   onClose: () =>
@@ -236,7 +269,7 @@ class _DropCapVerseBody extends StatefulWidget {
   final String fontId;
   final Color? highlightColor;
   final TextDirection textDirection;
-  final InlineSpan crossRefSpan;
+  final InlineSpan? crossRefSpan;
 
   const _DropCapVerseBody({
     required this.number,
@@ -352,7 +385,8 @@ class _DropCapVerseBodyState extends State<_DropCapVerseBody> {
                     TextSpan(
                       children: [
                         TextSpan(text: _firstPart, style: spanStyle),
-                        if (_restPart.isEmpty) widget.crossRefSpan,
+                        if (_restPart.isEmpty && widget.crossRefSpan != null)
+                          widget.crossRefSpan!,
                       ],
                     ),
                     style: widget.bodyStyle,
@@ -365,7 +399,7 @@ class _DropCapVerseBodyState extends State<_DropCapVerseBody> {
                 TextSpan(
                   children: [
                     TextSpan(text: _restPart, style: spanStyle),
-                    widget.crossRefSpan,
+                    if (widget.crossRefSpan != null) widget.crossRefSpan!,
                   ],
                 ),
                 style: widget.bodyStyle,
