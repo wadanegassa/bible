@@ -8,12 +8,14 @@ class ThemeProvider with ChangeNotifier {
   static const _keyLastDark = 'last_dark_theme_id';
   static const _keyFollowSystem = 'follow_system_theme';
   static const _keyFontId = 'font_family_id';
+  static const _keyScriptFamily = 'font_script_family';
 
   bool _followSystem = true;
   String _themeId = 'paper';
   String _lastLightId = 'paper';
   String _lastDarkId = 'amoled';
   String _fontId = 'classic';
+  String _scriptFamily = 'latin';
   double _fontSize = 18.0;
 
   bool _themeMutated = false;
@@ -27,6 +29,7 @@ class ThemeProvider with ChangeNotifier {
   String get themeId => _themeId;
   AppFontOption get fontOption => AppTheme.fontById(_fontId);
   String get fontId => _fontId;
+  String get scriptureScriptFamily => _scriptFamily;
   bool get isDarkMode => preset.isDark;
   double get fontSize => _fontSize;
 
@@ -47,6 +50,9 @@ class ThemeProvider with ChangeNotifier {
     }
   }
 
+  String _scriptFontKey(String scriptFamily) =>
+      'font_family_id_$scriptFamily';
+
   void _applyPrefs(SharedPreferences prefs) {
     if (!_themeMutated) {
       final savedThemeId = prefs.getString(_keyThemeId);
@@ -57,7 +63,11 @@ class ThemeProvider with ChangeNotifier {
       _themeId = savedThemeId ?? (legacyDark ? _lastDarkId : _lastLightId);
     }
     if (!_fontMutated) {
-      _fontId = prefs.getString(_keyFontId) ?? 'classic';
+      _scriptFamily = prefs.getString(_keyScriptFamily) ?? 'latin';
+      final scriptSaved = prefs.getString(_scriptFontKey(_scriptFamily));
+      _fontId = scriptSaved ??
+          prefs.getString(_keyFontId) ??
+          AppTheme.defaultFontIdForScript(_scriptFamily);
     }
     if (!_sizeMutated) {
       _fontSize = (prefs.getDouble('fontSize') ?? 18.0).clamp(13.0, 36.0);
@@ -87,6 +97,43 @@ class ThemeProvider with ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyFontId, _fontId);
+    await prefs.setString(_scriptFontKey(_scriptFamily), _fontId);
+  }
+
+  /// Switch to the remembered (or default) font for this Bible language/script.
+  Future<void> syncForBible({
+    String? languageCode,
+    String? script,
+  }) async {
+    final family = AppTheme.scriptureScriptFamily(
+      languageCode: languageCode,
+      script: script,
+    );
+
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_scriptFontKey(family));
+    var next = saved ?? AppTheme.defaultFontIdForScript(family);
+
+    // Amharic/Tigrigna/Ge’ez should use a dedicated Ethiopic face.
+    if (family == 'ethiopic' &&
+        AppTheme.fontById(next).category != 'Ethiopic') {
+      next = AppTheme.defaultFontIdForScript('ethiopic');
+    }
+
+    if (family == _scriptFamily && _fontId == next) return;
+
+    // Remember the font used on the previous script before switching.
+    if (family != _scriptFamily) {
+      await prefs.setString(_scriptFontKey(_scriptFamily), _fontId);
+    }
+
+    _scriptFamily = family;
+    _fontId = next;
+    _fontMutated = true;
+    await prefs.setString(_keyScriptFamily, _scriptFamily);
+    await prefs.setString(_keyFontId, _fontId);
+    await prefs.setString(_scriptFontKey(_scriptFamily), _fontId);
+    notifyListeners();
   }
 
   Future<void> setThemePreset(AppThemePreset newPreset) async {
