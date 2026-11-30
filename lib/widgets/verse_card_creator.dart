@@ -214,9 +214,11 @@ class _VerseCardCreatorState extends State<VerseCardCreator> {
         ),
       );
     } catch (e) {
+      debugPrint('Story image export failed: $e');
       if (!mounted) return;
+      final s = AppStrings.read(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not create story image: $e')),
+        SnackBar(content: Text(s.storyImageFailed)),
       );
     } finally {
       if (mounted) setState(() => _exporting = false);
