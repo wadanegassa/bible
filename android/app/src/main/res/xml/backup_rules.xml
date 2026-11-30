@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Keep theme/locale prefs restorable, but never back up the local Bible DB
+  (notes, bookmarks, highlights, reading history).
+-->
+<full-backup-content>
+    <exclude domain="database" path="." />
+    <exclude domain="file" path="bible_packs/" />
+    <exclude domain="file" path="study_pack/" />
+    <exclude domain="root" path="app_flutter/bible_packs/" />
+    <exclude domain="root" path="app_flutter/study_pack/" />
+</full-backup-content>
