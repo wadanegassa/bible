@@ -340,7 +340,7 @@ class AppStrings {
   String get studyAndFathers => _pick({
         'am': 'ማብራሪያ፣ አባቶች እና መዝገበ ቃላት',
         'om': 'Ibsa, Abbootii fi Galmee Jechootaa',
-        'ti': 'መብርሂ፣ ኣቦታት እና መዝገበ ቃላት',
+        'ti': 'መብርሂ፣ ኣቦታትን መዝገበ ቃላትን',
         'so': 'Sharaxaad, Aabayaal & Qaamuus',
         'la': 'Expositio, Patres et Lexicon',
       }, 'Explain, Fathers & Dictionary');
@@ -562,7 +562,7 @@ class AppStrings {
 
   String get refs => _pick({
         'am': 'ማጣቀሻ',
-        'om': 'Caqasa',
+        'om': 'Wabii',
         'ti': 'መወከሲ',
         'so': 'Tixraac',
       }, 'Refs');
@@ -633,6 +633,41 @@ class AppStrings {
         'ti': 'ጥቕሲ ተቐዲሑ',
         'so': 'Aayadda waa la koobiyeeyay',
       }, 'Verse copied');
+
+  String versesSelected(int count) => _pick({
+        'am': count == 1 ? '1 ጥቅስ ተመርጧል' : '$count ጥቅሶች ተመርጠዋል',
+        'om': count == 1 ? 'Caqasni 1 filatameera' : 'Caqasoonni $count filatamaniiru',
+        'ti': count == 1 ? '1 ጥቕሲ ተመሪጹ' : '$count ጥቕስታት ተመሪጾም',
+        'so': count == 1 ? '1 aayad ayaa la xushay' : '$count aayadood ayaa la xushay',
+      }, count == 1 ? '1 verse selected' : '$count verses selected');
+
+  String get selectVersesHint => _pick({
+        'am': 'ሌሎች ጥቅሶችን ለመምረጥ ይንኩ',
+        'om': 'Caqasoota biroo filachuuf tuqi',
+        'ti': 'ካልኦት ጥቕስታት ንምምራጽ ጠውቕ',
+        'so': 'Taabo si aad u doorato aayadaha kale',
+      }, 'Tap more verses to select');
+
+  String get selectMore => _pick({
+        'am': 'ምረጥ',
+        'om': 'Filadhu',
+        'ti': 'ምረጽ',
+        'so': 'Dooro',
+      }, 'Select');
+
+  String get highlightSelected => _pick({
+        'am': 'የተመረጡትን አድምቅ',
+        'om': 'Kan filataman calaqqisiisi',
+        'ti': 'ዝተመርጹ ኣድምቕ',
+        'so': 'Iftiimi kuwa la xushay',
+      }, 'Highlight selected');
+
+  String get clearHighlight => _pick({
+        'am': 'ማድመቂያ አስወግድ',
+        'om': 'Calaqqee haqi',
+        'ti': 'ምድማቕ ኣልግስ',
+        'so': 'Ka saar iftiiminta',
+      }, 'Clear highlight');
 
   String get entryCopied => _pick({
         'am': 'ቃሉ ኮፒ ተደርጓል',
@@ -773,14 +808,14 @@ class AppStrings {
   String get aboutAppBody => _pick({
         'am': 'ከመስመር ውጭ የሚሰራ የኢትዮጵያ እና ዓለም አቀፍ መጽሐፍ ቅዱስ አንባቢ። እያንዳንዱ ትርጉም የአሳታሚው ንብረት ነው።',
         'om': 'Dubbistuu Macaafa Qulqulluu Itoophiyaa fi addunyaa interneetii malee. Hiikkaan tokkoon tokkoo qabeenya maxxansaa ti.',
-        'ti': 'ንባቢ መጽሓፍ ቅዱስ ኢትዮጵያን ዓለምን ብዘይ ኢንተርኔት። ነፍሲ ወከፍ ትርጉም ንብረት ኣሳታፊ እዩ።',
+        'ti': 'ብዘይ ኢንተርኔት ዝሰርሕ ናይ ኢትዮጵያን ዓለምለኸን መጽሓፍ ቅዱስ መንበቢ። ነፍሲ ወከፍ ትርጉም ንብረት ኣሕታሚኡ እዩ።',
         'so': 'Akhriste Kitaabka Quduuska ah oo Itoobiya iyo caalamka oo offline ah. Tarjumaad kasta waa hanti daabacaha.',
       }, 'An offline Ethiopian & global Bible reader. Each translation remains the property of its publisher.');
 
   String get aboutChipOffline => _pick({
         'am': 'ከመስመር ውጭ',
         'om': 'Interneetii malee',
-        'ti': 'ኦፍላይን',
+        'ti': 'ብዘይ ኢንተርኔት',
         'so': 'Offline',
       }, 'Offline first');
 
@@ -806,52 +841,52 @@ class AppStrings {
       }, 'Privacy Policy');
 
   String get privacyPolicySubtitle => _pick({
-        'am': 'ከ docs የመጣ የግላዊነት ማብራሪያ',
-        'om': 'Ibsa dhuunfaa docs irraa',
-        'ti': 'መግለጺ ብሕታውነት ካብ docs',
-        'so': 'Faahfaahinta asturnaanta ee docs',
-      }, 'From our docs · private by design');
+        'am': 'በንድፍ ግላዊ · ምንም ክትትል የለም',
+        'om': 'Dhuunfaaf ijaarame · Hordoffiin hin jiru',
+        'ti': 'ብንድፊ ብሕታዊ · ምክትታል የለን',
+        'so': 'Si gaar ah loo dhisay · Dabagal ma jiro',
+      }, 'Private by design · Zero tracking');
 
   String get privacyBadge => _pick({
         'am': 'ግላዊነት ቅድሚያ · ከመስመር ውጭ',
         'om': 'Dhuunfaan dura · Interneetii malee',
-        'ti': 'ብሕታውነት ቀዳምነት · ኦፍላይን',
+        'ti': 'ብሕታውነት ቀዳምነት · ብዘይ ኢንተርኔት',
         'so': 'Asturnaanta marka hore · Offline',
       }, 'Privacy-first · Offline by default');
 
   String get privacyLead => _pick({
         'am': 'መጽሐፍ ቅዱስ (Holy Bible) by LIQ የተሰራው መጽሐፍ ቅዱስን በግላዊነት ለማንበብ ነው። የእርስዎን የግል መረጃ አንሰብስብም፣ አንከታተልም፣ አንሸጥም።',
-        'om': 'Macaafa Qulqulluu (Holy Bible) by LIQ dhuunfaan akka dubbistanitti ijaarame. Odeeffannoo dhuunfaa keessan hin funannu, hin hordofu, hin gurguru.',
-        'ti': 'መጽሓፍ ቅዱስ (Holy Bible) by LIQ ብብሕታውነት ንምንባብ ተሃንጺጹ። ውልቃዊ ሓበሬታኹም ኣይንእክብን፣ ኣይንከታተልን፣ ኣይንሽጥን።',
+        'om': 'Macaafa Qulqulluu (Holy Bible) by LIQ dhuunfaan akka dubbistanitti ijaarame. Odeeffannoo dhuunfaa keessan hin funannu, hin hordofnu, hin gurgurru.',
+        'ti': 'መጽሓፍ ቅዱስ (Holy Bible) by LIQ ብብሕታውነት ንምንባብ ዝተሃንጸ እዩ። ውልቃዊ ሓበሬታኹም ኣይንእክብን፣ ኣይንከታተልን፣ ኣይንሸይጥን።',
         'so': 'Kitaabka Quduuska ah (Holy Bible) by LIQ waxaa loo dhisay akhris gaar ah. Macluumaadkaaga gaarka ah ma ururinno, ma dabagallo, mana iibinno.',
       }, 'Holy Bible by LIQ is built so you can read Scripture privately. We do not collect, track, sell, or upload your personal data.');
 
   String get privacyPillNoAccount => _pick({
         'am': 'መለያ አያስፈልግም',
         'om': 'Herrega hin barbaachisu',
-        'ti': 'ኣካውንት ኣየድልን',
+        'ti': 'ሕሳብ ኣየድልን',
         'so': 'Akoon looma baahna',
       }, 'No account');
 
   String get privacyPillNoAccountBody => _pick({
         'am': 'ያለ ምዝገባ ወይም መግቢያ ያንብቡ።',
         'om': 'Galmee ykn seensa malee dubbisaa.',
-        'ti': 'ብዘይ ምዝገባ ወይ እተው ኣንብብ።',
+        'ti': 'ብዘይ ምዝገባ ወይ መእተዊ ኣንብቡ።',
         'so': 'Akhri adigoon is-diiwaangelin ama gelin.',
       }, 'Read without signup or login.');
 
   String get privacyPillNoTrackers => _pick({
         'am': 'ምንም ማስታወቂያ/መከታተያ የለም',
         'om': 'Beeksisa/hordoffii hin jiru',
-        'ti': 'ዕላዊ/መከታተሊ የለን',
-        'so': 'Xayeysiin/raadinta ma jirto',
+        'ti': 'መወዓውዒ/መከታተሊ የለን',
+        'so': 'Xayeysiis/dabagal ma jiro',
       }, 'No ads or trackers');
 
   String get privacyPillNoTrackersBody => _pick({
         'am': 'የማስታወቂያ ወይም የትንታኔ SDK የለም።',
         'om': 'SDK beeksisaa ykn xiinxalaa hin jiru.',
-        'ti': 'SDK ዕላዊ ወይ ትንተና የለን።',
-        'so': 'SDK xayeysiin ama falanqayn ma jiro.',
+        'ti': 'ናይ መወዓውዒ ወይ ትንተና SDK የለን።',
+        'so': 'SDK xayeysiis ama falanqayn ma jiro.',
       }, 'Zero ad networks and analytics SDKs.');
 
   String get privacyPillLocalOnly => _pick({
@@ -884,17 +919,17 @@ class AppStrings {
 
   String get emailCopied => _pick({
         'am': 'ኢሜይል ተቀድቷል',
-        'om': 'Imeeliin akka kaafameera',
+        'om': 'Imeeliin garagalfameera',
         'ti': 'ኢመይል ተቐዲሑ',
-        'so': 'Imeelka waa la koobiyay',
+        'so': 'Iimeelka waa la koobiyeeyay',
       }, 'Email copied');
 
   String get privacyFooterNote => _pick({
-        'am': 'ሙሉው ጽሑፍ በ docs ውስጥም ይገኛል። አማራጭ ትርጉሞች/የጥናት ጥቅል ሲያወርዱ ብቻ ኢንተርኔት ያስፈልጋል።',
-        'om': 'Barreeffamni guutuun docs keessattis ni argama. Hiikkaa/qabiyyee qorannoo filannoo ta’e buufachuu qofaaf interneetiin barbaachisaadha.',
-        'ti': 'ምሉእ ጽሑፍ ኣብ docs እውን ኣሎ። ኣማራጺ ትርጉም/ጥናት ምውራድ ጥራይ ኢንተርኔት የድሊ።',
-        'so': 'Qoraalka buuxa wuxuu ku jiraa docs. Internet waxaa loo baahan yahay kaliya markaad soo dejiso tarjumaado/daraasad ikhtiyaari ah.',
-      }, 'Full text also lives in docs/. Internet is only needed when you choose to download optional Bibles or the study pack.');
+        'am': 'ዋናው ንባብ ከመስመር ውጭ ይሰራል። አማራጭ ትርጉሞችን ወይም የጥናት ጥቅሉን ሲያወርዱ ብቻ ኢንተርኔት ያስፈልጋል።',
+        'om': 'Dubbisni bu’uuraa interneetii malee ni hojjeta. Hiikkaawwan dabalataa ykn qabiyyee qorannoo buufachuu qofaaf interneetiin barbaachisaadha.',
+        'ti': 'መሰረታዊ ንባብ ብዘይ ኢንተርኔት ይሰርሕ። ኣማራጺ ትርጉማት ወይ ጥራዝ ትምህርቲ ንምውራድ ጥራይ ኢንተርኔት የድሊ።',
+        'so': 'Akhriska aasaasiga ahi wuxuu ku shaqeeyaa offline. Internet waxaa loo baahan yahay kaliya markaad soo dejinayso tarjumaado dheeraad ah ama xirmada daraasadda.',
+      }, 'Core reading works offline. Internet is only needed when you choose optional Bibles or the study pack.');
 
   String get privacyS1Title => _pick({
         'am': 'ምን እንሰበስባለን',
@@ -925,32 +960,32 @@ class AppStrings {
       }, 'All reading and study data stays in private local storage on your device:');
 
   String get privacyS2B1 => _pick({
-        'am': 'ዕልባቶች፣ ምልክቶች፣ ማስታወሻዎች',
-        'om': 'Mallattoo, yaadannoo, hiikkaa',
-        'ti': 'ምልክታት፣ መዘኻኸሪታት',
-        'so': 'Calaamadaha, qoraalada',
+        'am': 'ዕልባቶች፣ ማድመቂያዎች እና ማስታወሻዎች',
+        'om': 'Mallattoolee, calaqqeewwan fi yaadannoowwan',
+        'ti': 'ዕልባታት፣ ዝተደመቑን መዘኻኸሪታትን',
+        'so': 'Calaamadaha, iftiiminta iyo qoraallada',
       }, 'Bookmarks, highlights, and notes');
 
   String get privacyS2B2 => _pick({
         'am': 'የንባብ ሂደት እና ዕቅዶች',
         'om': 'Adeemsa dubbisuu fi karoora',
-        'ti': 'ኣተገባብራ ንባብን መደባትን',
+        'ti': 'ከይዲ ንባብን መደባትን',
         'so': 'Horumarka akhriska iyo qorshayaasha',
       }, 'Reading progress and plans');
 
   String get privacyS2B3 => _pick({
-        'am': 'ገጽታ፣ ቅርጸ-ቁም፣ ቋንቋ፣ ማስታወሻ መርሐግብር',
-        'om': 'Bifa, foonto, afaan, yaadachiisa',
-        'ti': 'ገጽታ፣ ቅርጸ ቁም፣ ቋንቋ፣ መደብ መዘኻኸሪ',
-        'so': 'Muuqaalka, farta, luqadda, xusuusinta',
+        'am': 'ገጽታ፣ የፊደል ዓይነት፣ ቋንቋ እና የማስታወሻ ቅንብሮች',
+        'om': 'Bifa, gosa qubee, afaan fi qindaa’ina yaadachiisaa',
+        'ti': 'መልክዕ፣ ዓይነት ፊደል፣ ቋንቋን ምቅናዕ መዘኻኸርን',
+        'so': 'Muuqaalka, farta, luqadda iyo dejinta xasuusinta',
       }, 'Theme, font, language, and reminder settings');
 
   String get privacyS2B4 => _pick({
-        'am': 'የወረዱ ትርጉሞች እና የጥናት ጥቅል',
-        'om': 'Hiikkaawwan fi qabiyyee qorannoo buufataman',
-        'ti': 'ዝወረዱ ትርጉማትን ጥራዝ ትምህርትን',
-        'so': 'Tarjumaadaha iyo xirmada daraasadda ee la soo dejiyay',
-      }, 'Downloaded Bible packs and optional study content');
+        'am': 'የወረዱ የመጽሐፍ ቅዱስ ትርጉሞች',
+        'om': 'Hiikkaawwan Macaafa Qulqulluu buufataman',
+        'ti': 'ዝወረዱ ትርጉማት መጽሓፍ ቅዱስ',
+        'so': 'Tarjumaadaha Kitaabka ee la soo dejiyay',
+      }, 'Downloaded Bible packs');
 
   String get privacyS3Title => _pick({
         'am': 'አማራጭ ማውረድ',
@@ -974,11 +1009,11 @@ class AppStrings {
       }, 'Extra Bible translations');
 
   String get privacyS3B2 => _pick({
-        'am': 'የጥናት ይዘት ጥቅል (ማብራሪያ፣ Strong’s፣ ወዘተ)',
-        'om': 'Qabiyyee qorannoo (ibsa, Strong’s, kkf)',
-        'ti': 'ጥራዝ ትምህርቲ (መብርሂ፣ Strong’s፣ ወዘተ)',
-        'so': 'Xirmada daraasadda (sharaxaad, Strong’s, iwm)',
-      }, 'Optional study pack (explanations, Strong’s, etc.)');
+        'am': 'የጥናት ጥቅል (ማብራሪያ፣ አባቶች፣ Strong’s)',
+        'om': 'Qabiyyee qorannoo (ibsa, abbootii, Strong’s)',
+        'ti': 'ጥራዝ ትምህርቲ (መብርሂ፣ ኣቦታት፣ Strong’s)',
+        'so': 'Xirmada daraasadda (sharaxaad, aabayaal, Strong’s)',
+      }, 'Optional study pack (explanations, Fathers, Strong’s)');
 
   String get privacyS3B3 => _pick({
         'am': 'ከወረደ በኋላ ሙሉ በሙሉ ከመስመር ውጭ ይሰራል',
@@ -990,8 +1025,8 @@ class AppStrings {
   String get privacyS3B4 => _pick({
         'am': 'ምንም የትንታኔ ወይም የማስታወቂያ መከታተያ የለም',
         'om': 'Hordoffii xiinxalaa ykn beeksisaa hin jiru',
-        'ti': 'መከታተሊ ትንተና ወይ ዕላዊ የለን',
-        'so': 'Raadinta falanqayn ama xayeysiin ma jirto',
+        'ti': 'ናይ ትንተና ወይ መወዓውዒ ምክትታል የለን',
+        'so': 'Dabagal falanqayn ama xayeysiis ma jiro',
       }, 'No analytics or ad tracking during downloads');
 
   String get privacyS4Title => _pick({
@@ -1002,10 +1037,10 @@ class AppStrings {
       }, 'App permissions');
 
   String get privacyS4Body => _pick({
-        'am': 'ማሳወቂያ ፈቃድ የሚጠየቀው ዕለታዊ የንባብ ማስታወሻ ሲያበሩ ብቻ ነው። ካሜራ፣ ማይክሮፎን፣ አካባቢ ወይም እውቂያዎች አይደረስባቸውም።',
-        'om': 'Hayyamni beeksisaa yaadachiisa dubbisuu guyyaa yeroo bamtan qofa gaafatama. Kaameeraa, maayikiroofoonii, iddoo ykn quunnamtii hin fayyadamu.',
-        'ti': 'ፍቓድ መፍለጢ ንዕለታዊ መዘኻኸሪ ንባብ ምስ ኣብርህኩም ጥራይ ይሕተት። ካሜራ፣ ማይክሮፎን፣ ቦታ ወይ ኣድራሻታት ኣይንጥቀምን።',
-        'so': 'Ogolaanshaha ogeysiinta waxaa la weyddiiyaa kaliya markaad daarto xusuusinta akhriska maalinlaha. Kamarada, makarafoonka, goobta ama xiriirada lama isticmaalo.',
+        'am': 'የማሳወቂያ ፈቃድ የሚጠየቀው ዕለታዊ የንባብ ማስታወሻ ሲያበሩ ብቻ ነው። ካሜራ፣ ማይክሮፎን፣ አካባቢ ወይም ዕውቂያዎች አይደረስባቸውም።',
+        'om': 'Hayyamni beeksisaa yaadachiisa dubbisuu guyyaa yeroo bantan qofa gaafatama. Kaameraa, maayikiroofoonii, iddoo ykn quunnamtii hin fayyadamu.',
+        'ti': 'ፍቓድ መፍለጢ ንዕለታዊ መዘኻኸሪ ንባብ ምስ ወላዕኩም ጥራይ ይሕተት። ካሜራ፣ ማይክሮፎን፣ ቦታ ወይ ርክባት ኣይንጥቀምን።',
+        'so': 'Ogolaanshaha ogeysiinta waxaa la weyddiiyaa kaliya markaad daarto xasuusinta akhriska maalinlaha. Kamarada, makarafoonka, goobta ama xiriirada lama isticmaalo.',
       }, 'Notification permission is requested only if you enable daily reading reminders. Camera, microphone, location, and contacts are never accessed.');
 
   String get privacyS5Title => _pick({
@@ -1016,10 +1051,10 @@ class AppStrings {
       }, 'Sharing');
 
   String get privacyS5Body => _pick({
-        'am': 'Share ሲጫኑ ጽሑፉ ወደ የስርዓት ማጋሪያ ብቻ ይሄዳል። እርስዎ እስኪያረጋግጡ ድረስ ምንም አይላክም።',
-        'om': 'Share yeroo tuqdan barreeffamni gara qoodduu sirnaa qofa deema. Hanga mirkaneessitanitti waan ergamu hin jiru.',
-        'ti': 'Share ምስ ጠወቕኩም ጽሑፍ ናብ ናይ ስርዓት መኽፈሊ ጥራሕ ይኸይድ። ክሳብ ዘረጋግጹ ዝኾነ ኣይልኣኽን።',
-        'so': 'Markaad taabato Share qoraalka wuxuu u gudbaa saxanka wadaagista ee nidaamka. Waxba lama diro ilaa aad xaqiijiso.',
+        'am': '«አጋራ» ሲጫኑ ጽሑፉ ወደ ስልክዎ የማጋሪያ ገጽ ብቻ ይሄዳል። እርስዎ እስኪያረጋግጡ ድረስ ምንም አይላክም።',
+        'om': 'Yeroo «Qoodi» tuqxan barreeffamni gara fuula qoodduu bilbila keessanii qofa deema. Hanga mirkaneessitanitti waan ergamu hin jiru.',
+        'ti': '«ኣካፍል» ምስ ጠወቕኩም ጽሑፍ ናብ ናይ ስልክኹም መካፈሊ ጥራይ ይኸይድ። ክሳብ እተረጋግጹ ዝኾነ ኣይልኣኽን።',
+        'so': 'Markaad taabato «Wadaag» qoraalku wuxuu u gudbaa boggaga wadaagista ee taleefankaaga oo keliya. Waxba lama diro ilaa aad xaqiijiso.',
       }, 'When you tap Share, text is handed to your system share sheet only. Nothing is sent until you confirm.');
 
   String get privacyS6Title => _pick({
@@ -1044,10 +1079,10 @@ class AppStrings {
       }, 'Bible texts & attributions');
 
   String get privacyS7Body => _pick({
-        'am': 'እያንዳንዱ ትርጉም የአሳታሚው ንብረት ነው። ፈቃድ/ምስጋና በቤተ መጻሕፍት ውስጥ ይታያል።',
-        'om': 'Hiikkaan tokkoon tokkoo qabeenya maxxansaa ti. Hayyama/galata Maktabaa keessatti ni mul’ata.',
-        'ti': 'ነፍሲ ወከፍ ትርጉም ንብረት ኣሳታፊ እዩ። ፍቓድ/ምስጋና ኣብ ቤተ መጻሕፍቲ ይርአ።',
-        'so': 'Tarjumaad kasta waa hanti daabacaha. Ogolaanshaha/mahadsnaanta waxay ka muuqataa Library-ga.',
+        'am': 'እያንዳንዱ ትርጉም የአሳታሚው ንብረት ነው። ፈቃድ እና ምንጭ በቤተ መጻሕፍት ውስጥ ይታያል።',
+        'om': 'Hiikkaan tokkoon tokkoo qabeenya maxxansaa ti. Hayyamni fi galatni Mana Macaafaa keessatti ni mul’ata.',
+        'ti': 'ነፍሲ ወከፍ ትርጉም ንብረት ኣሕታሚኡ እዩ። ፍቓድን ምንጭን ኣብ ቤተ መጻሕፍቲ ይርአ።',
+        'so': 'Tarjumaad kasta waa hanti daabacaha. Ogolaanshaha iyo xigashada waxay ka muuqdaan Maktabadda.',
       }, 'Each translation remains its publisher’s property. License and attribution details are shown in Library.');
 
   String get privacyS8Title => _pick({
@@ -1088,7 +1123,7 @@ class AppStrings {
       'am': 'እንደምን አመሹ',
       'om': 'Akkam ooltani',
       'ti': 'ከመይ ኣምሲኹም',
-      'so': 'Habeen wanaagsan',
+      'so': 'Fiid wanaagsan',
       'la': 'Bona vespera',
     }, 'Good evening');
   }
@@ -1160,8 +1195,8 @@ class AppStrings {
 
   String get highlights => _pick({
         'am': 'የደመቁ ጥቅሶች',
-        'om': 'Calalliiwwan',
-        'ti': 'ዝተደመቑ',
+        'om': 'Kan Calaqqifaman',
+        'ti': 'ዝተደመቑ ጥቕስታት',
         'so': 'Iftiiminta',
       }, 'Highlights');
 
@@ -1174,22 +1209,22 @@ class AppStrings {
 
   String get noBookmarksYet => _pick({
         'am': 'ገና ዕልባቶች የሉም',
-        'om': 'Mallattoon hin jiru',
-        'ti': 'ገና ዕልባት የለን',
+        'om': 'Ammaaf mallattoon hin jiru',
+        'ti': 'ክሳብ ሕጂ ዕልባት የለን',
         'so': 'Weli calaamado ma jiraan',
       }, 'No bookmarks yet');
 
   String get noHighlightsYet => _pick({
         'am': 'ገና የደመቁ ጥቅሶች የሉም',
-        'om': 'Calalliin hin jiru',
-        'ti': 'ገና ዝተደመቐ የለን',
+        'om': 'Ammaaf caqasni calaqqifame hin jiru',
+        'ti': 'ክሳብ ሕጂ ዝተደመቐ ጥቕሲ የለን',
         'so': 'Weli iftiimin ma jirto',
       }, 'No highlights yet');
 
   String get noNotesYet => _pick({
         'am': 'ገና ማስታወሻዎች የሉም',
-        'om': 'Yaadannoon hin jiru',
-        'ti': 'ገና መዘኻኸሪ የለን',
+        'om': 'Ammaaf yaadannoon hin jiru',
+        'ti': 'ክሳብ ሕጂ መዘኻኸሪ የለን',
         'so': 'Weli qoraallo ma jiraan',
       }, 'No notes yet');
 
@@ -1248,6 +1283,57 @@ class AppStrings {
         'ti': 'ዝኾነ ጥቕሲ ኣይተረኽበን',
         'so': 'Aayad lama helin',
       }, 'No verses found');
+
+  String searchResultsCount(int count, String version) => _pick({
+        'am': count == 1
+            ? '1 ጥቅስ በ $version'
+            : '$count ጥቅሶች በ $version',
+        'om': count == 1
+            ? 'Caqasa 1 $version keessatti'
+            : 'Caqasoota $count $version keessatti',
+        'ti': count == 1
+            ? '1 ጥቕሲ ኣብ $version'
+            : '$count ጥቕስታት ኣብ $version',
+        'so': count == 1
+            ? '1 aayad gudaha $version'
+            : '$count aayadood gudaha $version',
+      }, count == 1
+          ? '1 verse in $version'
+          : '$count verses in $version');
+
+  String get searchTryWordsLabel => _pick({
+        'am': 'ይሞክሩ',
+        'om': 'Yaali',
+        'ti': 'ፈትን',
+        'so': 'Isku day',
+      }, 'Try these');
+
+  String get searchRecentLabel => _pick({
+        'am': 'በቅርብ የተነበቡ',
+        'om': 'Dhihootti kan dubbifaman',
+        'ti': 'ኣብ ቀረባ ዝተነበቡ',
+        'so': 'Dhawaan la akhriyay',
+      }, 'Recently read');
+
+  /// Suggestion chips follow the Bible language when known, else UI language.
+  List<String> searchSuggestionWords([String? bibleLanguageCode]) {
+    switch ((bibleLanguageCode ?? lang).toLowerCase()) {
+      case 'am':
+      case 'amh':
+        return const ['ፍቅር', 'ሰላም', 'እምነት', 'ብርሃን', 'እረኛ', 'ተስፋ'];
+      case 'om':
+      case 'orm':
+        return const ['jaalala', 'nagaa', 'amantii', 'ifa', 'tiksaa', 'abdii'];
+      case 'ti':
+      case 'tir':
+        return const ['ፍቕሪ', 'ሰላም', 'እምነት', 'ብርሃን', 'ጓሳ', 'ተስፋ'];
+      case 'so':
+      case 'som':
+        return const ['jacayl', 'nabad', 'iimaan', 'iftiin', 'adhijir', 'rajo'];
+      default:
+        return const ['love', 'peace', 'faith', 'light', 'shepherd', 'hope'];
+    }
+  }
 
   String get filterVersionsHint => _pick({
         'am': 'በስም ወይም በቋንቋ ፈልግ',
@@ -1683,14 +1769,14 @@ class AppStrings {
 
   String get dailyReminderOffLabel => _pick({
         'am': 'የዕለት ማስታወሻ አሁን ጠፍቷል',
-        'om': 'Yaadachiisaan guyyaa amma cufa\'aadha',
+        'om': 'Yaadachiisaan guyyaa amma cufaadha',
         'ti': 'መዓልታዊ መዘኻኸሪ ሕጂ ጠፊኡ ኣሎ',
         'so': 'Xasuusinta maalinlaha hadda way dansan tahay',
       }, 'Daily reminder is currently off');
 
   String get reminderDefaultHint => _pick({
         'am': 'ዛሬ ከቃሉ ጋር ጥቂት ጊዜ ይውሰዱ።',
-        'om': 'Har\'a yeroo gabaa Sagalee Waaqayyoo wajjin dabarsi.',
+        'om': 'Har\'a yeroo gabaabaa Sagalee Waaqayyoo wajjin dabarsi.',
         'ti': 'ሎሚ ምስ ቃል ኣምላኽ ቁሩብ ግዜ ኣሕልፍ።',
         'so': 'Maanta waqti deggan la qaado Qoraalka.',
       }, 'Take a quiet moment with Scripture today.');
@@ -1751,6 +1837,20 @@ class AppStrings {
         'so': 'Bilowgii waxaa jiray Erayga, Erayguna wuxuu la jiray Ilaah.',
       }, 'In the beginning was the Word, and the Word was with God.');
 
+  String get fontRecommendedForBible => _pick({
+        'am': 'ለአሁኑ መጽሐፍ ቅዱስ የሚመከር',
+        'om': 'Kan Macaafa ammaa irratti gorfame',
+        'ti': 'ንናይ ሕጂ መጽሓፍ ቅዱስ ዝምከር',
+        'so': 'Lagula talinayo Kitaabka hadda',
+      }, 'Recommended for this Bible');
+
+  String fontForBibleLanguage(String languageName) => _pick({
+        'am': 'የአሁኑ ቋንቋ፡ $languageName',
+        'om': 'Afaan ammaa: $languageName',
+        'ti': 'ቋንቋ ናይ ሕጂ፡ $languageName',
+        'so': 'Luqadda hadda: $languageName',
+      }, 'Current Bible language: $languageName');
+
   String get noteHintText => _pick({
         'am': 'ማስታወሻዎ…',
         'om': 'Yaadannoo kee…',
@@ -1789,7 +1889,7 @@ class AppStrings {
   String get noStudyNotesYetLabel => _pick({
         'am': 'ገና የጥናት ማስታወሻ የለም',
         'om': 'Ammaaf yaadannoon qo\'annoo hin jiru',
-        'ti': 'ገና መዘኻኸሪ መጽናዕቲ የለን',
+        'ti': 'ክሳብ ሕጂ መዘኻኸሪ መጽናዕቲ የለን',
         'so': 'Weli ma jiraan qoraallo daraasad ah',
       }, 'No study notes yet');
 
@@ -1836,11 +1936,11 @@ class AppStrings {
       }, 'Study, Fathers & Dictionary');
 
   String get studyPackSubtitle => _pick({
-        'am': 'ጥቅስ ማብራሪያ፣ የቤተክርስቲያን አባቶች፣ Strong\'s እና ማጣቀሻዎች። አንዴ ካወረዱ በኋላ ሙሉ በሙሉ ከመስመር ውጭ ይሰራል።',
-        'om': 'Ibsa keewwataa, abbootii mana kiristaanaa, Strong\'s fi wabiiwwan. Al tokko buufatamuu qaba; sana booda interneetii malee ni hojjeta.',
-        'ti': 'መብርሂ ጥቕሲ፣ ኣቦታት ቤተ ክርስቲያን፣ Strong\'sን ማጣቀሲታትን። ሓደ ግዜ ምስ ወረደ ብዘይ ኢንተርኔት ይሰርሕ።',
-        'so': 'Faahfaahinta aayadaha, aabayaasha kaniisadda, Strong\'s iyo tixraacyada. Mar soo deji, kadibna offline buuxda.',
-      }, 'Verse explanations, Church Fathers, Strong\'s, and cross-references. Download once, then fully offline.');
+        'am': 'ጥቅስ ማብራሪያ፣ የቤተክርስቲያን አባቶች እና Strong\'s። አንዴ ካወረዱ በኋላ ከመስመር ውጭ ይሰራል።',
+        'om': 'Ibsa keewwataa, abbootii mana kiristaanaa fi Strong\'s. Al tokko buufadhu; sana booda offline.',
+        'ti': 'መብርሂ ጥቕሲ፣ ኣቦታት ቤተ ክርስቲያንን Strong\'sን። ሓደ ግዜ ምስ ወረደ ብዘይ ኢንተርኔት ይሰርሕ።',
+        'so': 'Faahfaahinta aayadaha, aabayaasha kaniisadda iyo Strong\'s. Mar soo deji, kadibna offline.',
+      }, 'Verse explanations, Church Fathers, and Strong\'s. Download once, then offline.');
 
   String get studyPackInstalled => _pick({
         'am': 'ተጭኗል · ከመስመር ውጭ ዝግጁ',
@@ -1897,4 +1997,175 @@ class AppStrings {
         'ti': 'መጽሓፍ ቅዱስ የዳሉ ኣሎ…',
         'so': 'Diyaarinta Qoraalka…',
       }, 'Preparing Scripture…');
+
+  // --- Extra UI polish ---
+  String get autoFollowBibleLabel => _pick({
+        'am': 'ራስ-ሰር (የመጽሐፍ ቅዱስ ቋንቋን ተከተል)',
+        'om': 'Ofiin (Afaan Macaafaa hordofi)',
+        'ti': 'ባዕላዊ (ቋንቋ መጽሓፍ ቅዱስ ሰዓብ)',
+        'so': 'Toos ah (Raac luqadda Kitaabka)',
+      }, 'Auto (Follow Bible Version)');
+
+  String get clearAction => _pick({
+        'am': 'አጽዳ',
+        'om': 'Qulqulleessi',
+        'ti': 'ኣጽሪ',
+        'so': 'Nadiifi',
+      }, 'Clear');
+
+  String get optionsAction => _pick({
+        'am': 'አማራጮች',
+        'om': 'Filannoowwan',
+        'ti': 'ኣማራጺታት',
+        'so': 'Xulashooyinka',
+      }, 'Options');
+
+  String get editNoteAction => _pick({
+        'am': 'ማስታወሻ አርትዕ',
+        'om': 'Yaadannoo gulaali',
+        'ti': 'መዘኻኸሪ ኣርትዕ',
+        'so': 'Wax ka beddel qoraalka',
+      }, 'Edit note');
+
+  String get filterAll => _pick({
+        'am': 'ሁሉም',
+        'om': 'Hunda',
+        'ti': 'ኩሉ',
+        'so': 'Dhammaan',
+      }, 'All');
+
+  String get filterHebrew => _pick({
+        'am': 'ዕብራይስጥ (H)',
+        'om': 'Ibraayisxii (H)',
+        'ti': 'እብራይስጢ (H)',
+        'so': 'Cibraani (H)',
+      }, 'Hebrew (H)');
+
+  String get filterGreek => _pick({
+        'am': 'ግሪክ (G)',
+        'om': 'Girikii (G)',
+        'ti': 'ግሪኽ (G)',
+        'so': 'Giriig (G)',
+      }, 'Greek (G)');
+
+  String get noStrongsFoundTitle => _pick({
+        'am': 'ምንም ቃል አልተገኘም',
+        'om': 'Jechi hin argamne',
+        'ti': 'ዝኾነ ቃል ኣይተረኽበን',
+        'so': 'Erey lama helin',
+      }, 'No entries found');
+
+  String get noStrongsFoundSubtitle => _pick({
+        'am': 'እንደ H430 ወይም G26 ያለ የስትሮንግ ቁጥር ወይም የእንግሊዝኛ ቃል ይሞክሩ።',
+        'om': 'Lakkoofsa Strong kan akka H430 ykn G26, yookaan jecha Ingiliffaa yaali.',
+        'ti': 'ከም H430 ወይ G26 ዝበለ ቁጽሪ ስትሮንግ ወይ ቃል እንግሊዝኛ ፈትን።',
+        'so': 'Isku day lambarka Strong sida H430 ama G26, ama erey Ingiriisi ah.',
+      }, 'Try a Strong number like H430 or G26, or an English word.');
+
+  String get metaPackageLabel => _pick({
+        'am': 'ጥቅል',
+        'om': 'Paakeejii',
+        'ti': 'ጥቕላል',
+        'so': 'Xirmo',
+      }, 'Package');
+
+  String get metaDeveloperLabel => _pick({
+        'am': 'አበልጻጊ',
+        'om': 'Misoomsaa',
+        'ti': 'ኣማዕባሊ',
+        'so': 'Horumariye',
+      }, 'Developer');
+
+  String get metaUpdatedLabel => _pick({
+        'am': 'የተሻሻለበት',
+        'om': 'Haaromfame',
+        'ti': 'ዝተመሓየሸሉ',
+        'so': 'La cusboonaysiiyay',
+      }, 'Updated');
+
+  String get storyImageFailed => _pick({
+        'am': 'የስቶሪ ምስሉን መፍጠር አልተቻለም። እባክዎ እንደገና ይሞክሩ።',
+        'om': 'Suuraa istoorii uumuun hin danda\'amne. Maaloo irra deebi\'ii yaali.',
+        'ti': 'ስእሊ ስቶሪ ምፍጣር ኣይተኻእለን። በጃኻ ዳግም ፈትን።',
+        'so': 'Lama abuuri karin sawirka sheekada. Fadlan mar kale isku day.',
+      }, 'Could not create story image. Please try again.');
+
+  String systemPresetSubtitle(String presetName) => _pick({
+        'am': 'የስልኩ ገጽታ ($presetName)',
+        'om': 'Bifa bilbilaa ($presetName)',
+        'ti': 'መልክዕ ስልኪ ($presetName)',
+        'so': 'Habka taleefanka ($presetName)',
+      }, 'System ($presetName)');
+
+  String get darkWord => _pick({
+        'am': 'ጨለማ',
+        'om': 'Dukkana',
+        'ti': 'ጸሊም',
+        'so': 'Madow',
+      }, 'Dark');
+
+  String get lightWord => _pick({
+        'am': 'ብርሃን',
+        'om': 'Ifaa',
+        'ti': 'ብሩህ',
+        'so': 'Iftiin',
+      }, 'Light');
+
+  String get offWord => _pick({
+        'am': 'ጠፍቷል',
+        'om': 'Cufaadha',
+        'ti': 'ጠፊኡ',
+        'so': 'Dansan',
+      }, 'Off');
+
+  String get libraryLanguagesHint => _pick({
+        'am': 'አማርኛ፣ ኦሮምኛ፣ እንግሊዝኛ እና ሌሎችም',
+        'om': 'Afaan Oromoo, Amaariffa, Ingiliffa fi kan biroo',
+        'ti': 'ትግርኛ፣ ኣምሓርኛ፣ እንግሊዝኛን ካልኦትን',
+        'so': 'Soomaali, Amxaari, Oromo, Ingiriisi iyo kuwo kale',
+      }, 'Oromo, Amharic, English and more');
+
+  String extraBiblesDownloaded(int count) => _pick({
+        'am': '$count ተጨማሪ ${count == 1 ? 'መጽሐፍ ቅዱስ ወርዷል' : 'መጻሕፍት ወርደዋል'}',
+        'om': 'Macaafni dabalataa $count buufameera',
+        'ti': '$count ተወሳኺ ${count == 1 ? 'መጽሓፍ ወሪዱ' : 'መጻሕፍቲ ወሪዶም'}',
+        'so': '$count kitaab oo dheeraad ah ayaa la soo dejiyay',
+      }, '$count extra ${count == 1 ? 'Bible' : 'Bibles'} downloaded');
+
+  String fontCategoryLabel(String category) {
+    return switch (category) {
+      'All' => filterAll,
+      'Ethiopic' => _pick({
+          'am': 'ኢትዮጵያዊ (ግዕዝ)',
+          'om': 'Itoophiyaa (Gi\'iizii)',
+          'ti': 'ግዕዝ / ኢትዮጵያዊ',
+          'so': 'Itoobiya (Ge\'ez)',
+        }, 'Ethiopic'),
+      'Serif' => _pick({
+          'am': 'ሴሪፍ',
+          'om': 'Seeriif',
+          'ti': 'ሴሪፍ',
+          'so': 'Serif',
+        }, 'Serif'),
+      'Sans' => _pick({
+          'am': 'ሳንስ (ቀላል)',
+          'om': 'Saans (Salphaa)',
+          'ti': 'ሳንስ (ንጹር)',
+          'so': 'Sans',
+        }, 'Sans'),
+      'Study' => _pick({
+          'am': 'ጥናት',
+          'om': 'Qo\'annaa',
+          'ti': 'መጽናዕቲ',
+          'so': 'Daraasad',
+        }, 'Study'),
+      'Expressive' => _pick({
+          'am': 'ውብ ጽሕፈት',
+          'om': 'Miidhagaa',
+          'ti': 'ምልኩዕ ጽሕፈት',
+          'so': 'Qurux',
+        }, 'Expressive'),
+      _ => category,
+    };
+  }
 }
