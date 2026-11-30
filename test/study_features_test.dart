@@ -638,6 +638,7 @@ void main() {
       'assets/fonts/NotoSerifEthiopic-Bold.ttf',
       'assets/fonts/NotoSansEthiopic-Regular.ttf',
       'assets/fonts/NotoSansEthiopic-Bold.ttf',
+      'assets/fonts/AbyssinicaSIL-Regular.ttf',
     ]) {
       expect(File(path).existsSync(), isTrue, reason: path);
     }
@@ -649,6 +650,39 @@ void main() {
     final clean = AppTheme.reading('ethiopic_modern', fontSize: 18);
     expect(clean.fontFamily, 'NotoSansEthiopic');
     expect(clean.fontFamilyFallback, contains('NotoSans'));
+
+    final abyssinica = AppTheme.reading('ethiopic_abyssinica', fontSize: 18);
+    expect(abyssinica.fontFamily, 'AbyssinicaSIL');
+    expect(abyssinica.fontFamilyFallback, contains('NotoSerifEthiopic'));
+
+    expect(
+      AppTheme.scriptureScriptFamily(languageCode: 'am', script: 'Ethiopic'),
+      'ethiopic',
+    );
+    expect(
+      AppTheme.scriptureScriptFamily(languageCode: 'ti', script: 'Latin/Ethiopic'),
+      'ethiopic',
+    );
+    expect(
+      AppTheme.scriptureScriptFamily(languageCode: 'en', script: 'Latin'),
+      'latin',
+    );
+    expect(
+      AppTheme.scriptureScriptFamily(languageCode: 'om', script: 'Latin'),
+      'latin',
+    );
+    expect(
+      AppTheme.defaultFontIdForScript('ethiopic'),
+      'ethiopic_heritage',
+    );
+    expect(
+      AppTheme.fontsForScript('ethiopic').first.category,
+      'Ethiopic',
+    );
+    expect(
+      AppTheme.samplePassageForLanguage('am'),
+      contains('ቃል'),
+    );
 
     // Every font option provides valid bundled/system fallbacks for both scripts.
     for (final opt in AppTheme.fonts) {
