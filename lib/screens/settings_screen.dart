@@ -83,9 +83,11 @@ class SettingsScreen extends StatelessWidget {
                               : scheme.onSurfaceVariant,
                         ),
                         title: Text(
-                          opt.nativeName == opt.name
-                              ? opt.name
-                              : '${opt.nativeName} · ${opt.name}',
+                          opt.code == 'auto'
+                              ? s.autoFollowBibleLabel
+                              : opt.nativeName == opt.name
+                                  ? opt.name
+                                  : '${opt.nativeName} · ${opt.name}',
                           style: theme.textTheme.bodyMedium?.copyWith(
                             fontWeight:
                                 selected ? FontWeight.w700 : FontWeight.w500,
@@ -159,8 +161,8 @@ class SettingsScreen extends StatelessWidget {
               icon: LucideIcons.smartphone,
               title: s.matchSystemTheme,
               subtitle: themeProvider.followSystem
-                  ? 'System (${activePreset.name})'
-                  : '${activePreset.name} · ${activePreset.isDark ? 'Dark' : 'Light'}',
+                  ? s.systemPresetSubtitle(activePreset.name)
+                  : '${activePreset.name} · ${activePreset.isDark ? s.darkWord : s.lightWord}',
               value: themeProvider.followSystem,
               onChanged: themeProvider.setFollowSystem,
             ),
@@ -190,7 +192,12 @@ class SettingsScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Aa',
+                  AppTheme.sampleGlyphForScript(
+                    AppTheme.scriptureScriptFamily(
+                      languageCode: bible.currentLanguageCode,
+                      script: bible.currentVersion?.script,
+                    ),
+                  ),
                   style: AppTheme.reading(
                     currentFont.id,
                     fontSize: 14,
@@ -297,7 +304,7 @@ class SettingsScreen extends StatelessWidget {
               icon: LucideIcons.globe,
               title: s.appLanguageLabel,
               subtitle: currentLangOpt.code == 'auto'
-                  ? '${currentLangOpt.name} (${bible.currentVersion?.language ?? 'English'})'
+                  ? '${s.autoFollowBibleLabel} (${bible.currentVersion?.language ?? 'English'})'
                   : currentLangOpt.nativeName,
               showChevron: true,
               onTap: () => _openLanguagePicker(context),
@@ -316,7 +323,7 @@ class SettingsScreen extends StatelessWidget {
                       hour: bible.reminderHour,
                       minute: bible.reminderMinute,
                     ).format(context)
-                  : 'Off',
+                  : s.offWord,
               showChevron: true,
               onTap: () => Navigator.push(
                 context,
@@ -327,8 +334,8 @@ class SettingsScreen extends StatelessWidget {
               icon: LucideIcons.library,
               title: s.menuLibrary,
               subtitle: installedExtras == 0
-                  ? 'Oromo, Amharic, English and more'
-                  : '$installedExtras extra ${installedExtras == 1 ? 'Bible' : 'Bibles'} downloaded',
+                  ? s.libraryLanguagesHint
+                  : s.extraBiblesDownloaded(installedExtras),
               showChevron: true,
               onTap: () => Navigator.push(
                 context,
@@ -744,7 +751,11 @@ class _FontStudioSheet extends StatefulWidget {
 }
 
 class _FontStudioSheetState extends State<_FontStudioSheet> {
-  String _category = 'All';
+  late String _category;
+  late final String _scriptFamily;
+  late final String _samplePassage;
+  late final String _sampleGlyph;
+  late final String _bibleLanguageLabel;
 
   static const _categories = [
     'All',
@@ -756,13 +767,32 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    final bible = context.read<BibleProvider>();
+    _scriptFamily = AppTheme.scriptureScriptFamily(
+      languageCode: bible.currentLanguageCode,
+      script: bible.currentVersion?.script,
+    );
+    _samplePassage = AppTheme.samplePassageForLanguage(
+      bible.currentLanguageCode,
+    );
+    _sampleGlyph = AppTheme.sampleGlyphForScript(_scriptFamily);
+    _bibleLanguageLabel = bible.currentVersion?.language ??
+        bible.currentLanguageCode ??
+        '';
+    _category = _scriptFamily == 'ethiopic' ? 'Ethiopic' : 'All';
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final themeProvider = context.watch<ThemeProvider>();
+    final ordered = AppTheme.fontsForScript(_scriptFamily);
     final fonts = _category == 'All'
-        ? AppTheme.fonts
-        : AppTheme.fonts.where((f) => f.category == _category).toList();
+        ? ordered
+        : ordered.where((f) => f.category == _category).toList();
 
     return DraggableScrollableSheet(
       expand: false,
@@ -795,6 +825,15 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
                       ),
                     ],
                   ),
+                  if (_bibleLanguageLabel.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      widget.strings.fontForBibleLanguage(_bibleLanguageLabel),
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.primary,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   Container(
                     width: double.infinity,
@@ -807,27 +846,13 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: scheme.outlineVariant),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.strings.fontSampleLocalized,
-                          style: AppTheme.reading(
-                            themeProvider.fontId,
-                            fontSize: 16.5,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'በመጀመሪያ ቃል ነበረ፤ ቃልም በእግዚአብሔር ዘንድ ነበረ።',
-                          style: AppTheme.reading(
-                            themeProvider.fontId,
-                            fontSize: 15,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      _samplePassage,
+                      style: AppTheme.reading(
+                        themeProvider.fontId,
+                        fontSize: 16.5,
+                        color: scheme.onSurface,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -838,7 +863,9 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
                         for (var idx = 0; idx < _categories.length; idx++) ...[
                           if (idx > 0) const SizedBox(width: 8),
                           ChoiceChip(
-                            label: Text(_categories[idx]),
+                            label: Text(
+                              widget.strings.fontCategoryLabel(_categories[idx]),
+                            ),
                             selected: _categories[idx] == _category,
                             showCheckmark: false,
                             visualDensity: VisualDensity.compact,
@@ -864,6 +891,10 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
                 itemBuilder: (_, index) {
                   final font = fonts[index];
                   final selected = font.id == themeProvider.fontId;
+                  final recommended = _scriptFamily == 'ethiopic'
+                      ? font.category == 'Ethiopic'
+                      : AppTheme.fontMatchesScript(font, _scriptFamily) &&
+                          font.category != 'Ethiopic';
                   return Material(
                     color: selected
                         ? scheme.primaryContainer
@@ -905,10 +936,10 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
                                 ),
                               ),
                               child: Text(
-                                'Aa',
+                                _sampleGlyph,
                                 style: AppTheme.reading(
                                   font.id,
-                                  fontSize: 19,
+                                  fontSize: _scriptFamily == 'ethiopic' ? 17 : 19,
                                   height: 1.0,
                                   color: selected
                                       ? scheme.onPrimary
@@ -934,10 +965,27 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    font.subtitle,
+                                    recommended
+                                        ? widget.strings.fontRecommendedForBible
+                                        : font.subtitle,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.bodySmall,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: recommended
+                                          ? scheme.primary
+                                          : null,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _samplePassage,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTheme.reading(
+                                      font.id,
+                                      fontSize: 13.5,
+                                      color: scheme.onSurfaceVariant,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -956,7 +1004,7 @@ class _FontStudioSheetState extends State<_FontStudioSheet> {
                                 ),
                               ),
                               child: Text(
-                                font.category,
+                                widget.strings.fontCategoryLabel(font.category),
                                 style: theme.textTheme.labelSmall,
                               ),
                             ),
