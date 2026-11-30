@@ -52,9 +52,9 @@ class PrivacyPolicyScreen extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _MetaChip(label: 'Package', value: packageId),
-                  _MetaChip(label: 'Developer', value: 'LIQ'),
-                  _MetaChip(label: 'Updated', value: effectiveDate),
+                  _MetaChip(label: s.metaPackageLabel, value: packageId),
+                  _MetaChip(label: s.metaDeveloperLabel, value: 'LIQ'),
+                  _MetaChip(label: s.metaUpdatedLabel, value: effectiveDate),
                 ],
               ),
             ],
