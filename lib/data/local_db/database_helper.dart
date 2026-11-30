@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import '../../core/services/data_protection_service.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
@@ -18,7 +19,7 @@ class DatabaseHelper {
 
   Future<Database> _initDatabase() async {
     final path = join(await getDatabasesPath(), 'bible_v6.db');
-    return openDatabase(
+    final db = await openDatabase(
       path,
       version: 9,
       onCreate: _onCreate,
@@ -41,6 +42,9 @@ class DatabaseHelper {
         } catch (_) {}
       },
     );
+    // Best-effort: keep notes/bookmarks/highlights out of iCloud / device backup.
+    await DataProtectionService.protectDatabase(path);
+    return db;
   }
 
   Future<void> _onCreate(Database db, int version) async {
