@@ -39,7 +39,8 @@ class _ChurchHistoryScreenState extends State<ChurchHistoryScreen> {
       _loading = true;
       _needsStudyPack = false;
     });
-    if (!StudyPackService.instance.isInstalled) {
+    if (!StudyPackService.instance.hasChurchHistory &&
+        !StudyPackService.instance.isInstalled) {
       if (!mounted) return;
       setState(() {
         _needsStudyPack = true;
@@ -1076,11 +1077,11 @@ class _HistoryLabels {
   );
 
   static const _ti = _HistoryLabels(
-    tabProtestant: 'ፕሮቴስታንት እና ኢትዮጵያ/ኤርትራ',
-    tabCreedsGlossary: 'መግለጺ እምነት እና መዝገበ ቃላት',
+    tabProtestant: 'ፕሮቴስታንትን ኢትዮጵያ/ኤርትራን',
+    tabCreedsGlossary: 'መግለጺ እምነትን መዝገበ ቃላትን',
     tabEducational: 'ካልኦት ትውፊታት (ንትምህርቲ)',
     tabCompare: 'ምንጽጻር ትምህርተ እምነት',
-    creedsHeading: 'ታሪኻውያን መግለጺታት እምነት እና ዓምድታት',
+    creedsHeading: 'ታሪኻውያን መግለጺታት እምነትን ዓምድታትን',
     glossaryHeading: 'መዝገበ ቃላት ሥነ መለኮት',
     sourcesHeading: 'ታሪኻውያን ምንጭታት',
     educationalNote: 'ካብ ወንጌላዊ ፕሮቴስታንት መጽናዕቲ መጽሓፍ ቅዱስ ብትኽክለኛ መረጃ ንትምህርቲ ጥራይ ዝተኻተተ።',
@@ -1093,12 +1094,12 @@ class _HistoryLabels {
     canonLabel: 'ቀኖና መጽሓፍ ቅዱስ',
     figuresLabel: 'ቀንዲ ታሪኻውያን ሰባት',
     ethiopianHistoryLabel: 'ታሪኽ ኢትዮጵያን ኤርትራን',
-    trinityLabel: 'ሥላሴ እና ክርስቶሎጂ',
+    trinityLabel: 'ሥላሴን ክርስቶሎጅን',
     salvationLabel: 'ትምህርቲ ድሕነት',
     coreTeachingsLabel: 'ቀንዲ ትምህርታትን እምነትን',
     scriptureAnchorsLabel: 'ቀንዲ ጥቕስታት መጽሓፍ ቅዱስ',
-    ordinancesLabel: 'ጥምቀት እና ቅዱስ ቁርባን',
-    worshipLabel: 'ኣምልኾ እና ተግባር',
+    ordinancesLabel: 'ጥምቀትን ቅዱስ ቁርባንን',
+    worshipLabel: 'ኣምልኾን ተግባርን',
     comparisonHeading: 'ምንጽጻር ምስ ትምህርቲ ፕሮቴስታንት',
   );
 
