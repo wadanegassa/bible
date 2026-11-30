@@ -12,6 +12,12 @@
 .swiftpm/
 migrate_working_dir/
 
+# Local analyzer / scratch dumps
+analysis_*.txt
+final_analysis.txt
+final_final_analysis.txt
+tool/check_dollar.dart
+
 # IntelliJ related
 *.iml
 *.ipr
