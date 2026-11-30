@@ -66,7 +66,8 @@ class _InlineCrossRefPanelState extends State<InlineCrossRefPanel> {
   Future<void> _load() async {
     setState(() => _loading = true);
     final bible = context.read<BibleProvider>();
-    if (!StudyPackService.instance.isInstalled) {
+    if (!StudyPackService.instance.hasCrossReferences &&
+        !StudyPackService.instance.isInstalled) {
       if (!mounted) return;
       setState(() {
         _items = const [];
