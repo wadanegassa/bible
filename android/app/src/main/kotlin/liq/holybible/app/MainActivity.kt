@@ -24,6 +24,7 @@ class MainActivity : FlutterActivity() {
     companion object {
         private const val UPDATE_CHANNEL = "liq.holybible.app/play_update"
         private const val ASSET_PACK_CHANNEL = "liq.holybible.app/asset_packs"
+        private const val DATA_PROTECTION_CHANNEL = "liq.holybible.app/data_protection"
         private const val REQUEST_CODE_UPDATE = 4109
     }
 
@@ -54,6 +55,23 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 } else {
                     result.notImplemented()
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DATA_PROTECTION_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "excludeFromBackup" -> {
+                        val path = call.argument<String>("path")
+                        if (path.isNullOrBlank()) {
+                            result.error("INVALID_ARGS", "path is required", null)
+                        } else {
+                            // Cloud/device backup is disabled in the manifest; this is a
+                            // no-op success so Dart can share one API with iOS.
+                            result.success(File(path).exists() || File(path).isDirectory)
+                        }
+                    }
+                    else -> result.notImplemented()
                 }
             }
 
