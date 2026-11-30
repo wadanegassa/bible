@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/services/data_protection_service.dart';
 import '../../core/services/play_asset_pack_service.dart';
 import '../local_db/database_helper.dart';
 import '../models/bible_version_models.dart';
@@ -166,6 +167,7 @@ class BiblePackService {
     final docs = await getApplicationDocumentsDirectory();
     final dir = Directory(p.join(docs.path, 'bible_packs'));
     if (!await dir.exists()) await dir.create(recursive: true);
+    await DataProtectionService.excludePath(dir.path);
     return dir;
   }
 }
