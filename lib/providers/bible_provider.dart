@@ -346,7 +346,8 @@ class BibleProvider with ChangeNotifier {
     } catch (e) {
       _isInitializing = false;
       _loadingMessage = null;
-      _errorMessage = 'Failed to load Bible: $e';
+      debugPrint('Failed to load Bible: $e');
+      _errorMessage = 'Failed to load Bible.';
     }
     notifyListeners();
   }
@@ -371,7 +372,8 @@ class BibleProvider with ChangeNotifier {
       }
       notifyListeners();
       try {
-        if (StudyPackService.instance.isInstalled) {
+        if (StudyPackService.instance.hasCrossReferences ||
+            StudyPackService.instance.isInstalled) {
           await CrossReferenceService.instance.ensureLoaded();
         }
       } catch (e) {
@@ -488,7 +490,8 @@ class BibleProvider with ChangeNotifier {
         await loadChapter(_books.first.id, 1, notify: false);
       }
     } catch (e) {
-      _errorMessage = 'Failed to switch translation: $e';
+      debugPrint('Failed to switch translation: $e');
+      _errorMessage = 'Failed to switch translation.';
     } finally {
       _isLoading = false;
       _loadingMessage = null;
@@ -542,7 +545,8 @@ class BibleProvider with ChangeNotifier {
       }
     } catch (e) {
       _isLoading = false;
-      _errorMessage = 'Failed to load chapter: $e';
+      debugPrint('Failed to load chapter: $e');
+      _errorMessage = 'Failed to load chapter.';
       if (notify) notifyListeners();
     }
   }
@@ -658,7 +662,8 @@ class BibleProvider with ChangeNotifier {
         await loadParallelChapter(_parallelBooks.first.id, 1);
       }
     } catch (e) {
-      _parallelError = 'Failed to load parallel version: $e';
+      debugPrint('Failed to load parallel version: $e');
+      _parallelError = 'Failed to load parallel version.';
     } finally {
       _parallelLoading = false;
       notifyListeners();
@@ -714,7 +719,8 @@ class BibleProvider with ChangeNotifier {
       );
       _parallelChapter = chapter;
     } catch (e) {
-      _parallelError = 'Could not open chapter: $e';
+      debugPrint('Could not open parallel chapter: $e');
+      _parallelError = 'Could not open chapter.';
     } finally {
       _parallelLoading = false;
       notifyListeners();
@@ -877,8 +883,9 @@ class BibleProvider with ChangeNotifier {
       _installErrorDetail = e.message;
       return false;
     } catch (e) {
+      debugPrint('Version install failed: $e');
       _installErrorKind = PackErrorKind.unknown;
-      _installErrorDetail = '$e';
+      _installErrorDetail = 'Download failed. Please try again.';
       return false;
     } finally {
       _installingId = null;
@@ -937,7 +944,8 @@ class BibleProvider with ChangeNotifier {
         }
       }
     } catch (e) {
-      _errorMessage = 'Remove failed: $e';
+      debugPrint('Remove failed: $e');
+      _errorMessage = 'Remove failed.';
     } finally {
       _isLoading = false;
       _loadingMessage = null;
@@ -991,7 +999,8 @@ class BibleProvider with ChangeNotifier {
       _isLoading = false;
     } catch (e) {
       _isLoading = false;
-      _errorMessage = 'Search failed: $e';
+      debugPrint('Search failed: $e');
+      _errorMessage = 'Search failed.';
     }
     notifyListeners();
   }
@@ -1011,7 +1020,8 @@ class BibleProvider with ChangeNotifier {
       }
       notifyListeners();
     } catch (e) {
-      _errorMessage = 'Failed to update bookmark: $e';
+      debugPrint('Failed to update bookmark: $e');
+      _errorMessage = 'Failed to update bookmark.';
       notifyListeners();
     }
   }
@@ -1037,7 +1047,8 @@ class BibleProvider with ChangeNotifier {
       await loadHighlights(notify: false);
       notifyListeners();
     } catch (e) {
-      _errorMessage = 'Failed to update highlight: $e';
+      debugPrint('Failed to update highlight: $e');
+      _errorMessage = 'Failed to update highlight.';
       notifyListeners();
     }
   }
@@ -1350,6 +1361,59 @@ class BibleProvider with ChangeNotifier {
     final id = translationId ?? _currentTranslation;
     final short = getVersionName(id);
     return '${cleanVerseText(verse.text)}\n\n${verse.reference} · $short';
+  }
+
+  /// Formats one or more verses for clipboard / share.
+  String formatVersesCopy(List<Verse> verses, {String? translationId}) {
+    if (verses.isEmpty) return '';
+    if (verses.length == 1) {
+      return formatVerseCopy(verses.first, translationId: translationId);
+    }
+    final sorted = [...verses]..sort((a, b) => a.verse.compareTo(b.verse));
+    final id = translationId ?? _currentTranslation;
+    final short = getVersionName(id);
+    final book = sorted.first.bookName;
+    final chapter = sorted.first.chapter;
+    final nums = sorted.map((v) => v.verse).toList();
+    final contiguous = nums.length > 1 &&
+        nums.last - nums.first == nums.length - 1 &&
+        nums.toSet().length == nums.length;
+    final ref = contiguous
+        ? '$book $chapter:${nums.first}–${nums.last}'
+        : '$book $chapter:${nums.join(',')}';
+    final body = sorted
+        .map((v) => '${v.verse} ${cleanVerseText(v.text)}')
+        .join('\n');
+    return '$body\n\n$ref · $short';
+  }
+
+  Future<void> updateHighlights(List<Verse> verses, String? color) async {
+    if (verses.isEmpty) return;
+    try {
+      for (final verse in verses) {
+        await _repository.updateHighlight(verse, color);
+        final index = _verses.indexWhere((v) => v.dbId == verse.dbId);
+        if (index != -1) {
+          _verses[index] = verse.copyWith(
+            highlightColor: color,
+            clearHighlight: color == null,
+          );
+        }
+        final pIdx = _parallelVerses.indexWhere((v) => v.dbId == verse.dbId);
+        if (pIdx != -1) {
+          _parallelVerses[pIdx] = verse.copyWith(
+            highlightColor: color,
+            clearHighlight: color == null,
+          );
+        }
+      }
+      await loadHighlights(notify: false);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Failed to update highlight: $e');
+      _errorMessage = 'Failed to update highlight.';
+      notifyListeners();
+    }
   }
 
   String _dayKey(DateTime date) =>
