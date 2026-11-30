@@ -1574,8 +1574,8 @@
   ],
   "notes": [
     "Bundled defaults install automatically for offline reading.",
-    "Optional Bible packs and the study pack (explanations/fathers/Strong's/cross-refs) download on demand.",
-    "Study content is not in the base APK; user installs pack_study once, then it works fully offline.",
+    "Base app includes 3 Bible versions, cross-references, and church history/doctrine.",
+    "Optional study pack (explanations/fathers/Strong's) downloads on demand, then works offline.",
     "Prefer CC BY-SA and Public Domain texts from eBible.org.",
     "CC BY-NC-ND editions are for non-commercial use with attribution.",
     "Copyrighted commercial English editions (NIV/ESV/etc.) are excluded.",
