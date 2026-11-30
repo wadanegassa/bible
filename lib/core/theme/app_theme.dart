@@ -273,6 +273,24 @@ class AppTheme {
       lineHeight: 1.48,
     ),
     AppFontOption(
+      id: 'ethiopic_abyssinica',
+      name: 'Abyssinica SIL',
+      subtitle: 'Classic Amharic book face',
+      category: 'Ethiopic',
+      fontFamily: 'AbyssinicaSIL',
+      letterSpacing: 0.12,
+      lineHeight: 1.52,
+    ),
+    AppFontOption(
+      id: 'ethiopic_abyssinica_wide',
+      name: 'Abyssinica Wide',
+      subtitle: 'Roomy Amharic reading rhythm',
+      category: 'Ethiopic',
+      fontFamily: 'AbyssinicaSIL',
+      letterSpacing: 0.28,
+      lineHeight: 1.58,
+    ),
+    AppFontOption(
       id: 'ethiopic_modern',
       name: 'Ethiopic Clean',
       subtitle: 'Modern sans for Amharic & Tigrigna',
@@ -292,6 +310,15 @@ class AppTheme {
       letterSpacing: 0.1,
       lineHeight: 1.44,
       preferEthiopicSerif: false,
+    ),
+    AppFontOption(
+      id: 'ethiopic_comfort',
+      name: 'Ethiopic Comfort',
+      subtitle: 'Soft Amharic serif, easier long reading',
+      category: 'Ethiopic',
+      fontFamily: 'NotoSerifEthiopic',
+      letterSpacing: 0.35,
+      lineHeight: 1.58,
     ),
     AppFontOption(
       id: 'modern',
@@ -400,31 +427,140 @@ class AppTheme {
     return fonts.first;
   }
 
+  /// Script family used to pick a reading font for the active Bible.
+  /// Values: `ethiopic`, `latin`, `greek`, `hebrew`.
+  static String scriptureScriptFamily({
+    String? languageCode,
+    String? script,
+  }) {
+    final lang = (languageCode ?? '').toLowerCase().trim();
+    final scr = (script ?? '').toLowerCase().trim();
+
+    if (lang == 'grc' || lang == 'el' || scr.contains('greek')) {
+      return 'greek';
+    }
+    if (lang == 'hbo' || lang == 'he' || scr.contains('hebrew')) {
+      return 'hebrew';
+    }
+
+    // Amharic / Tigrigna / Ge’ez always prefer Ethiopic faces.
+    if (const {'am', 'amh', 'ti', 'tir', 'gez'}.contains(lang)) {
+      return 'ethiopic';
+    }
+    if (scr == 'ethiopic' || scr.startsWith('ethiopic')) {
+      return 'ethiopic';
+    }
+    // Dual Latin/Ethiopic editions (some Oromo/Sidaama packs): body is usually Latin.
+    return 'latin';
+  }
+
+  static String defaultFontIdForScript(String scriptFamily) {
+    return switch (scriptFamily) {
+      'ethiopic' => 'ethiopic_heritage',
+      'greek' => 'literata',
+      'hebrew' => 'classic',
+      _ => 'classic',
+    };
+  }
+
+  static bool fontMatchesScript(AppFontOption font, String scriptFamily) {
+    if (scriptFamily == 'ethiopic') {
+      return font.category == 'Ethiopic' || font.preferEthiopicSerif;
+    }
+    if (scriptFamily == 'greek' || scriptFamily == 'hebrew') {
+      return font.category == 'Serif' || font.category == 'Sans';
+    }
+    // Latin and general: non-Ethiopic-primary faces first.
+    return font.category != 'Ethiopic';
+  }
+
+  /// Fonts ordered for the active Bible script (recommended first).
+  static List<AppFontOption> fontsForScript(String scriptFamily) {
+    if (scriptFamily == 'ethiopic') {
+      final eth = fonts.where((f) => f.category == 'Ethiopic').toList();
+      final other = fonts.where((f) => f.category != 'Ethiopic').toList();
+      return [...eth, ...other];
+    }
+    final matched = <AppFontOption>[];
+    final rest = <AppFontOption>[];
+    for (final f in fonts) {
+      (fontMatchesScript(f, scriptFamily) ? matched : rest).add(f);
+    }
+    return [...matched, ...rest];
+  }
+
+  static String sampleGlyphForScript(String scriptFamily) {
+    return switch (scriptFamily) {
+      'ethiopic' => 'ሀአ',
+      'greek' => 'Αα',
+      'hebrew' => 'אב',
+      _ => 'Aa',
+    };
+  }
+
+  static String samplePassageForLanguage(String? languageCode) {
+    switch ((languageCode ?? '').toLowerCase()) {
+      case 'am':
+      case 'amh':
+        return 'በመጀመሪያ ቃል ነበረ፤ ቃልም በእግዚአብሔር ዘንድ ነበረ።';
+      case 'ti':
+      case 'tir':
+        return 'ብመጀመርታ ቃል ነበረ፤ እቲ ቃል ድማ ኣብ ኣምላኽ ነበረ።';
+      case 'om':
+        return 'Sagalichi jalqaba waan hundumaa dura ture; sagalichi Waaqayyo bira ture.';
+      case 'so':
+        return 'Bilowgii waxaa jiray Erayga, Erayguna wuxuu la jiray Ilaah.';
+      case 'grc':
+      case 'el':
+        return 'Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν.';
+      case 'hbo':
+      case 'he':
+        return 'בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ.';
+      case 'la':
+        return 'In principio erat Verbum, et Verbum erat apud Deum.';
+      default:
+        return 'In the beginning was the Word, and the Word was with God.';
+    }
+  }
+
   static const String _latinSerifFamily = 'NotoSerif';
   static const String _latinSansFamily = 'NotoSans';
   static const String _ethiopicSerifFamily = 'NotoSerifEthiopic';
   static const String _ethiopicSansFamily = 'NotoSansEthiopic';
+  static const String _abyssinicaFamily = 'AbyssinicaSIL';
 
   static const List<String> _serifFallback = [
     _ethiopicSerifFamily,
+    _abyssinicaFamily,
     _latinSerifFamily,
     'serif',
   ];
 
   static const List<String> _sansFallback = [
     _ethiopicSansFamily,
+    _ethiopicSerifFamily,
+    _abyssinicaFamily,
     _latinSansFamily,
     'sans-serif',
   ];
 
   static const List<String> _ethiopicSerifFallback = [
+    _abyssinicaFamily,
     _latinSerifFamily,
     'serif',
   ];
 
   static const List<String> _ethiopicSansFallback = [
+    _ethiopicSerifFamily,
+    _abyssinicaFamily,
     _latinSansFamily,
     'sans-serif',
+  ];
+
+  static const List<String> _abyssinicaFallback = [
+    _ethiopicSerifFamily,
+    _latinSerifFamily,
+    'serif',
   ];
 
   /// User-selectable Scripture reading typography working offline for all scripts.
@@ -439,7 +575,9 @@ class AppTheme {
     final family = switch (opt.id) {
       'classic' || 'literata' || 'cathedral' => _latinSerifFamily,
       'modern' => _latinSansFamily,
-      'ethiopic_heritage' || 'ethiopic_bold' => _ethiopicSerifFamily,
+      'ethiopic_heritage' || 'ethiopic_bold' || 'ethiopic_comfort' =>
+        _ethiopicSerifFamily,
+      'ethiopic_abyssinica' || 'ethiopic_abyssinica_wide' => _abyssinicaFamily,
       'ethiopic_modern' || 'ethiopic_study' => _ethiopicSansFamily,
       _ => opt.fontFamily,
     };
@@ -448,6 +586,8 @@ class AppTheme {
       fallback = _ethiopicSerifFallback;
     } else if (family == _ethiopicSansFamily) {
       fallback = _ethiopicSansFallback;
+    } else if (family == _abyssinicaFamily) {
+      fallback = _abyssinicaFallback;
     } else {
       fallback = opt.preferEthiopicSerif ? _serifFallback : _sansFallback;
     }
