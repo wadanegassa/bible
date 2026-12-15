@@ -312,7 +312,7 @@ EBIBLE_PACKS = [
 
 # Languages not available on eBible, from wuletawwonte/ethiopian-bibles.
 CUSTOM_XML_PACKS = [
-    dict(out_id="ti", file="AmharicTigrinyaBible.xml", language="ti", languageName="ትግርኛ",
+    dict(out_id="ti", file="AmharicTigrinya2024Bible.xml", language="ti", languageName="ትግርኛ",
          name="Tigrinya Bible", shortName="TI", names=None),
     dict(out_id="sid", file="SidamoBible.xml", language="sid", languageName="Sidaamu Afoo",
          name="Sidamo Bible", shortName="SID", names=None),
@@ -396,6 +396,103 @@ def parse_book_names(path: Path) -> dict[str, dict]:
     return names
 
 
+# Placeholder for verse numbers present in a bridge/range or missing in source
+# but required so chapters stay continuous (always start at 1, no holes).
+VERSE_PLACEHOLDER = "—"
+
+
+def parse_usfx_verse_range(raw_id: str) -> tuple[int, int] | None:
+    """Parse a USFX v/@id into an inclusive (start, end) range.
+
+    Handles plain ids ("5") and bridged ids ("1-2", "46-49").
+    """
+    value = (raw_id or "").strip()
+    match = re.match(r"^(\d+)(?:\s*-\s*(\d+))?$", value)
+    if match:
+        start = int(match.group(1))
+        end = int(match.group(2) or start)
+        if end < start:
+            start, end = end, start
+        return start, end
+    match = re.match(r"^(\d+)", value)
+    if match:
+        n = int(match.group(1))
+        return n, n
+    return None
+
+
+def normalize_chapter_verses(verses: list[dict]) -> list[dict]:
+    """Dedupe, sort, and fill 1..max so a chapter has no holes or empty starts."""
+    by_num: dict[int, str] = {}
+    for verse in verses:
+        num = verse.get("number")
+        text = clean_text(str(verse.get("text") or ""))
+        if not isinstance(num, int) or num <= 0:
+            continue
+        if not text:
+            continue
+        existing = by_num.get(num)
+        if existing is None:
+            by_num[num] = text
+        elif text == VERSE_PLACEHOLDER:
+            continue
+        elif existing == VERSE_PLACEHOLDER:
+            by_num[num] = text
+        elif text != existing and text not in existing:
+            # Duplicate verse ids with different text (common in LXX/Brenton).
+            by_num[num] = f"{existing} {text}".strip()
+
+    if not by_num:
+        return []
+
+    max_num = max(by_num)
+    out: list[dict] = []
+    for n in range(1, max_num + 1):
+        out.append({"number": n, "text": by_num.get(n, VERSE_PLACEHOLDER)})
+    return out
+
+
+def normalize_books(books: list[dict]) -> list[dict]:
+    """Normalize every chapter and drop empty chapters; fill missing chapter nums."""
+    normalized: list[dict] = []
+    for book in books:
+        chapters_in = book.get("chapters") or []
+        by_ch: dict[int, list[dict]] = {}
+        for chapter in chapters_in:
+            num = chapter.get("number")
+            if not isinstance(num, int) or num <= 0:
+                continue
+            verses = normalize_chapter_verses(chapter.get("verses") or [])
+            if verses:
+                by_ch[num] = verses
+
+        if not by_ch:
+            continue
+
+        chapters_out = []
+        # Keep source chapter set; only fill holes between min..max when a
+        # chapter number is missing entirely (e.g. skipped empty chapter).
+        for n in range(min(by_ch), max(by_ch) + 1):
+            if n in by_ch:
+                chapters_out.append({"number": n, "verses": by_ch[n]})
+            else:
+                # Missing chapter: one placeholder verse so navigation works.
+                chapters_out.append(
+                    {"number": n, "verses": [{"number": 1, "text": VERSE_PLACEHOLDER}]}
+                )
+
+        # Ensure books themselves start at chapter 1 when content exists.
+        if chapters_out and chapters_out[0]["number"] != 1:
+            leading = [
+                {"number": n, "verses": [{"number": 1, "text": VERSE_PLACEHOLDER}]}
+                for n in range(1, chapters_out[0]["number"])
+            ]
+            chapters_out = leading + chapters_out
+
+        normalized.append({**book, "chapters": chapters_out})
+    return normalized
+
+
 def parse_usfx(usfx_path: Path, book_names_path: Path | None = None) -> list[dict]:
     names = parse_book_names(book_names_path) if book_names_path else {}
     raw = usfx_path.read_text(encoding="utf-8-sig", errors="replace")
@@ -423,21 +520,29 @@ def parse_usfx(usfx_path: Path, book_names_path: Path | None = None) -> list[dic
             chapter_num = int(parts[i])
             body = parts[i + 1] if i + 1 < len(parts) else ""
             chapter = {"number": chapter_num, "verses": []}
+            # eBible USFX often bridges verses as id="1-2" / id="46-49".
             for verse_match in re.finditer(
-                r'<v\s+id="(\d+)"[^>]*/>\s*(.*?)\s*<ve\s*/>',
+                r'<v\s+id="([^"]+)"[^>]*/>\s*(.*?)\s*<ve\s*/>',
                 body,
                 flags=re.DOTALL | re.IGNORECASE,
             ):
                 text = strip_xml_tags(verse_match.group(2))
-                if text:
+                verse_range = parse_usfx_verse_range(verse_match.group(1))
+                if not text or verse_range is None:
+                    continue
+                start, end = verse_range
+                chapter["verses"].append({"number": start, "text": text})
+                # Ensure the range end is represented so normalize fills 1..end.
+                if end > start:
                     chapter["verses"].append(
-                        {"number": int(verse_match.group(1)), "text": text}
+                        {"number": end, "text": VERSE_PLACEHOLDER}
                     )
+            chapter["verses"] = normalize_chapter_verses(chapter["verses"])
             if chapter["verses"]:
                 book["chapters"].append(chapter)
         if book["chapters"]:
             books.append(book)
-    return books
+    return normalize_books(books)
 
 
 def parse_custom_xml(xml_path: Path, localized_names: list[str] | None = None) -> list[dict]:
@@ -471,11 +576,12 @@ def parse_custom_xml(xml_path: Path, localized_names: list[str] | None = None) -
                 text = clean_text(verse_el.text or "")
                 if text:
                     chapter["verses"].append({"number": verse_num, "text": text})
+            chapter["verses"] = normalize_chapter_verses(chapter["verses"])
             if chapter["verses"]:
                 book["chapters"].append(chapter)
         if book["chapters"]:
             books.append(book)
-    return books
+    return normalize_books(books)
 
 
 def normalize_amharic_title(title: str) -> str:
@@ -514,12 +620,15 @@ def parse_amharic_magna(path: Path) -> list[dict]:
             chapter_num = int(raw_chapter) if raw_chapter.isdigit() else chapter_index
             verses = []
             for i, text in enumerate(chapter.get("verses", [])):
-                verses.append({"number": i + 1, "text": clean_text(str(text))})
+                cleaned = clean_text(str(text))
+                if cleaned:
+                    verses.append({"number": i + 1, "text": cleaned})
+            verses = normalize_chapter_verses(verses)
             if verses:
                 out_book["chapters"].append({"number": chapter_num, "verses": verses})
         if out_book["chapters"]:
             books.append(out_book)
-    return books
+    return normalize_books(books)
 
 
 def pack_stats(books: list[dict]) -> dict:
