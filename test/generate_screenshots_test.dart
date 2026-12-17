@@ -65,7 +65,7 @@ Future<void> _loadRealFonts() async {
   await addFont('NotoSansEthiopic', ethSansPaths);
 
   await addFont('packages/lucide_icons/lucide', [
-    '/home/pro/.pub-cache/hosted/pub.dev/lucide_icons-0.257.0/assets/lucide.ttf',
+    'third_party/lucide_icons/assets/lucide.ttf',
   ]);
   await addFont('MaterialIcons', [
     '/home/pro/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
