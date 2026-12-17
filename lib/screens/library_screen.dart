@@ -190,7 +190,7 @@ class _VersionRow extends StatelessWidget {
     }
 
     return AppRow(
-      title: version.fullname,
+      title: version.name,
       subtitle: details,
       trailing: trailing,
       onTap: version.isDownloaded && !isCurrent
