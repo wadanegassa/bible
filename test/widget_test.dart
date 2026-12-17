@@ -21,6 +21,8 @@ void main() {
     }, isDownloaded: true);
 
     expect(version.id, 'gaz');
+    expect(version.name, 'Open New Oromo Contemporary Version');
+    expect(version.shortName, 'ONCV');
     expect(version.isDownloaded, isTrue);
     expect(version.bundled, isTrue);
     expect(version.license.commercialUse, isTrue);
