@@ -121,25 +121,31 @@ class BibleProvider with ChangeNotifier {
   List<BibleVersion> get extraDownloadedVersions =>
       downloadedVersions.where((v) => !v.bundled).toList();
 
-  /// Version picker: shows defaults ONLY if user hasn't downloaded any extra versions.
+  /// Version picker: always keep defaults, then append any extra downloads.
   List<BibleVersion> get versionCardVersions {
-    final extras = extraDownloadedVersions;
-    if (extras.isNotEmpty) {
-      return extras;
+    final seen = <String>{};
+    final out = <BibleVersion>[];
+    for (final v in defaultVersions) {
+      if (seen.add(v.id)) out.add(v);
     }
-    return defaultVersions;
+    for (final v in extraDownloadedVersions) {
+      if (seen.add(v.id)) out.add(v);
+    }
+    if (out.isNotEmpty) return out;
+    return downloadedVersions;
   }
 
-  /// Versions shown when picking a parallel version (downloaded versions only).
+  /// Versions shown when picking a parallel version (defaults + downloads).
   List<BibleVersion> get parallelPickerVersions {
-    final extras = extraDownloadedVersions;
-    if (extras.length >= 2) {
-      return extras;
+    final seen = <String>{};
+    final out = <BibleVersion>[];
+    for (final v in defaultVersions) {
+      if (seen.add(v.id)) out.add(v);
     }
-    if (extras.length == 1) {
-      return downloadedVersions;
+    for (final v in downloadedVersions) {
+      if (seen.add(v.id)) out.add(v);
     }
-    return defaultVersions;
+    return out;
   }
 
   List<Map<String, dynamic>> get notes => _notes;
