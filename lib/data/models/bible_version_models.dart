@@ -74,14 +74,16 @@ class BibleVersion {
     bool isDownloaded = false,
   }) {
     final licenseJson = (json['license'] as Map?)?.cast<String, dynamic>() ?? {};
+    final fullName = json['name']?.toString() ?? '';
+    final short = json['shortName']?.toString() ?? json['id'].toString();
     return BibleVersion(
       id: json['id'] as String,
-      name: (json['shortName'] ?? json['name']).toString(),
-      fullname: json['name']?.toString() ?? '',
+      name: fullName.isNotEmpty ? fullName : short,
+      fullname: fullName.isNotEmpty ? fullName : short,
       language: json['languageName']?.toString() ?? '',
       languageCode: json['language']?.toString() ?? '',
       dialect: json['dialect']?.toString(),
-      shortName: json['shortName']?.toString() ?? json['id'].toString(),
+      shortName: short,
       publisher: json['publisher']?.toString(),
       year: json['year'] is int ? json['year'] as int : int.tryParse('${json['year']}'),
       license: BibleLicense.fromJson(licenseJson),
