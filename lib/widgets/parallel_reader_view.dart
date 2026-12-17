@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../core/l10n/app_strings.dart';
@@ -571,7 +572,7 @@ class _SecondaryBiblePane extends StatelessWidget {
                       )
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(4, 4, 6, 80),
-                        cacheExtent: 640,
+                        scrollCacheExtent: const ScrollCacheExtent.pixels(640),
                         physics: freezeScroll
                             ? const NeverScrollableScrollPhysics()
                             : null,
