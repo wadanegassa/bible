@@ -127,23 +127,38 @@ class _RoyalNavigatorHubState extends State<RoyalNavigatorHub> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+              padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
               child: TextField(
                 controller: _searchController,
                 onChanged: (val) => setState(() => _searchQuery = val),
                 textInputAction: TextInputAction.search,
+                style: theme.textTheme.bodyMedium?.copyWith(height: 1.2),
                 decoration: InputDecoration(
+                  isDense: true,
                   hintText: s.searchBooksHint,
-                  prefixIcon: const Icon(LucideIcons.search, size: 18),
+                  prefixIcon: const Icon(LucideIcons.search, size: 16),
+                  prefixIconConstraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: 36,
+                  ),
                   suffixIcon: _searchQuery.isEmpty
                       ? null
                       : IconButton(
-                          icon: const Icon(LucideIcons.x, size: 16),
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(LucideIcons.x, size: 15),
                           onPressed: () {
                             _searchController.clear();
                             setState(() => _searchQuery = '');
                           },
                         ),
+                  suffixIconConstraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 36,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                 ),
               ),
             ),
