@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:provider/provider.dart';
@@ -199,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         final readerScrollable = CustomScrollView(
           controller: _scroll,
-          cacheExtent: 640,
+          scrollCacheExtent: const ScrollCacheExtent.pixels(640),
           physics: _isPinching ? const NeverScrollableScrollPhysics() : null,
           slivers: [
             ..._body(context, bible, s),
@@ -1255,14 +1256,19 @@ class _VersionMenu extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  v.shortName,
+                  v.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelLarge?.copyWith(
                     color: selected ? theme.colorScheme.primary : null,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  v.fullname,
+                  [
+                    v.shortName,
+                    if (v.language.isNotEmpty) v.language,
+                  ].join(' · '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall,
