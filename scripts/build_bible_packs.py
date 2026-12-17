@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import copy
 import gzip
 import json
 import re
@@ -172,6 +173,14 @@ EBIBLE_PACKS = [
          name="World English Bible", shortName="WEB", publisher="eBible.org", year=2020,
          license=LICENSE_PD, bundled=False, script="Latin",
          attribution='World English Bible is Public Domain. "World English Bible" is a trademark of eBible.org.'),
+    dict(id="engwmb", language="en", languageName="English", dialect="Messianic",
+         name="World Messianic Bible", shortName="WMB", publisher="eBible.org", year=None,
+         license=LICENSE_PD, bundled=False, script="Latin",
+         attribution='World Messianic Bible is Public Domain. "World Messianic Bible" is a trademark.'),
+    dict(id="englsv", language="en", languageName="English", dialect="Literal Standard",
+         name="Literal Standard Version", shortName="LSV", publisher="Covenant Press", year=2020,
+         license=LICENSE_CC_BY_SA, bundled=False, script="Latin",
+         attribution="Literal Standard Version © 2020 Covenant Press. CC BY-SA 4.0 via eBible.org."),
     dict(id="eng-kjv", language="en", languageName="English", dialect=None,
          name="King James Version", shortName="KJV", publisher="Public Domain", year=1769,
          license=LICENSE_PD, bundled=True, script="Latin", out_id="engkjv",
@@ -250,10 +259,7 @@ EBIBLE_PACKS = [
          name="Oyda New Testament (Ethiopic)", shortName="OYD-E", publisher="eBible.org",
          year=None, license=LICENSE_CC_BY_SA, bundled=False, script="Ethiopic",
          attribution="Oyda NT (Ethiopic) via eBible.org. CC BY-SA."),
-    dict(id="wal", language="wal", languageName="Wolaytta", dialect=None,
-         name="Wolaytta Bible", shortName="WAL", publisher="SIM",
-         year=2004, license=LICENSE_CC_BY_NC_ND, bundled=False, script="Latin",
-         attribution="Wolaytta Bible © 2004 SIM. CC BY-NC-ND via eBible.org."),
+    # Wolaytta: use complete WolayttaBible.xml in CUSTOM_XML_PACKS (eBible wal is missing 8 books).
     dict(id="jnjl", language="jnj", languageName="Yemsa", dialect=None,
          name="Yemsa New Testament (Latin)", shortName="JNJ-L", publisher="eBible.org",
          year=None, license=LICENSE_CC_BY_SA, bundled=False, script="Latin",
@@ -303,12 +309,67 @@ EBIBLE_PACKS = [
          year=2010, license=LICENSE_CC_BY, bundled=False, script="Greek",
          textDirection="ltr",
          attribution="SBLGNT © 2010 Society of Biblical Literature and Logos Bible Software. CC BY 4.0."),
-    dict(id="latclem", language="la", languageName="Latin", dialect="Clementine Vulgate",
+    dict(id="latVUC", language="la", languageName="Latin", dialect="Clementine Vulgate",
          name="Clementine Latin Vulgate", shortName="Vulgate", publisher="Public Domain",
-         year=1592, license=LICENSE_PD, bundled=False, script="Latin",
+         year=1592, license=LICENSE_PD, bundled=False, script="Latin", out_id="latclem",
          textDirection="ltr",
-         attribution="Clementine Latin Vulgate. Public Domain."),
+         attribution="Clementine Latin Vulgate. Public Domain via eBible.org."),
 ]
+
+# Play Asset Delivery pack name per translation id (optional downloads only).
+ASSET_PACK_BY_ID = {
+    "am": "pack_amharic",
+    "amh": "pack_amharic",
+    "am05": "pack_amharic",
+    "am2000": "pack_amharic",
+    "am2005": "pack_amharic",
+    "am54": "pack_amharic",
+    "amcatholic": "pack_amharic",
+    "gaz": "pack_oromo",
+    "gaze": "pack_oromo",
+    "gax": "pack_oromo",
+    "om_waaqa": "pack_oromo",
+    "om_kakuu": "pack_oromo",
+    "om_haarawa": "pack_oromo",
+    "om_lammataa": "pack_oromo",
+    "ti": "pack_tigrigna_somali",
+    "som": "pack_tigrigna_somali",
+    "dwrENT": "pack_southwest_ethiopia",
+    "dwrl": "pack_southwest_ethiopia",
+    "gmve": "pack_southwest_ethiopia",
+    "gmvl": "pack_southwest_ethiopia",
+    "gofe": "pack_southwest_ethiopia",
+    "gofl": "pack_southwest_ethiopia",
+    "mdyeth": "pack_southwest_ethiopia",
+    "wal": "pack_southwest_ethiopia",
+    "engasv": "pack_english_extras",
+    "engbrent": "pack_english_extras",
+    "engwebp": "pack_english_extras",
+    "engwmb": "pack_english_extras",
+    "englsv": "pack_english_extras",
+    "grclxx": "pack_originals_latin",
+    "grcbrent": "pack_originals_latin",
+    "grcbyz": "pack_originals_latin",
+    "grctr": "pack_originals_latin",
+    "grcsbl": "pack_originals_latin",
+    "hebwlc": "pack_originals_latin",
+    "latclem": "pack_originals_latin",
+    "alw": "pack_other_ethiopian",
+    "bswl": "pack_other_ethiopian",
+    "bswe": "pack_other_ethiopian",
+    "bwo": "pack_other_ethiopian",
+    "gyl": "pack_other_ethiopian",
+    "amf": "pack_other_ethiopian",
+    "mfxl": "pack_other_ethiopian",
+    "mfxe": "pack_other_ethiopian",
+    "oydl": "pack_other_ethiopian",
+    "oyde": "pack_other_ethiopian",
+    "jnjl": "pack_other_ethiopian",
+    "jnje": "pack_other_ethiopian",
+    "sid": "pack_other_ethiopian",
+    "hdy": "pack_other_ethiopian",
+    "nus": "pack_other_ethiopian",
+}
 
 # Languages not available on eBible, from wuletawwonte/ethiopian-bibles.
 CUSTOM_XML_PACKS = [
@@ -325,9 +386,10 @@ CUSTOM_XML_PACKS = [
     # Amharic Catholic / Emmaus is optional amcatholic from AmharicCatholicBible.xml.
     dict(out_id="amcatholic", file="AmharicCatholicBible.xml", language="am", languageName="አማርኛ",
          name="መጽሐፍ ቅዱስ (ካቶሊካዊ እትም - ኤማሁስ)", shortName="መቅካእኤ", names=AMHARIC_NAMES,
-         bundled=False, canon="catholic"),
+         bundled=False, canon="catholic",
+         fill_donor_file="AmharicBible.xml", fill_replace_stubs=True),
     dict(out_id="nasv", file="AmharicNASVBible.xml", language="am", languageName="አማርኛ",
-         name="አዲሱ መደበኛ ትርጕም (Addisu Medebegna Tirgum)", shortName="አመት",
+         name="አዲሱ መደበኛ ትርጕም", shortName="NASV",
          names=AMHARIC_NAMES, bundled=True, year=2001, publisher="Biblica, Inc.",
          dialect="Addisu Medebegna Tirgum"),
     dict(out_id="am54", file="AmharicBible.xml", language="am", languageName="አማርኛ",
@@ -340,7 +402,8 @@ CUSTOM_XML_PACKS = [
          year=2005, publisher="Bible Society of Ethiopia"),
     dict(out_id="am2000", file="Amharic2000Bible.xml", language="am", languageName="አማርኛ",
          name="የአማርኛ መጽሐፍ ቅዱስ (አማ2000)", shortName="AM2000", names=AMHARIC_NAMES,
-         year=2000, publisher="Bible Society of Ethiopia"),
+         year=2000, publisher="Bible Society of Ethiopia",
+         fill_donor_file="AmharicBible.xml", fill_replace_stubs=True),
     dict(out_id="om_waaqa", file="OromoKitaabaWaaqaBible.xml", language="om",
          languageName="Afaan Oromoo", name="Kitaaba Waaqa", shortName="Waaqa", names=None),
     dict(out_id="om_kakuu", file="OromoKakuuHaaraakaBible.xml", language="om",
@@ -349,6 +412,14 @@ CUSTOM_XML_PACKS = [
          languageName="Afaan Oromoo", name="Waadaa Haarawa", shortName="Haarawa", names=None),
     dict(out_id="om_lammataa", file="OromoWaadaaLammataaBible.xml", language="om",
          languageName="Afaan Oromoo", name="Waadaa Lammataa", shortName="Lammataa", names=None),
+    # Complete Wolaytta (same SIM text as eBible, but eBible USFX omits 8 books).
+    dict(out_id="wal", file="WolayttaBible.xml", language="wal", languageName="Wolaytta",
+         name="Wolaytta Bible", shortName="WAL", names=None,
+         year=2004, publisher="SIM", license=LICENSE_CC_BY_NC_ND, script="Latin",
+         attribution=(
+             "Wolaytta Bible © 2004 SIM. Complete 66-book edition via ethiopian-bibles "
+             "(same text as eBible.org CC BY-NC-ND; eBible pack was missing 8 books)."
+         )),
 ]
 
 
@@ -452,6 +523,56 @@ def normalize_chapter_verses(verses: list[dict]) -> list[dict]:
     return out
 
 
+def book_is_stub(book: dict) -> bool:
+    """True when a book has almost no real verse text (empty / '...' placeholders)."""
+    texts = [
+        (v.get("text") or "").strip()
+        for c in book.get("chapters") or []
+        for v in c.get("verses") or []
+    ]
+    if not texts:
+        return True
+    real = [t for t in texts if t and t not in (VERSE_PLACEHOLDER, "...", "…", ".")]
+    return len(real) < max(3, int(len(texts) * 0.15))
+
+
+def merge_missing_books(
+    target: list[dict],
+    donor: list[dict],
+    *,
+    replace_stubs: bool = False,
+) -> tuple[list[dict], list[str]]:
+    """Copy missing (or stub) books from donor. Returns (books, filled_ids)."""
+    donor_by = {b["id"]: b for b in donor}
+    target_by = {b["id"]: copy.deepcopy(b) for b in target}
+    filled: list[str] = []
+    for book_id, donor_book in donor_by.items():
+        need = book_id not in target_by
+        if not need and replace_stubs and book_is_stub(target_by[book_id]):
+            need = True
+        if not need:
+            continue
+        copied = copy.deepcopy(donor_book)
+        if book_id in target_by:
+            # Keep localized title from the target edition when present.
+            copied["name"] = target_by[book_id].get("name") or copied["name"]
+            copied["nameLong"] = target_by[book_id].get("nameLong") or copied["name"]
+        target_by[book_id] = copied
+        filled.append(book_id)
+    return normalize_books(list(target_by.values())), filled
+
+
+def reorder_books_by_canon(books: list[dict]) -> list[dict]:
+    """Stable-sort books into expanded CANON order (OT → deutero → NT)."""
+    rank = {book_id: i for i, (book_id, _, _) in enumerate(CANON)}
+
+    def key(book: dict) -> tuple[int, str]:
+        bid = book.get("id") or ""
+        return (rank.get(bid, 10_000), bid)
+
+    return sorted(books, key=key)
+
+
 def normalize_books(books: list[dict]) -> list[dict]:
     """Normalize every chapter and drop empty chapters; fill missing chapter nums."""
     normalized: list[dict] = []
@@ -490,7 +611,7 @@ def normalize_books(books: list[dict]) -> list[dict]:
             chapters_out = leading + chapters_out
 
         normalized.append({**book, "chapters": chapters_out})
-    return normalized
+    return reorder_books_by_canon(normalized)
 
 
 def parse_usfx(usfx_path: Path, book_names_path: Path | None = None) -> list[dict]:
@@ -549,8 +670,15 @@ def parse_custom_xml(xml_path: Path, localized_names: list[str] | None = None) -
     root = ET.parse(xml_path).getroot()
     book_els = root.findall(".//book")
     nums = [int(b.attrib.get("number", "0") or 0) for b in book_els]
-    # bible.com-style sources use Protestant 1–66 numbering, not the expanded canon index.
+    # bible.com / ethiopian-bibles XML almost always uses Protestant 1–66
+    # numbering. The expanded CANON index inserts deuterocanonical books
+    # before the NT, which mis-labels Matthew as Tobit, etc.
     use_protestant = bool(nums) and max(nums) <= 66 and len(nums) <= 66
+    # Catholic/expanded sources still fit when they stay within 66 slots but
+    # intentionally include deutero titles via localized_names length > 66 —
+    # those pass names separately; keep protestant map for 1–66 ids.
+    if localized_names is not None and len(localized_names) == 66:
+        use_protestant = True
     number_map = PROTESTANT_BY_NUM if use_protestant else CANON_BY_NUM
     books: list[dict] = []
     for book_el in book_els:
@@ -599,13 +727,19 @@ def normalize_amharic_title(title: str) -> str:
 
 
 def parse_amharic_magna(path: Path) -> list[dict]:
+    """Parse magna25 Amharic JSON (Protestant 66-book order).
+
+    Important: do NOT index into the expanded CANON list (which inserts
+    deuterocanonical books before the NT). That wrongly labeled Matthew as
+    Tobit and dropped most of the New Testament.
+    """
     data = json.loads(path.read_text(encoding="utf-8"))
     books_in = data["books"] if isinstance(data, dict) else data
     books: list[dict] = []
     for idx, book in enumerate(books_in):
-        if idx >= len(CANON):
+        if idx >= len(PROTESTANT_CANON):
             break
-        book_id, _, testament = CANON[idx]
+        book_id, _, testament = PROTESTANT_CANON[idx]
         raw_title = book.get("title") or AMHARIC_NAMES[idx]
         name = normalize_amharic_title(str(raw_title))
         out_book = {
@@ -666,6 +800,9 @@ def write_pack(meta: dict, books: list[dict], out_path: Path) -> dict:
     raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     with gzip.open(out_path, "wb", compresslevel=9) as f:
         f.write(raw)
+    # Bundled defaults also ship uncompressed JSON for fast first-run load/tests.
+    if payload.get("bundled") and out_path.name.endswith(".json.gz"):
+        (out_path.parent / out_path.name[:-3]).write_bytes(raw)
     entry = {
         k: payload[k]
         for k in [
@@ -693,6 +830,9 @@ def write_pack(meta: dict, books: list[dict], out_path: Path) -> dict:
     }
     entry["asset"] = str(out_path.relative_to(ROOT / "assets" / "bible"))
     entry["sizeBytes"] = out_path.stat().st_size
+    pack_name = ASSET_PACK_BY_ID.get(payload["id"])
+    if pack_name and not payload.get("bundled"):
+        entry["assetPack"] = pack_name
     print(
         f"Wrote {out_path.name}: {entry['bookCount']} books / "
         f"{entry['verseCount']} verses / {entry['sizeBytes']/1024:.0f} KB "
@@ -702,7 +842,12 @@ def write_pack(meta: dict, books: list[dict], out_path: Path) -> dict:
 
 
 def find_usfx_dir(ebible_id: str) -> Path:
-    candidates = [ETH / ebible_id, SRC / ebible_id, ETH / ebible_id.replace("-", "")]
+    candidates = [
+        ETH / ebible_id,
+        SRC / "verify_new" / ebible_id,
+        SRC / ebible_id,
+        ETH / ebible_id.replace("-", ""),
+    ]
     for path in candidates:
         if path.exists():
             return path
@@ -748,16 +893,83 @@ def convert_ebible_pack(spec: dict) -> dict:
     return write_pack(meta, books, out_dir / f"{out_id}.json.gz")
 
 
+def catalog_entry_from_existing(path: Path) -> dict:
+    """Rebuild a catalog row from an already-written pack (e.g. preserved MacQul)."""
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        payload = json.load(f)
+    entry = {
+        k: payload[k]
+        for k in [
+            "id",
+            "language",
+            "languageName",
+            "dialect",
+            "name",
+            "shortName",
+            "publisher",
+            "year",
+            "license",
+            "textDirection",
+            "bundled",
+            "scope",
+            "script",
+            "canon",
+            "source",
+            "bookCount",
+            "chapterCount",
+            "verseCount",
+            "attribution",
+        ]
+        if k in payload
+    }
+    entry["asset"] = str(path.relative_to(ROOT / "assets" / "bible"))
+    entry["sizeBytes"] = path.stat().st_size
+    pack_name = ASSET_PACK_BY_ID.get(payload["id"])
+    if pack_name and not payload.get("bundled"):
+        entry["assetPack"] = pack_name
+    return entry
+
+
 def main() -> None:
     OUT_BUNDLED.mkdir(parents=True, exist_ok=True)
     OUT_OPTIONAL.mkdir(parents=True, exist_ok=True)
-    # Clear previous optional packs so removed/renamed IDs do not linger.
+
+    # Preserve MacQul — built separately from BSE text, not regenerated here.
+    preserved: list[tuple[Path, bytes | None, bytes | None]] = []
+    for stem in ("macqul",):
+        gz = OUT_BUNDLED / f"{stem}.json.gz"
+        raw_json = OUT_BUNDLED / f"{stem}.json"
+        if gz.exists():
+            preserved.append(
+                (
+                    gz,
+                    gz.read_bytes(),
+                    raw_json.read_bytes() if raw_json.exists() else None,
+                )
+            )
+
+    # Clear previous packs so removed/renamed IDs do not linger.
     for old in OUT_OPTIONAL.glob("*.json.gz"):
         old.unlink()
     for old in OUT_BUNDLED.glob("*.json.gz"):
         old.unlink()
+    for old in OUT_BUNDLED.glob("*.json"):
+        old.unlink()
+
+    for gz_path, gz_bytes, json_bytes in preserved:
+        gz_path.write_bytes(gz_bytes)
+        if json_bytes is not None:
+            # macqul.json.gz → macqul.json
+            (gz_path.parent / gz_path.name[: -len(".gz")]).write_bytes(json_bytes)
 
     catalog: list[dict] = []
+    macqul_path = OUT_BUNDLED / "macqul.json.gz"
+    if macqul_path.exists():
+        catalog.append(catalog_entry_from_existing(macqul_path))
+        print(
+            f"Preserved {macqul_path.name}: "
+            f"{catalog[-1]['bookCount']} books / {catalog[-1]['verseCount']} verses"
+        )
 
     # 1) Full Amharic default from magna25 (complete 66 books)
     am_path = SRC / "amharic-bible-json-main" / "amharic_bible.json"
@@ -801,39 +1013,63 @@ def main() -> None:
 
     # 3) Custom XML packs for languages missing from eBible
     original_dir = SRC / "ethiopian-bibles-main" / "original"
+    donor_cache: dict[str, list[dict]] = {}
     for spec in CUSTOM_XML_PACKS:
         xml_path = original_dir / spec["file"]
         if not xml_path.exists():
             print(f"Skipping missing {spec['file']}")
             continue
         books = parse_custom_xml(xml_path, spec.get("names"))
+        filled_ids: list[str] = []
+        donor_file = spec.get("fill_donor_file")
+        if donor_file:
+            if donor_file not in donor_cache:
+                donor_path = original_dir / donor_file
+                donor_cache[donor_file] = parse_custom_xml(
+                    donor_path, AMHARIC_NAMES if "Amharic" in donor_file else None
+                )
+            books, filled_ids = merge_missing_books(
+                books,
+                donor_cache[donor_file],
+                replace_stubs=bool(spec.get("fill_replace_stubs")),
+            )
+            if filled_ids:
+                print(
+                    f"Filled {spec['out_id']} from {donor_file}: "
+                    f"{', '.join(filled_ids)}"
+                )
         bundled = bool(spec.get("bundled"))
         out_path = (
             (OUT_BUNDLED / f"{spec['out_id']}.json.gz")
             if bundled
             else (OUT_OPTIONAL / f"{spec['out_id']}.json.gz")
         )
+        attribution = spec.get("attribution") or (
+            f"{spec['name']} from wuletawwonte/ethiopian-bibles. "
+            "Verify publisher rights before commercial redistribution."
+        )
+        if filled_ids:
+            attribution += (
+                f" Missing/stub books filled from AM54 ({', '.join(filled_ids)})."
+            )
         catalog.append(
             write_pack(
                 {
                     "id": spec["out_id"],
                     "language": spec["language"],
                     "languageName": spec["languageName"],
-                    "dialect": None,
+                    "dialect": spec.get("dialect"),
                     "name": spec["name"],
                     "shortName": spec["shortName"],
                     "publisher": spec.get("publisher") or "See wuletawwonte/ethiopian-bibles",
                     "year": spec.get("year"),
-                    "license": LICENSE_VERIFY,
+                    "license": spec.get("license") or LICENSE_VERIFY,
                     "textDirection": "ltr",
                     "bundled": bundled,
-                    "script": "Latin/Ethiopic",
+                    "script": spec.get("script") or "Latin/Ethiopic",
                     "canon": spec.get("canon", "protestant"),
                     "source": "wuletawwonte/ethiopian-bibles",
-                    "attribution": (
-                        f"{spec['name']} from wuletawwonte/ethiopian-bibles. "
-                        "Verify publisher rights before commercial redistribution."
-                    ),
+                    "attribution": attribution,
                 },
                 books,
                 out_path,
@@ -892,7 +1128,7 @@ def main() -> None:
 
     catalog_doc = {
         "schemaVersion": 2,
-        "defaultTranslationIds": ["macqul", "nasv", "engkjv"],
+        "defaultTranslationIds": ["nasv", "engkjv", "macqul"],
         "languages": languages,
         "translations": catalog,
         "notes": [
